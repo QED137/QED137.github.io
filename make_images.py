@@ -68,12 +68,21 @@ def main():
     tags = []
     for i, src in enumerate(files):
         im = ImageOps.exif_transpose(Image.open(src))  # fix phone-photo rotation
-        if im.mode not in ("RGB", "RGBA"):
-            im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+        # Flatten transparent PNGs/graphics onto white so they never look blank in the grid
+        if im.mode in ("P", "LA", "PA") or "transparency" in im.info:
+            im = im.convert("RGBA")
+        if im.mode == "RGBA":
+            bg = Image.new("RGB", im.size, (255, 255, 255))
+            bg.paste(im, mask=im.getchannel("A"))
+            im = bg
+        elif im.mode != "RGB":
+            im = im.convert("RGB")
         stem = src.stem + "-" + src.suffix.lstrip(".").lower()  # harvard.png -> harvard-png
         made = []
-        for w in SIZES:
-            w2 = min(w, im.width)
+        widths = sorted({min(w, im.width) for w in SIZES})  # small images: no fake upscaled sizes
+        while len(widths) < 3:
+            widths.append(widths[-1])
+        for w, w2 in zip(SIZES, widths):
             h2 = round(im.height * w2 / im.width)
             out = OUT_DIR / f"{stem}-{w}.webp"
             im.resize((w2, h2), Image.LANCZOS).save(out, "WEBP", quality=QUALITY, method=6)
@@ -83,7 +92,8 @@ def main():
         print(f"{src.name}: {before:,.0f} KB -> {after:,.0f} KB (grid)")
 
         _, gw, gh, _ = made[1]
-        srcset = ", ".join(f"{o.as_posix()} {w2}w" for _, w2, _, o in made[:2])
+        uniq = {w2: o for _, w2, _, o in made[:2]}  # no duplicate width entries
+        srcset = ", ".join(f"{o.as_posix()} {w2}w" for w2, o in uniq.items())
         load = 'loading="eager" fetchpriority="high"' if i < EAGER else 'loading="lazy"'
         alt = ALTS.get(src.name, src.stem)
         tags.append(
@@ -101,4 +111,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main()  
