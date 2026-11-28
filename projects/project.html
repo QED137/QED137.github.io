@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Projects — Janmajay Kumar</title>
   <link rel="icon" href="../images/myfavicon.png" type="image/x-icon" />
+  <link rel="canonical" href="https://janmajay.de/projects/project.html" />
+  <meta name="description" content="Research code and software by Janmajay Kumar — neural operators, GEANT4 Monte Carlo simulation, machine learning on remote-sensing data, retrieval systems and cloud pipelines." />
 
   <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
   <!-- Tailwind -->
@@ -19,8 +21,11 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
-          colors: { brand: { 500: '#29a587', 600: '#1f8a72' } },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: { brand: { 50:'#ecfdf5',100:'#d1fae5',400:'#34c79f',500:'#29a587',600:'#1f8a72',700:'#176b59' } },
           boxShadow: { soft: '0 10px 30px rgba(2,6,23,0.08)' }
         }
       }
@@ -28,531 +33,722 @@
   </script>
 
   <style>
-    html { scroll-behavior: smooth; }
-    /* light & dark background accents */
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    /* image reset, independent of Tailwind preflight: if the CDN is slow or
+       blocked, images still stay inside their container instead of forcing
+       the page to scroll sideways on phones */
+    img, svg, video, canvas { display: block; max-width: 100%; }
+    img { height: auto; }
+
     body {
       background:
-        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.12), transparent),
-        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.08), transparent);
+        radial-gradient(1100px 560px at 8% -12%, rgba(41,165,135,.13), transparent),
+        radial-gradient(1000px 520px at 92% 6%, rgba(41,165,135,.08), transparent);
     }
     .dark body, .dark {
       background:
-        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.10), transparent),
-        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.06), transparent);
+        radial-gradient(1100px 560px at 8% -12%, rgba(41,165,135,.11), transparent),
+        radial-gradient(1000px 520px at 92% 6%, rgba(41,165,135,.06), transparent);
     }
 
-    /* hover lift on cards */
-    .card { transition: transform .25s ease, box-shadow .25s ease; }
-    .card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(2,6,23,.12); }
-  @media (max-width: 640px) {
-  #toTopBtn { right: 1rem; bottom: 1rem; }
-}
-     /* Canvas background animation */
-        #graph-bg{
-  position:fixed;
-  inset:0;
-  width:100%;
-  height:100%;
-  z-index:0;              /* was -1 — this hides it under the body background */
-  pointer-events:none;
-  background: radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.10), transparent);
-}
-</style>
+    .eyebrow {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: .68rem; letter-spacing: .14em;
+      text-transform: uppercase; font-weight: 500;
+    }
 
+    .card { transition: transform .25s ease, box-shadow .25s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 18px 44px rgba(2,6,23,.14); }
+    @media (max-width: 767px) {
+      .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(2,6,23,.08); }
+    }
+
+    /* generated project cover: no image file needed */
+    .cover { position: relative; overflow: hidden;
+             background: linear-gradient(135deg, #0b1220 0%, #10243a 55%, #11423a 100%); }
+    .cover svg { position:absolute; inset:0; width:100%; height:100%; }
+    .cover .tag {
+      position:absolute; left:.7rem; bottom:.55rem; z-index:2;
+      font-family:'JetBrains Mono', monospace; font-size:.64rem; letter-spacing:.1em;
+      text-transform:uppercase; color:rgba(255,255,255,.72);
+    }
+
+    @media (max-width: 640px) { #toTopBtn { right: 1rem; bottom: 1rem; } }
+
+    #graph-bg{
+      position:fixed; inset:0; width:100%; height:100%;
+      z-index:0; pointer-events:none;
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.10), transparent);
+    }
+    /* keep content above the canvas (the back-to-top button sets its own
+       position/z-index via utility classes and must not be caught here) */
+    header, main, footer { position: relative; z-index: 10; }
+  </style>
 </head>
-<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
+
+<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-100 selection:text-slate-900">
 <canvas id="graph-bg"></canvas>
+
   <!-- Header / Nav -->
-  <header class="sticky top-0 z-50 backdrop-blur supports-[backdrop-filter]:bg-white/70 bg-white/80 dark:bg-slate-900/80 border-b border-slate-100 dark:border-slate-800">
+  <header class="sticky top-0 z-50 backdrop-blur supports-[backdrop-filter]:bg-white/70 bg-white/85 dark:bg-slate-900/85 border-b border-slate-100 dark:border-slate-800">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="flex h-16 items-center justify-between relative">
+      <div class="flex h-16 items-center justify-between">
         <a href="/#top" class="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:text-brand-600">
-          <span>Janmajay Kumar</span>
+          <span class="font-mono text-brand-600">~/</span><span>janmajay</span>
         </a>
 
-        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-700 dark:text-slate-300">
+        <nav class="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium text-slate-700 dark:text-slate-300">
           <a class="hover:text-brand-600" href="/">Home</a>
-          <a class="text-brand-600" href="/#projects">Projects</a>
-          <a class="hover:text-brand-600" href="../blogs/blogs.html">Blog</a>
+          <a class="hover:text-brand-600" href="/#research">Research</a>
+          <a class="hover:text-brand-600" href="/#software">Software</a>
+          <a class="text-brand-600" href="/projects/project.html" aria-current="page">Projects</a>
           <a class="hover:text-brand-600" href="/#skills">Skills</a>
+          <a class="hover:text-brand-600" href="../blogs/blogs.html">Blog</a>
+          <a class="hover:text-brand-600" href="../gallery.html">Gallery</a>
           <a class="hover:text-brand-600" href="/#contact">Contact</a>
-            <a class="hover:text-brand-600" href="../gallery.html">Gallery</a>
-          <!-- <a class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white/90" href="../images/Janmajay_Kumar_data_analystCV.pdf" download>
-            <i class="fa-solid fa-download text-xs"></i>
-            <span>Download CV</span>
-          </a> -->
         </nav>
 
         <div class="flex items-center gap-2">
-          <!-- Theme toggle -->
           <button id="theme-toggle"
             class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700
-                   bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200"
+                   bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:border-brand-500"
             aria-label="Toggle dark mode" title="Toggle theme">
             <i class="fa-solid fa-moon dark:hidden"></i>
             <i class="fa-solid fa-sun hidden dark:inline"></i>
           </button>
-          <button id="menuBtn" class="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700">
+          <button id="menuBtn" aria-controls="mobileMenu" aria-expanded="false"
+                  class="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700">
             <i class="fa-solid fa-bars"></i>
           </button>
         </div>
       </div>
     </div>
 
-    <div id="mobileMenu" class="md:hidden hidden border-t border-slate-100 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90">
-      <div class="mx-auto max-w-7xl px-4 py-3 flex flex-col gap-2 text-sm">
+    <div id="mobileMenu" class="md:hidden hidden border-t border-slate-100 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95">
+      <div class="mx-auto max-w-7xl px-4 py-3 flex flex-col gap-3 text-sm">
         <a class="hover:text-brand-600" href="/">Home</a>
-        <a class="hover:text-brand-600" href="/#projects">Projects</a>
-        <a class="hover:text-brand-600" href="../blogs/blogs.html">Blog</a>
+        <a class="hover:text-brand-600" href="/#research">Research</a>
+        <a class="hover:text-brand-600" href="/#software">Software</a>
+        <a class="text-brand-600" href="/projects/project.html">Projects</a>
         <a class="hover:text-brand-600" href="/#skills">Skills</a>
+        <a class="hover:text-brand-600" href="../blogs/blogs.html">Blog</a>
+        <a class="hover:text-brand-600" href="../gallery.html">Gallery</a>
         <a class="hover:text-brand-600" href="/#contact">Contact</a>
-            <a class="hover:text-brand-600" href="../gallery.html">Gallery</a>
       </div>
     </div>
   </header>
 
+  <main>
   <!-- Header block -->
-  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
+  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 pb-10">
     <div class="text-center max-w-3xl mx-auto">
-      <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">Selected work</p>
-      <h1 class="mt-2 text-4xl font-black">
-        <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-500 to-teal-500">Projects</span>
+      <p class="eyebrow text-brand-600">Everything, in one place</p>
+      <h1 class="mt-3 text-4xl sm:text-5xl font-extrabold tracking-tight">
+        <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-500 to-brand-500">Projects</span>
       </h1>
-      <p class="mt-6 italic text-slate-700 dark:text-slate-300">“If you can't solve a problem, there is an easier problem—find it and solve it.” — <span class="font-semibold">George Pólya</span></p>
+      <p class="mt-5 text-slate-600 dark:text-slate-300">
+        Research codebases, simulation, machine learning and the web systems I have shipped —
+        from the doctoral work down to coursework I still think is worth reading.
+      </p>
+      <p class="mt-5 text-sm italic text-slate-600 dark:text-slate-400">
+        “If you can't solve a problem, there is an easier problem — find it and solve it.”
+        <span class="not-italic font-semibold">— George Pólya</span>
+      </p>
 
       <!-- Filters + Search -->
-      <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
+      <div class="mt-8 flex flex-col gap-4">
         <div id="projTagBar" class="flex flex-wrap justify-center gap-2">
-          <button data-tag="all"     class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">All</button>
-          <button data-tag="rag"     class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">RAG</button>
-          <button data-tag="neo4j"   class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">Neo4j</button>
-          <button data-tag="flask"   class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">Flask</button>
-          <button data-tag="gcp"     class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">GCP</button>
-          <button data-tag="ml"      class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">ML</button>
-          <button data-tag="c++"     class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">C++</button>
-          <button data-tag="physics" class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">Physics</button>
+          <button data-tag="all"        class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-1.5 text-sm bg-white dark:bg-slate-800">All</button>
+          <button data-tag="research"   class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-1.5 text-sm bg-white dark:bg-slate-800">Research</button>
+          <button data-tag="ml"         class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-1.5 text-sm bg-white dark:bg-slate-800">Machine learning</button>
+          <button data-tag="simulation" class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-1.5 text-sm bg-white dark:bg-slate-800">Simulation</button>
+          <button data-tag="rag"        class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-1.5 text-sm bg-white dark:bg-slate-800">RAG &amp; LLM</button>
+          <button data-tag="web"        class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-1.5 text-sm bg-white dark:bg-slate-800">Web &amp; cloud</button>
+          <button data-tag="astro"      class="proj-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-1.5 text-sm bg-white dark:bg-slate-800">Astrophysics</button>
         </div>
-        <div class="sm:ml-4">
+        <div class="flex justify-center">
           <label class="relative block">
             <span class="sr-only">Search projects</span>
             <input id="projSearch" type="text" placeholder="Search projects…"
-                   class="w-full sm:w-72 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 pl-9 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+                   class="w-full sm:w-80 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 pl-9 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
           </label>
         </div>
+        <p id="projCount" class="eyebrow text-slate-400 dark:text-slate-500"></p>
       </div>
     </div>
   </section>
 
-  <!-- Projects Grid -->
+  <!-- Projects grid -->
   <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-20">
     <div id="projGrid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      <!-- 1 Graph RAG -->
-      <article class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft" data-tags="rag,neo4j,openai,clip,react,flask">
-        <div class="aspect-video overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/graphpoweredRag.png" alt="Graph RAG" class="h-full w-full object-cover" />
+
+      <!-- 1 neuralFRG -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="research,ml,simulation">
+        <div class="cover aspect-video">
+          <svg viewBox="0 0 400 175" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 120 C 40 60, 80 160, 120 100 S 200 40, 240 110 S 320 150, 400 70" fill="none" stroke="rgba(52,199,159,.85)" stroke-width="2"/>
+            <path d="M0 140 C 50 95, 90 175, 140 120 S 215 70, 260 130 S 330 165, 400 95" fill="none" stroke="rgba(52,199,159,.45)" stroke-width="1.5"/>
+            <path d="M0 100 C 45 40, 95 130, 150 75 S 225 25, 270 95 S 340 125, 400 50" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1"/>
+          </svg>
+          <span class="tag">Doctoral research</span>
         </div>
-        <div class="mt-4 flex flex-wrap gap-2 text-[11px]">
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Neo4j</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">LLM & RAG</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Streamlit</span>
-        </div>
-        <h3 class="mt-2 text-lg font-semibold">Graph-Powered RAG Recommendations</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Contextual recommendations with retrieval-augmented generation on a Neo4j graph.</p>
-        <div class="mt-4 flex gap-3">
-          <a href="https://github.com/QED137/CineBot" target="_blank" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
-          <a href="https://cinebot.janmajay.de/" target="_blank" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live</a>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">neuralFRG — neural operators for simulation</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            The full codebase behind my doctorate, public so the results can be reproduced: a classical
+            solver validated against published reference values across four universality classes,
+            parallelised data generation on HPC clusters, and a Fourier Neural Operator mapping initial
+            conditions to full solution trajectories. The failure of the naive physics-informed variant —
+            25–52 % error — is published as a result in its own right.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">PyTorch</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">HDF5</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">HPC</span>
+          </div>
+          <div class="mt-4">
+            <a href="https://github.com/QED137/neuralFRG" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+          </div>
         </div>
       </article>
 
-      <!-- 2 Flask Job Board -->
-      <article class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft" data-tags="flask,python,javascript,fullstack">
-        <div class="aspect-video overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700 flex items-center justify-center">
-          <img src="../images/flask.jpg" alt="Flask" class="max-h-full max-w-full object-contain" />
+      <!-- 2 GEANT4 -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="research,simulation">
+        <div class="cover aspect-video">
+          <svg viewBox="0 0 400 175" preserveAspectRatio="none" aria-hidden="true">
+            <g stroke="rgba(52,199,159,.6)" stroke-width="1.2" fill="none">
+              <path d="M200 10 L120 165"/><path d="M200 10 L175 168"/><path d="M200 10 L240 166"/>
+              <path d="M200 10 L300 150"/><path d="M200 10 L85 120"/><path d="M200 10 L330 105"/>
+            </g>
+            <g fill="rgba(255,255,255,.35)">
+              <circle cx="120" cy="165" r="2.4"/><circle cx="175" cy="168" r="2"/><circle cx="240" cy="166" r="2.6"/>
+              <circle cx="300" cy="150" r="2"/><circle cx="85" cy="120" r="2.2"/><circle cx="330" cy="105" r="2.4"/>
+            </g>
+            <circle cx="200" cy="10" r="4" fill="rgba(52,199,159,1)"/>
+          </svg>
+          <span class="tag">Monte Carlo transport</span>
         </div>
-        <div class="mt-4 flex flex-wrap gap-2 text-[11px]">
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Flask</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Python</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">JavaScript</span>
-        </div>
-        <h3 class="mt-2 text-lg font-semibold">Full-Stack Job Board Prototype</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Dynamic prototype with full front- and back-end functionality.</p>
-        <div class="mt-4 flex gap-3">
-          <a href="https://github.com/QED137/FlaskOnReplit" target="_blank" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
-          <a href="https://web-development-with-flask.onrender.com/" target="_blank" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live</a>
-        </div>
-      </article>
-
-      <!-- 3 ETL GCP -->
-      <article class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft" data-tags="gcp,cloud,docker,cicd,etl">
-        <div class="aspect-video overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/eltpic.png" alt="ETL" class="h-full w-full object-cover" />
-        </div>
-        <div class="mt-4 flex flex-wrap gap-2 text-[11px]">
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">GCP</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Cloud Functions</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">BigQuery</span>
-        </div>
-        <h3 class="mt-2 text-lg font-semibold">ETL Pipeline on Google Cloud</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Serverless extraction and BigQuery analytics with monitoring and retries.</p>
-        <div class="mt-4 flex gap-3">
-          <a href="https://github.com/QED137/Google-Cloud-ETL-Pipeline.git" target="_blank" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
-        </div>
-      </article>
-
-      <!-- 4 GEANT4 -->
-      <article class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft" data-tags="c++,physics,geant4,montecarlo">
-        <div class="aspect-video overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/logo-tuebingen.jpg" alt="Geant4" class="h-full w-full object-cover" />
-        </div>
-        <div class="mt-4 flex flex-wrap gap-2 text-[11px]">
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">GEANT4</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">C++</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Monte Carlo</span>
-        </div>
-        <h3 class="mt-2 text-lg font-semibold">Neutron Capture Simulation</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">C++/GEANT4 simulation of neutron interactions for LEGEND-1000.</p>
-        <div class="mt-4 flex gap-3">
-          <a href="https://github.com/QED137/GEANT4_Netron_Capture_LEGEND100.git" target="_blank" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">GEANT4 neutron capture simulation</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Standalone C++ application for the water Cherenkov veto of the LEGEND neutrinoless double beta
+            decay experiment. Neutron thermalisation and capture in gadolinium-doped water with run-time
+            material switching; reproduces the accepted ~85–90 % gadolinium capture share at 0.1 wt % and
+            fed a detector design parameter. ROOT output, Python analysis layer, Docker build.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">C++</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">GEANT4</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">ROOT</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Docker</span>
+          </div>
+          <div class="mt-4">
+            <a href="https://github.com/QED137/GEANT4_Neutron_Capture_LEGEND1000" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+          </div>
         </div>
       </article>
 
-      <!-- 5 PINNs -->
-      <article class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft" data-tags="ml,physics,pytorch">
-        <div class="aspect-video overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/deci-pytorch-2.0-supergradients-v1.jpg" alt="PINNs" class="h-full w-full object-cover" />
+      <!-- 3 Doppler lidar -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="research,ml">
+        <div class="cover aspect-video">
+          <svg viewBox="0 0 400 175" preserveAspectRatio="none" aria-hidden="true">
+            <g stroke="rgba(52,199,159,.55)" stroke-width="1.1" fill="none">
+              <path d="M60 170 L200 20"/><path d="M60 170 L250 45"/><path d="M60 170 L290 90"/>
+            </g>
+            <g stroke="rgba(255,255,255,.18)" stroke-width="1" fill="none">
+              <path d="M110 118 a 70 70 0 0 1 48 -48"/>
+              <path d="M140 148 a 115 115 0 0 1 80 -80"/>
+              <path d="M170 172 a 160 160 0 0 1 112 -112"/>
+            </g>
+            <circle cx="60" cy="170" r="4" fill="rgba(52,199,159,1)"/>
+          </svg>
+          <span class="tag">Remote sensing · in progress</span>
         </div>
-        <div class="mt-4 flex flex-wrap gap-2 text-[11px]">
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">PyTorch</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">PINN</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Deep Learning</span>
-        </div>
-        <h3 class="mt-2 text-lg font-semibold">Physics-Informed Machine Learning</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Solving PDEs with physics-informed neural networks in PyTorch.</p>
-        <div class="mt-4 flex gap-3">
-          <a href="https://github.com/QED137/PIML" target="_blank" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
-        </div>
-      </article>
-
-      <!-- 6 Telescope ML -->
-      <article class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft" data-tags="ml,physics,computer-vision">
-        <div class="aspect-video overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/ml_in_Astro.jpg" alt="Telescope ML" class="h-full w-full object-cover" />
-        </div>
-        <div class="mt-4 flex flex-wrap gap-2 text-[11px]">
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Scikit-learn</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">PyTorch</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Computer Vision</span>
-        </div>
-        <h3 class="mt-2 text-lg font-semibold">Gamma Telescope Event Classification</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Classifying astronomical events; discriminating gamma signals from noise.</p>
-        <div class="mt-4 flex gap-3">
-          <a href="https://github.com/QED137/ComputerVisionProject" target="_blank" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
-        </div>
-      </article>
-
-      <!-- 7 Higgs Kaggle -->
-      <article class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft" data-tags="ml,physics,tensorflow,kaggle">
-        <div class="aspect-video overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/TF Image.jpg" alt="Higgs Boson" class="h-full w-full object-cover" />
-        </div>
-        <div class="mt-4 flex flex-wrap gap-2 text-[11px]">
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">TensorFlow</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Kaggle</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">ML</span>
-        </div>
-        <h3 class="mt-2 text-lg font-semibold">Higgs Boson ML Challenge</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Predicting particle collisions at the LHC with ML approaches.</p>
-        <div class="mt-4 flex gap-3">
-          <a href="https://github.com/QED137/HiggsBosonML" target="_blank" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">Doppler lidar wind retrievals</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Joint project with the German Weather Service correcting systematic error in lidar wind
+            measurements: 600,000+ records across several independently operated instruments and
+            locations, seven model families benchmarked under Bayesian hyperparameter search, validated
+            with spatial leave-location-out cross-validation and tested for transfer to a second
+            instrument. Per-prediction uncertainty via quantile regression.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">scikit-learn</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Optuna</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">pandas</span>
+          </div>
+          <p class="mt-4 font-mono text-[11px] text-slate-400 dark:text-slate-500">Publication in preparation — code not yet public.</p>
         </div>
       </article>
 
-      <!-- 8 Computational Astro -->
-      <article class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft" data-tags="astro,physics,numpy">
-        <div class="aspect-video overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/laneEmden.png" alt="Computational Astrophysics" class="h-full w-full object-cover" />
+      <!-- 4 CineBot -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="rag,web,ml">
+        <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
+          <img src="../images/graphpoweredRag.png" alt="CineBot graph-aware retrieval interface" class="h-full w-full object-cover" loading="lazy" decoding="async" />
         </div>
-        <div class="mt-4 flex flex-wrap gap-2 text-[11px]">
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Astrophysics</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">NumPy</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Fluid Dynamics</span>
-        </div>
-        <h3 class="mt-2 text-lg font-semibold">Computational Astrophysics Coursework</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Modeling stellar evolution and related phenomena using numerics.</p>
-        <div class="mt-4 flex gap-3">
-          <a href="https://github.com/QED137/ComputationalAstrophysics" target="_blank" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">CineBot — multimodal retrieval</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Retrieval over text <em>and</em> images: visual identification from posters with CLIP, semantic
+            search over plots and reviews, and a Neo4j knowledge graph connecting queries to entities.
+            Prototyped in Streamlit, rebuilt with FastAPI and React/TypeScript, deployed on a server I administer.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Neo4j</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">LangChain</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">FastAPI</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">React</span>
+          </div>
+          <div class="mt-4 flex gap-4">
+            <a href="https://github.com/QED137/CineBot" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+            <a href="https://cinebot.janmajay.de/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i> Live</a>
+          </div>
         </div>
       </article>
 
-      <!-- 9 N-Body -->
-      <article class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft" data-tags="astro,physics,numpy">
-        <div class="aspect-video overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/nbody.jpeg" alt="N-Body Simulation" class="h-full w-full object-cover" />
+      <!-- 5 hOCR -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="rag,web">
+        <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
+          <img src="../images/hocr.png" alt="hOCR proofreading editor" class="h-full w-full object-cover" loading="lazy" decoding="async" />
         </div>
-        <div class="mt-4 flex flex-wrap gap-2 text-[11px]">
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">N-Body</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">NumPy</span>
-          <span class="rounded-full bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-700 px-2.5 py-1">Diff. Equations</span>
-        </div>
-        <h3 class="mt-2 text-lg font-semibold">N-Body Problem Simulation</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Dynamics of celestial bodies with numerical methods in Python.</p>
-        <div class="mt-4 flex gap-3">
-          <a href="https://github.com/QED137/N-Body" target="_blank" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">hOCR proofreader + RAG</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Browser editor for OCR-scanned pages with chunking, embeddings and document question
+            answering, served by a custom Python HTTP layer behind a PHP bridge.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Python</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">PHP</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">RAG</span>
+          </div>
+          <div class="mt-4">
+            <a href="https://github.com/All-Dings" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+          </div>
         </div>
       </article>
+
+      <!-- 6 ETL GCP -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="web,cloud">
+        <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
+          <img src="../images/eltpic.png" alt="ETL pipeline on Google Cloud" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">ETL pipeline on Google Cloud</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Serverless extraction into BigQuery with scheduling, retries and monitoring, containerised and
+            deployed through CI. Built during my data science programme and kept as a working reference.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">GCP</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">BigQuery</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Cloud Functions</span>
+          </div>
+          <div class="mt-4">
+            <a href="https://github.com/QED137/Google-Cloud-ETL-Pipeline" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 7 PIML -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="ml,simulation">
+        <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
+          <img src="../images/deci-pytorch-2.0-supergradients-v1.jpg" alt="Physics-informed machine learning" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">Physics-informed machine learning</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Experiments solving differential equations with physics-informed neural networks in PyTorch —
+            the groundwork behind the physics-informed variant in my doctoral research, including the cases
+            where the approach does not hold up.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">PyTorch</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">PINN</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Autodiff</span>
+          </div>
+          <div class="mt-4">
+            <a href="https://github.com/QED137/PIML" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 8 Probabilistic ML -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="ml">
+        <div class="cover aspect-video">
+          <svg viewBox="0 0 400 175" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 165 C 70 165, 100 30, 160 30 S 250 165, 400 165" fill="rgba(52,199,159,.14)" stroke="rgba(52,199,159,.8)" stroke-width="1.6"/>
+            <path d="M0 168 C 110 168, 150 70, 230 70 S 320 168, 400 168" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/>
+            <g stroke="rgba(255,255,255,.14)" stroke-width="1">
+              <path d="M160 30 L160 175"/><path d="M230 70 L230 175"/>
+            </g>
+          </svg>
+          <span class="tag">Bayesian inference</span>
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">Probabilistic machine learning</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Working through Bayesian inference, posterior sampling and uncertainty estimation — the
+            background that later turned into calibrated per-prediction uncertainty in my remote-sensing work.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Python</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">NumPy</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Bayesian</span>
+          </div>
+          <div class="mt-4">
+            <a href="https://github.com/QED137/Probabilistic-Machine-Learning" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 9 Gamma telescope -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="ml,astro">
+        <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
+          <img src="../images/ml_in_Astro.jpg" alt="Machine learning in astronomy" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">Gamma telescope event classification</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Separating gamma-ray signal from hadronic background in telescope event data — a classification
+            problem where the cost of a false positive is not the cost of a false negative.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">scikit-learn</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">PyTorch</span>
+          </div>
+          <div class="mt-4">
+            <a href="https://github.com/QED137/ComputerVisionProject" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 10 Higgs -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="ml">
+        <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
+          <img src="../images/TF%20Image.jpg" alt="Higgs boson machine learning challenge" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">Higgs boson ML challenge</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Signal-versus-background discrimination on simulated LHC collision data, where the class
+            imbalance and the evaluation metric matter more than the model family.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">TensorFlow</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Kaggle</span>
+          </div>
+          <div class="mt-4">
+            <a href="https://github.com/QED137/HiggsBosonML" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 11 Computational astrophysics -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="astro,simulation">
+        <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
+          <img src="../images/laneEmden.png" alt="Lane-Emden solution" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">Computational astrophysics</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Coursework from the Tübingen master's: stellar structure from the Lane–Emden equation, ODE
+            integration schemes and finite-volume hydrodynamics, written from scratch in Python.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">NumPy</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Hydrodynamics</span>
+          </div>
+          <div class="mt-4">
+            <a href="https://github.com/QED137/ComputationalAstrophysics" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 12 N-Body -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="astro,simulation">
+        <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
+          <img src="../images/nbody.jpeg" alt="N-body simulation" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">N-body simulation</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Gravitational dynamics of many bodies in Python, with attention to integrator choice and energy
+            conservation over long runs rather than to how the animation looks.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">NumPy</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">ODE solvers</span>
+          </div>
+          <div class="mt-4">
+            <a href="https://github.com/QED137/N-Body" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 13 Flask job board -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden" data-tags="web">
+        <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700 flex items-center justify-center">
+          <img src="../images/flask.jpg" alt="Flask" class="max-h-full w-auto object-contain" loading="lazy" decoding="async" />
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold">Full-stack job board</h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            A small Flask application with templating, forms and a database behind it — the project where
+            I learned how a web request actually travels end to end.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Flask</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Python</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">JavaScript</span>
+          </div>
+          <div class="mt-4 flex gap-4">
+            <a href="https://github.com/QED137/FlaskOnReplit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-brands fa-github"></i> Code</a>
+            <a href="https://web-development-with-flask.onrender.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:underline"><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i> Live</a>
+          </div>
+        </div>
+      </article>
+
     </div>
+
+    <!-- Empty state -->
+    <p id="projEmpty" class="hidden mt-12 text-center text-slate-500 dark:text-slate-400">
+      Nothing matches that. <button id="projReset" class="font-semibold text-brand-600 hover:underline">Clear the filters</button>.
+    </p>
 
     <!-- Load More -->
     <div class="mt-10 flex justify-center">
-      <button id="projLoadMore" class="rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-5 py-3 text-sm hover:border-slate-300 dark:hover:border-slate-600">Load more</button>
+      <button id="projLoadMore" class="rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-5 py-3 text-sm font-semibold hover:border-brand-500">Load more</button>
     </div>
   </section>
+  </main>
 
   <!-- Footer -->
   <footer class="border-t border-slate-100 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600 dark:text-slate-300">
-      <p>© <span id="year"></span> Janmajay Kumar</p>
-      <div class="flex items-center gap-4">
-        <a href="https://github.com/QED137" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-github"></i></a>
-        <a href="https://www.linkedin.com/in/janmajay-kumar-82b37121/" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-linkedin"></i></a>
+      <p>© <span id="year"></span> Janmajay Kumar · <span class="font-mono text-xs text-slate-400">Code &amp; Cosmos</span></p>
+      <div class="flex items-center gap-5">
+        <a href="https://github.com/QED137" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="hover:text-brand-600"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/in/jkiit/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="hover:text-brand-600"><i class="fa-brands fa-linkedin"></i></a>
+        <a href="mailto:contact@janmajay.de" aria-label="Email" class="hover:text-brand-600"><i class="fa-regular fa-envelope"></i></a>
       </div>
     </div>
   </footer>
 
+  <!-- Back-to-top button -->
+  <button id="toTopBtn"
+    class="fixed right-6 bottom-6 z-[9999] grid h-12 w-12 place-items-center rounded-full
+           bg-brand-600 text-white shadow-[0_10px_24px_rgba(0,0,0,.18)]
+           transition duration-200 ease-out opacity-0 translate-y-2 pointer-events-none
+           hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-white/80"
+    aria-label="Back to top" title="Back to top">
+    <i class="fa-solid fa-arrow-up text-base"></i>
+  </button>
+
   <script>
-    // mobile menu
-    const btn = document.getElementById('menuBtn');
-    const mm = document.getElementById('mobileMenu');
-    btn && btn.addEventListener('click', () => mm.classList.toggle('hidden'));
-    document.getElementById('year').textContent = new Date().getFullYear();
-
-    // --- Client-side filtering + search + pagination for Projects ---
-    const pchips = document.querySelectorAll('.proj-chip');
-    const psearch = document.getElementById('projSearch');
-    const pgrid = document.getElementById('projGrid');
-    const pcards = Array.from(pgrid.querySelectorAll('article'));
-    const ploadMoreBtn = document.getElementById('projLoadMore');
-
-    let pactTag = 'all';
-    let pquery = '';
-    const P_PAGE_SIZE = 6;
-    let pshown = 0;
-
-    function pMatches(card) {
-      const tags = (card.getAttribute('data-tags') || '').toLowerCase();
-      const text = (card.textContent || '').toLowerCase();
-      const tagOk = pactTag === 'all' || tags.split(',').map(t=>t.trim()).includes(pactTag);
-      const queryOk = !pquery || text.includes(pquery);
-      return tagOk && queryOk;
-    }
-
-    function pApply() {
-      pcards.forEach(c => c.classList.add('hidden'));
-      pshown = 0;
-      for (const c of pcards) {
-        if (pMatches(c)) {
-          if (pshown < P_PAGE_SIZE) {
-            c.classList.remove('hidden');
-            pshown++;
-          }
-        }
-      }
-      pUpdateMore();
-    }
-
-    function pShowMore() {
-      let added = 0;
-      for (const c of pcards) {
-        if (pMatches(c) && c.classList.contains('hidden')) {
-          if (added < P_PAGE_SIZE) {
-            c.classList.remove('hidden');
-            added++;
-            pshown++;
-          } else break;
-        }
-      }
-      pUpdateMore();
-    }
-
-    function pUpdateMore() {
-      const remaining = pcards.some(c => pMatches(c) && c.classList.contains('hidden'));
-      ploadMoreBtn.style.display = remaining ? 'inline-flex' : 'none';
-    }
-
-    function pSetActiveChip(target) {
-      pchips.forEach(ch => {
-        ch.classList.remove('bg-brand-600','text-white','border-brand-600');
-        ch.classList.add('bg-white','dark:bg-slate-800','border','border-slate-200','dark:border-slate-700');
-      });
-      target.classList.remove('bg-white','dark:bg-slate-800');
-      target.classList.add('bg-brand-600','text-white','border-brand-600');
-    }
-
-    pchips.forEach(ch => ch.addEventListener('click', e => {
-      pactTag = e.currentTarget.getAttribute('data-tag');
-      pSetActiveChip(e.currentTarget);
-      pApply();
-    }));
-
-    psearch.addEventListener('input', e => {
-      pquery = e.target.value.trim().toLowerCase();
-      pApply();
-    });
-
-    ploadMoreBtn.addEventListener('click', pShowMore);
-
-    // init
-    pSetActiveChip(document.querySelector('[data-tag="all"]'));
-    pApply();
-
-    // --- Theme toggle (persisted) ---
+    // theme (runs immediately to avoid a flash of the wrong theme)
     (function () {
       const root = document.documentElement;
-      const toggle = document.getElementById('theme-toggle');
-
       if (localStorage.theme === 'dark' ||
           (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         root.classList.add('dark');
       } else {
         root.classList.remove('dark');
       }
+    })();
 
-      toggle?.addEventListener('click', () => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const root = document.documentElement;
+
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
         root.classList.toggle('dark');
         localStorage.theme = root.classList.contains('dark') ? 'dark' : 'light';
       });
-    })();
 
-    // Service Worker Registration for Mobile Performance
+      // mobile menu
+      const menuBtn = document.getElementById('menuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      menuBtn?.addEventListener('click', () => {
+        const isHidden = mobileMenu.classList.toggle('hidden');
+        menuBtn.setAttribute('aria-expanded', String(!isHidden));
+      });
+
+      const y = document.getElementById('year');
+      if (y) y.textContent = new Date().getFullYear();
+
+      // ---- filtering + search + pagination ----
+      const chips    = Array.from(document.querySelectorAll('.proj-chip'));
+      const search   = document.getElementById('projSearch');
+      const grid     = document.getElementById('projGrid');
+      const cards    = Array.from(grid.querySelectorAll('article'));
+      const moreBtn  = document.getElementById('projLoadMore');
+      const countEl  = document.getElementById('projCount');
+      const emptyEl  = document.getElementById('projEmpty');
+      const resetBtn = document.getElementById('projReset');
+
+      const PAGE_SIZE = 9;
+      let activeTag = 'all';
+      let query = '';
+      let limit = PAGE_SIZE;
+
+      const matches = card => {
+        const tags = (card.dataset.tags || '').toLowerCase().split(',').map(t => t.trim());
+        const text = (card.textContent || '').toLowerCase();
+        return (activeTag === 'all' || tags.includes(activeTag)) && (!query || text.includes(query));
+      };
+
+      function apply() {
+        let shown = 0, total = 0;
+        cards.forEach(c => {
+          if (matches(c)) {
+            total++;
+            if (shown < limit) { c.classList.remove('hidden'); shown++; }
+            else c.classList.add('hidden');
+          } else {
+            c.classList.add('hidden');
+          }
+        });
+        moreBtn.style.display = total > shown ? 'inline-flex' : 'none';
+        emptyEl.classList.toggle('hidden', total > 0);
+        countEl.textContent = total === 0 ? '' :
+          (total === cards.length ? `${total} projects` : `${total} of ${cards.length} projects`);
+      }
+
+      function setActiveChip(target) {
+        chips.forEach(ch => {
+          ch.classList.remove('bg-brand-600','text-white','border-brand-600');
+          ch.classList.add('bg-white','dark:bg-slate-800','border-slate-200','dark:border-slate-700');
+        });
+        target.classList.remove('bg-white','dark:bg-slate-800','border-slate-200','dark:border-slate-700');
+        target.classList.add('bg-brand-600','text-white','border-brand-600');
+      }
+
+      chips.forEach(ch => ch.addEventListener('click', e => {
+        activeTag = e.currentTarget.dataset.tag;
+        limit = PAGE_SIZE;
+        setActiveChip(e.currentTarget);
+        apply();
+      }));
+
+      search.addEventListener('input', e => {
+        query = e.target.value.trim().toLowerCase();
+        limit = PAGE_SIZE;
+        apply();
+      });
+
+      moreBtn.addEventListener('click', () => { limit += PAGE_SIZE; apply(); });
+
+      resetBtn?.addEventListener('click', () => {
+        activeTag = 'all'; query = ''; limit = PAGE_SIZE;
+        search.value = '';
+        setActiveChip(document.querySelector('[data-tag="all"]'));
+        apply();
+      });
+
+      setActiveChip(document.querySelector('[data-tag="all"]'));
+      apply();
+
+      // ---- back to top ----
+      const btn = document.getElementById('toTopBtn');
+      const toggleTop = () => {
+        if (window.scrollY > 300) {
+          btn.classList.remove('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.add('opacity-100','translate-y-0','pointer-events-auto');
+        } else {
+          btn.classList.add('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.remove('opacity-100','translate-y-0','pointer-events-auto');
+        }
+      };
+      btn.addEventListener('click', () => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      });
+      window.addEventListener('scroll', toggleTop, { passive: true });
+      toggleTop();
+    });
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js')
-          .then(registration => {
-            console.log('SW registered on projects page: ', registration);
-          })
-          .catch(registrationError => {
-            console.log('SW registration failed: ', registrationError);
-          });
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
       });
     }
   </script>
-  <!-- Back-to-top button -->
-<button id="toTopBtn"
-  class="fixed right-6 bottom-6 z-[9999] grid h-12 w-12 place-items-center rounded-full
-         bg-brand-600 text-white shadow-[0_10px_24px_rgba(0,0,0,.18)]
-         transition duration-200 ease-out
-         opacity-0 translate-y-2 pointer-events-none
-         hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-white/80"
-  aria-label="Back to top" title="Back to top">
-  <i class="fa-solid fa-arrow-up text-base"></i>
-</button>
-<script>
-  (function () {
-    const btn = document.getElementById('toTopBtn');
-    if (!btn) return;
 
-    const SHOW_AT = 300; // px scrolled before showing button
-
-    const toggle = () => {
-      if (window.scrollY > SHOW_AT) {
-        btn.classList.remove('opacity-0','translate-y-2','pointer-events-none');
-        btn.classList.add('opacity-100','translate-y-0','pointer-events-auto');
-      } else {
-        btn.classList.add('opacity-0','translate-y-2','pointer-events-none');
-        btn.classList.remove('opacity-100','translate-y-0','pointer-events-auto');
-      }
-    };
-
-    const toTop = () => {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-    };
-
-    window.addEventListener('scroll', toggle, { passive: true });
-    btn.addEventListener('click', toTop);
-    toggle(); // initial state
-  })();
-</script>
- <!-- Canvas background animation -->
+  <!-- Canvas network background -->
   <script>
-document.addEventListener('DOMContentLoaded', () => {
-  const canvas = document.getElementById('graph-bg');
-  const ctx = canvas.getContext('2d');
-  let nodes = [], edges = [];
-  const N = 34, MAX_SPEED = 0.18, LINK_DIST = 180;
+  document.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.getElementById('graph-bg');
+    if (!canvas) return;
 
-  function fitCanvas(){
-    // HiDPI scale
-    const dpr = Math.max(1, window.devicePixelRatio || 1);
-    const w = window.innerWidth, h = window.innerHeight;
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = window.innerWidth < 768;
+    const isLowPower = navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4;
+    if (reduceMotion || (isMobile && isLowPower)) { canvas.style.display = 'none'; return; }
 
-  function init(){
-    fitCanvas();
-    nodes = Array.from({length: N}, () => ({
-      x: Math.random() * canvas.clientWidth,
-      y: Math.random() * canvas.clientHeight,
-      vx: (Math.random() - 0.5) * MAX_SPEED,
-      vy: (Math.random() - 0.5) * MAX_SPEED
-    }));
-    rebuildEdges();
-  }
+    const ctx = canvas.getContext('2d');
+    let nodes = [], edges = [];
+    const N = isMobile ? 20 : 34;
+    const MAX_SPEED = isMobile ? 0.12 : 0.18;
+    const LINK_DIST = isMobile ? 120 : 180;
 
-  function rebuildEdges(){
-    edges = [];
-    for (let i=0;i<nodes.length;i++){
-      for (let j=i+1;j<nodes.length;j++){
-        const a=nodes[i], b=nodes[j];
-        if (Math.hypot(a.x-b.x, a.y-b.y) < LINK_DIST) edges.push([i,j]);
+    function fitCanvas(){
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const w = window.innerWidth, h = window.innerHeight;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function init(){
+      fitCanvas();
+      nodes = Array.from({length: N}, () => ({
+        x: Math.random() * canvas.clientWidth,
+        y: Math.random() * canvas.clientHeight,
+        vx: (Math.random() - 0.5) * MAX_SPEED,
+        vy: (Math.random() - 0.5) * MAX_SPEED
+      }));
+      edges = [];
+      for (let i=0;i<nodes.length;i++){
+        for (let j=i+1;j<nodes.length;j++){
+          const a=nodes[i], b=nodes[j];
+          if (Math.hypot(a.x-b.x, a.y-b.y) < LINK_DIST) edges.push([i,j]);
+        }
       }
     }
-  }
 
-  function draw(){
-    ctx.clearRect(0,0,canvas.clientWidth, canvas.clientHeight);
+    function draw(){
+      ctx.clearRect(0,0,canvas.clientWidth, canvas.clientHeight);
+      const pulse = 0.7 + 0.3 * Math.sin(Date.now()/900);
+      const dark = document.documentElement.classList.contains('dark');
+      ctx.strokeStyle = dark ? `rgba(41,165,135,${0.12*pulse})` : `rgba(41,165,135,${0.15*pulse})`;
+      ctx.lineWidth = 1.1;
 
-    // subtle pulse
-    const pulse = 0.7 + 0.3 * Math.sin(Date.now()/900);
+      edges.forEach(([i,j])=>{
+        const a=nodes[i], b=nodes[j];
+        ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      });
 
-    // adapt color to theme
-    const dark = document.documentElement.classList.contains('dark');
-    const line = dark ? `rgba(41,165,135,${0.12*pulse})` : `rgba(41,165,135,${0.15*pulse})`;
-    const dot  = dark ? 'rgba(41,165,135,0.85)' : 'rgba(41,165,135,0.9)';
+      ctx.fillStyle = dark ? 'rgba(41,165,135,0.85)' : 'rgba(41,165,135,0.9)';
+      nodes.forEach(n=>{
+        ctx.beginPath(); ctx.arc(n.x,n.y,2.2,0,Math.PI*2); ctx.fill();
+        n.x += n.vx; n.y += n.vy;
+        if (n.x<0||n.x>canvas.clientWidth)  n.vx *= -1;
+        if (n.y<0||n.y>canvas.clientHeight) n.vy *= -1;
+      });
 
-    ctx.strokeStyle = line;
-    ctx.lineWidth = 1.1;
+      requestAnimationFrame(draw);
+    }
 
-    // edges
-    edges.forEach(([i,j])=>{
-      const a=nodes[i], b=nodes[j];
-      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-    });
-
-    // nodes
-    ctx.fillStyle = dot;
-    nodes.forEach(n=>{
-      ctx.beginPath(); ctx.arc(n.x,n.y,2.2,0,Math.PI*2); ctx.fill();
-
-      n.x += n.vx; n.y += n.vy;
-      if (n.x<0||n.x>canvas.clientWidth)  n.vx *= -1;
-      if (n.y<0||n.y>canvas.clientHeight) n.vy *= -1;
-    });
-
-    requestAnimationFrame(draw);
-  }
-
-  window.addEventListener('resize', () => { init(); });
-  // if you toggle dark mode, recolor immediately on next frame (handled automatically)
-
-  init();
-  draw();
-});
-</script>
+    let t;
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(init, 150); });
+    init();
+    draw();
+  });
+  </script>
 </body>
 </html>
