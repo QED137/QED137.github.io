@@ -14,7 +14,7 @@
 
   <!-- Tailwind -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tw-elements/dist/js/index.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/tw-elements/dist/js/index.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -85,40 +85,48 @@
   </div>
 
   <!-- Masonry (CSS columns) -->
-  <div class="mt-10 columns-1 sm:columns-2 lg:columns-3 gap-4 [column-fill:_balance]">
-    <!-- TIP: ensure your folder really is 'gllary'. If it's 'gallery', update paths -->
-    <img src="gllary/myimage.jpg" alt="Portrait" loading="lazy" decoding="async"
-         class="mb-4 w-full break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95"
-         onclick="openLightbox(this.src)">
+  <div id="gallery" class="mt-10 columns-1 sm:columns-2 lg:columns-3 gap-4 [column-fill:_balance]">
+    <!-- GALLERY:START -->
+    <img src="gllary/opt/myimage-jpg-1280.webp" srcset="gllary/opt/myimage-jpg-640.webp 640w, gllary/opt/myimage-jpg-1280.webp 960w"
+         sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw"
+         width="960" height="960" alt="Portrait" loading="eager" fetchpriority="high" decoding="async"
+         data-full="gllary/opt/myimage-jpg-2000.webp" class="mb-4 w-full h-auto break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95 bg-slate-100 dark:bg-slate-800">
 
-    <img src="gllary/pi2.jpg" alt="Pi art" loading="lazy" decoding="async"
-         class="mb-4 w-full break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95"
-         onclick="openLightbox(this.src)">
+    <img src="gllary/opt/pi2-jpg-1280.webp" srcset="gllary/opt/pi2-jpg-640.webp 640w, gllary/opt/pi2-jpg-1280.webp 1201w"
+         sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw"
+         width="1201" height="1600" alt="Pi art" loading="eager" fetchpriority="high" decoding="async"
+         data-full="gllary/opt/pi2-jpg-2000.webp" class="mb-4 w-full h-auto break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95 bg-slate-100 dark:bg-slate-800">
 
-    <img src="gllary/106250110.png" alt="Graphic" loading="lazy" decoding="async"
-         class="mb-4 w-full break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95"
-         onclick="openLightbox(this.src)">
+    <img src="gllary/opt/106250110-png-1280.webp" srcset="gllary/opt/106250110-png-640.webp 400w, gllary/opt/106250110-png-1280.webp 400w"
+         sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw"
+         width="400" height="400" alt="Graphic" loading="lazy" decoding="async"
+         data-full="gllary/opt/106250110-png-2000.webp" class="mb-4 w-full h-auto break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95 bg-slate-100 dark:bg-slate-800">
 
-    <img src="gllary/picfour.jpg" alt="Landscape" loading="lazy" decoding="async"
-         class="mb-4 w-full break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95"
-         onclick="openLightbox(this.src)">
+    <img src="gllary/opt/picfour-jpg-1280.webp" srcset="gllary/opt/picfour-jpg-640.webp 640w, gllary/opt/picfour-jpg-1280.webp 1280w"
+         sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw"
+         width="1280" height="960" alt="Landscape" loading="lazy" decoding="async"
+         data-full="gllary/opt/picfour-jpg-2000.webp" class="mb-4 w-full h-auto break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95 bg-slate-100 dark:bg-slate-800">
 
-    <img src="gllary/harvard.png" alt="Harvard" loading="lazy" decoding="async"
-         class="mb-4 w-full break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95"
-         onclick="openLightbox(this.src)">
+    <img src="gllary/opt/harvard-png-1280.webp" srcset="gllary/opt/harvard-png-640.webp 640w, gllary/opt/harvard-png-1280.webp 1280w"
+         sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw"
+         width="1280" height="720" alt="Harvard" loading="lazy" decoding="async"
+         data-full="gllary/opt/harvard-png-2000.webp" class="mb-4 w-full h-auto break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95 bg-slate-100 dark:bg-slate-800">
 
-    <!-- FIX: add the .jpg extension here if the file is .jpg -->
-    <img src="gllary/IMG20210106-2.jpg" alt="Travel" loading="lazy" decoding="async"
-         class="mb-4 w-full break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95"
-         onclick="openLightbox(this.src)">
+    <img src="gllary/opt/IMG20210106-2-jpg-1280.webp" srcset="gllary/opt/IMG20210106-2-jpg-640.webp 640w, gllary/opt/IMG20210106-2-jpg-1280.webp 1280w"
+         sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw"
+         width="1280" height="960" alt="Travel" loading="lazy" decoding="async"
+         data-full="gllary/opt/IMG20210106-2-jpg-2000.webp" class="mb-4 w-full h-auto break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95 bg-slate-100 dark:bg-slate-800">
 
-    <img src="gllary/IMG20201025.jpg" alt="City" loading="lazy" decoding="async"
-         class="mb-4 w-full break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95"
-         onclick="openLightbox(this.src)">
+    <img src="gllary/opt/IMG20201025-jpg-1280.webp" srcset="gllary/opt/IMG20201025-jpg-640.webp 640w, gllary/opt/IMG20201025-jpg-1280.webp 1200w"
+         sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw"
+         width="1200" height="1600" alt="City" loading="lazy" decoding="async"
+         data-full="gllary/opt/IMG20201025-jpg-2000.webp" class="mb-4 w-full h-auto break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95 bg-slate-100 dark:bg-slate-800">
 
-    <img src="gllary/IMG20210116.jpg" alt="Nature" loading="lazy" decoding="async"
-         class="mb-4 w-full break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95"
-         onclick="openLightbox(this.src)">
+    <img src="gllary/opt/IMG20210116-jpg-1280.webp" srcset="gllary/opt/IMG20210116-jpg-640.webp 640w, gllary/opt/IMG20210116-jpg-1280.webp 1280w"
+         sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw"
+         width="1280" height="960" alt="Nature" loading="lazy" decoding="async"
+         data-full="gllary/opt/IMG20210116-jpg-2000.webp" class="mb-4 w-full h-auto break-inside-avoid rounded-xl border border-slate-200 dark:border-slate-700 shadow-soft cursor-zoom-in hover:opacity-95 bg-slate-100 dark:bg-slate-800">
+    <!-- GALLERY:END -->
   </div>
 </section>
 
@@ -132,12 +140,6 @@
 </div>
 
 
-    <!-- Lightbox Popup -->
-    <div id="lightbox" class="lightbox">
-        <span class="close" onclick="closeLightbox()">&times;</span>
-        <img id="lightbox-img" class="lightbox-content">
-    </div>
-
   <!-- Footer -->
   <footer class="border-t border-slate-100 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600 dark:text-slate-300">
@@ -149,25 +151,37 @@
     </div>
   </footer>
     <script>
-  function openLightbox(src) {
-    const lb = document.getElementById('lightbox');
-    const img = document.getElementById('lightbox-img');
-    img.src = src;
-    lb.classList.add('show');
-    lb.classList.remove('hidden');
+  // One click handler for the whole grid; lightbox shows the large version (data-full)
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  const grid = document.getElementById('gallery');
+  const preloaded = new Set();
+  function preload(url) {
+    if (!url || preloaded.has(url)) return;
+    preloaded.add(url);
+    const i = new Image(); i.decoding = 'async'; i.src = url;
+  }
+  function openLightbox(thumb) {
+    lbImg.src = thumb.currentSrc || thumb.src;   // show the already-loaded grid image instantly
+    lbImg.alt = thumb.alt;
+    const full = thumb.dataset.full;
+    if (full) {                                  // then swap to the sharp version when ready
+      const big = new Image();
+      big.onload = () => { if (lb.classList.contains('show')) lbImg.src = full; };
+      big.src = full;
+    }
+    lb.classList.add('show'); lb.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
   }
   function closeLightbox() {
-    const lb = document.getElementById('lightbox');
-    lb.classList.remove('show');
-    lb.classList.add('hidden');
+    lb.classList.remove('show'); lb.classList.add('hidden');
     document.body.style.overflow = '';
   }
-  // Close on ESC or backdrop click
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
-  document.getElementById('lightbox')?.addEventListener('click', (e) => {
-    if (e.target.id === 'lightbox') closeLightbox();
-  });
+  grid.addEventListener('click', e => { if (e.target.tagName === 'IMG') openLightbox(e.target); });
+  // start fetching the large file as soon as the user hovers/touches a photo
+  grid.addEventListener('pointerover', e => { if (e.target.tagName === 'IMG') preload(e.target.dataset.full); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+  lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
 </script>
 
   <script>
@@ -331,6 +345,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     requestAnimationFrame(draw);
   }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; // skip animation entirely
 
   window.addEventListener('resize', () => { init(); });
   // if you toggle dark mode, recolor immediately on next frame (handled automatically)
