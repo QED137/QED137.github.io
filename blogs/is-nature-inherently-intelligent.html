@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A reflection on least action, optimisation, and whether nature behaves as if it were intelligent." />
+  <title>Is Nature Inherently Intelligent? — Janmajay Kumar</title>
+  <link rel="icon" href="../images/myfavicon.png" type="image/x-icon" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] }, colors: { brand: { 500: '#29a587', 600: '#1f8a72' } } } }
+    };
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    .content p { margin: 1rem 0; line-height: 1.8; }
+    .content h1, .content h2 { scroll-margin-top: 90px; }
+    .content h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; line-height: 1.15; margin-bottom: 1rem; }
+    .content h2 { font-size: 1.5rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: .75rem; }
+    .content ul, .content ol { margin: 1rem 0; padding-left: 1.5rem; line-height: 1.8; }
+    .content ul { list-style: disc; }
+    .content ol { list-style: decimal; }
+    .content li { margin: .5rem 0; padding-left: .25rem; }
+    .content > p:first-of-type { color: #64748b; font-size: .875rem; }
+    .math-display { margin: 1.75rem 0; overflow-x: auto; text-align: center; font-size: 1.1rem; }
+  </style>
+</head>
+<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10">
+  <header id="site-header" data-active="blog"></header>
+  <script src="../scripts/header.js"></script>
+  <main class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12">
+    <nav class="mb-8 text-sm"><a class="text-brand-600 hover:underline" href="blogs.html">← Back to Blog</a></nav>
+    <article class="content prose prose-slate dark:prose-invert max-w-none">
+<h1 id="is-nature-inherently-intelligent-least-action-and-self-improving-laws">Is Nature Inherently Intelligent? Least Action and Self-Improving Laws</h1>
+<p>Nov 28, 2026 · @Jay · QED137 Blog</p>
+<h2 id="light-that-seems-to-know-where-it-is-going">Light that seems to know where it is going</h2>
+<p>Shine a ray of light from air into water and it bends. It does not bend by any random amount. It bends by exactly the amount that makes the total travel time from the lamp to the point under water as short as it can be. A lifeguard running along the beach and then swimming to a drowning swimmer solves the same problem, and has to think about it. Light, apparently, does not.</p>
+<p>This is Fermat's principle of least time, written down around 1662. For more than three centuries it has left physicists with an uncomfortable feeling. How does the light "know" where it is going before it gets there? How does it compare routes it never takes?</p>
+<p>In this post I want to take that feeling seriously instead of explaining it away too quickly. My working thesis is a bold one. Nature behaves <em>as if</em> it were intelligent. And the laws we see today may be the result of a self-improving process, repeated over a countably infinite number of steps, that has settled on the forms that work. I will argue for that view as strongly as I can, and then I will test it against the best objections a sceptical physicist would raise.</p>
+<h2 id="the-puzzle-of-least-action">The puzzle of least action</h2>
+<p>Fermat's idea did not stay confined to optics. In the 1740s Maupertuis proposed that all motion minimises a quantity he called <em>action</em>. He saw this as proof of a wise Creator who achieves everything with the least effort. Euler made the idea mathematical, Lagrange built mechanics on it, and Hamilton gave it the form every physics student now learns:</p>
+<div class="math-display">\[S[q] = \int_{t_1}^{t_2} L(q, \dot{q}, t)\,dt, \qquad \delta S = 0\]</div>
+<p>Here L is the Lagrangian, usually kinetic minus potential energy. The rule says: among all conceivable histories that start at one point and end at another, nature picks the one where the action S does not change to first order under small variations.</p>
+<p>The principle is astonishingly general. Classical mechanics, electromagnetism, general relativity and the Standard Model of particle physics can all be written as "find the stationary point of an action". Noether's theorem then turns every symmetry of that action into a conservation law. Energy, momentum and charge are conserved <em>because</em> the action has symmetries.</p>
+<p>And yet the old philosophical worry never fully went away. A law that compares whole histories, with both endpoints fixed, sounds teleological: it seems to look at the goal first and then choose the route. That is exactly the kind of purpose-driven explanation that modern science was built to avoid.</p>
+<h2 id="feynmans-answer-try-everything-keep-what-agrees">Feynman's answer: try everything, keep what agrees</h2>
+<p>Quantum mechanics gave the most beautiful answer to Fermat's puzzle. In Feynman's path-integral picture, a particle (or a photon) does not choose one path. It takes <em>every</em> path, and each path contributes a little rotating arrow, a complex phase set by its action:</p>
+<div class="math-display">\[K(b, a) = \int \mathcal{D}q\, e^{i S[q] / \hbar}\]</div>
+<p>For wild, zig-zag paths the action changes quickly from one path to its neighbour. Their arrows point in all directions and cancel. Near the path where the action is stationary, neighbouring paths have almost the same phase. Their arrows line up and add. In the limit where the action is huge compared with Planck's constant (our everyday world), only that narrow bundle survives. That surviving path is the classical one.</p>
+<p>So light does not "know" the fastest route. It explores all routes at once, and interference throws away every route except the ones whose neighbours agree with them. The principle of least action is what remains after a vast, democratic vote among all possibilities.</p>
+<p>This is the first place where I think the word "intelligence" stops being purely poetic. Search through a huge space of possibilities, combined with a rule that keeps only what is stable under small changes, is a description of how good problem-solving works. Nature does it without a mind, but it does it.</p>
+<h2 id="nature-as-an-optimiser-step-by-step">Nature as an optimiser, step by step</h2>
+<p>Once you start looking, optimisation is everywhere in physics:</p>
+<ul>
+<li><strong>Thermodynamics.</strong> A system in contact with a heat bath settles into the state that minimises its free energy, F = E − TS. It trades low energy against high entropy and finds the best compromise at each temperature.</li>
+<li><strong>Annealing.</strong> Cool a metal slowly and its atoms find a near-perfect crystal. Cool it fast and you get a glass, stuck in a poor local minimum. Computer scientists copied this exact process as <em>simulated annealing</em>, one of the most useful optimisation algorithms we have.</li>
+<li><strong>Soap films and crystals.</strong> A soap film spanning a wire frame finds a minimal surface. Snowflakes and crystals grow into shapes that balance surface energy against growth rate.</li>
+<li><strong>Living systems.</strong> Evolution by natural selection is a step-by-step search: vary, test, keep what survives, repeat. Over billions of generations it produced eyes, brains and photosynthesis.</li>
+</ul>
+<p>The example that speaks most directly to my thesis is Kenneth Wilson's <strong>renormalization group (RG)</strong>. Take a theory described at some fine scale. Average over the smallest details (for instance, replace each block of spins by one effective spin) and rewrite the theory at the coarser scale. Then do it again, and again. Each step is a map on the space of possible laws:</p>
+<div class="math-display">\[g_{n+1} = R(g_n), \qquad n = 0, 1, 2, \dots\]</div>
+<p>where g lists all the coupling constants. After many steps, most details of the starting theory are washed out. The flow runs towards a small number of <em>fixed points</em>, where R(g*) = g*. This is why water near its critical point and a magnet near its Curie temperature obey the same laws: they flow to the same fixed point. It is called universality.</p>
+<p>The RG is, quite literally, a countable sequence of steps that forgets what does not matter and keeps what does. The laws we measure at everyday energies are what survived that sequence.</p>
+<h2 id="self-improving-laws-the-present-as-a-fixed-point">Self-improving laws: the present as a fixed point</h2>
+<p>Now the speculative step. Suppose the laws of nature were not handed down once and for all. Suppose they are the current state of a process that keeps refining them. Write the laws at stage n as Lₙ and the refining process as a map T:</p>
+<div class="math-display">\[L_{n+1} = T(L_n), \qquad L^{*} = \lim_{n \to \infty} L_n, \qquad T(L^{*}) = L^{*}\]</div>
+<p>The steps are indexed by the natural numbers 0, 1, 2, …, so the process runs for a <em>countably</em> infinite number of steps. Mathematics tells us when such a process settles down. Banach's fixed-point theorem says that if T always brings any two candidate laws closer together (a contraction), then there is exactly one fixed point L*, and every starting point converges to it. The final laws would then not depend on where the process began. Only the fixed point would leave a trace.</p>
+<p>That would explain several things that otherwise look like luck:</p>
+<ol type="1">
+<li><strong>Why the laws are so economical.</strong> A fixed point keeps only the structure that survives every further refinement. Anything arbitrary has been iterated away, just as the RG washes out irrelevant details.</li>
+<li><strong>Why variational principles work.</strong> If T improves some measure of stability or consistency at each step, the fixed point is an extremum of that measure. Laws that look like "something is stationary" are what such a process should leave behind.</li>
+<li><strong>Why our laws are slightly approximate.</strong> We live at a large but finite n, not at infinity. So we should see the fixed-point laws plus tiny corrections that shrink with each step. That is exactly the structure of effective field theory, where corrections are suppressed by powers of (energy / cut-off scale).</li>
+</ol>
+<p>I am not the first to think in this direction. John Wheeler spoke of "law without law": the idea that the regularities of physics might themselves emerge from something more primitive. Lee Smolin proposed <em>cosmological natural selection</em>: black holes spawn new universes whose constants are slightly mutated, so over many generations universes that make many black holes come to dominate. Smolin's version makes testable claims. For example, he argued it implies an upper limit on neutron-star masses, and the roughly two-solar-mass neutron stars found since 2010 are widely seen as a challenge to its simplest form. That is a good sign for the general idea, even if one version struggles: it can be put in a form that experiments can test.</p>
+<h2 id="is-it-really-intelligence-the-sceptics-case">Is it really intelligence? The sceptic's case</h2>
+<p>A good theorist argues against their own idea before anyone else does. Here are the strongest objections I know.</p>
+<p><strong>"Least" is often not least.</strong> The action only has to be <em>stationary</em>, not minimal. Light reflecting inside a concave mirror can follow a path of maximum time. In relativity, a free-falling clock follows the path of <em>longest</em> proper time. A goal-seeking intelligence would minimise or maximise something definite. Nature just sits at points where small changes do not matter, which is a weaker and less purposeful condition.</p>
+<p><strong>The same physics can be written without any goal.</strong> The condition δS = 0 is mathematically equivalent to the Euler–Lagrange equations, which are local differential equations. Each moment simply determines the next. Nothing looks ahead. The "global" view and the "local" view are two descriptions of one law, so the appearance of foresight may say more about our favourite notation than about nature.</p>
+<p><strong>Selection effects can fake design.</strong> We can only observe a universe whose laws allow observers. Any universe we find ourselves in will look "tuned" for complexity, whether or not any process improved it. This anthropic argument does not prove the iteration picture wrong, but it means fine-tuning alone cannot be evidence for it.</p>
+<p><strong>Optimisation is not intention.</strong> A river finds the sea and a ball rolls to the bottom of a bowl, but we do not call them intelligent. If "intelligent" just means "ends up at an extremum", the word loses its meaning. Intelligence as we know it involves building models of the world and choosing actions based on predicted outcomes. There is no evidence that a photon does that.</p>
+<p><strong>What is the map T, and where does it run?</strong> An iteration of laws needs a stage on which the iteration happens, and something that compares one set of laws with the next. Unless we can say what T is and derive a prediction from it, "self-improving laws" remains a beautiful metaphor rather than a theory.</p>
+<p>I find the last objection the most serious. The first four mostly warn us not to read too much into words like "least" or "intelligent". The fifth asks for actual physics.</p>
+<h2 id="closing-intelligence-as-natures-own-trick">Closing: intelligence as nature's own trick</h2>
+<p>Where does this leave the thesis? I would put it like this. Nature is not intelligent in the sense of having intentions. But the processes at the heart of physics have the same structure as intelligent search. Interference sums over every possibility and keeps the stable ones. Thermal systems trade cost against freedom. The renormalization group forgets detail one step at a time until only fixed points remain. Evolution varies, tests and keeps what works.</p>
+<p>Perhaps the right way round is not "nature is intelligent like us" but "we are intelligent like nature". Our brains, and now our learning machines, which are trained by repeated small steps down a loss landscape, may be nature's oldest trick running on new hardware: explore, compare, keep what survives, repeat.</p>
+<p>Whether the laws themselves are the fixed point of such a process is an open question, and I think a worthwhile one. To turn it into physics we need to say what the refining map T is, and find one prediction that the idea makes and the standard picture does not.</p>
+<p>Until then, I am happy to stand with Keats: <em>"A thing of beauty is a joy forever."</em> The principle of least action is one of the most beautiful things we know. Asking why nature should be so beautifully economical is, I think, one of the best questions physics can ask.</p>
+
+    </article>
+  </main>
+  <footer class="border-t border-slate-100 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8 text-sm text-slate-600 dark:text-slate-300">
+      <p>© <span id="year"></span> Janmajay Kumar — QED137 Blog</p>
+    </div>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
