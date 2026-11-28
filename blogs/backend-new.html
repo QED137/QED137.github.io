@@ -269,42 +269,8 @@
 </link></link></head>
 <body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
 <!-- Header / Nav -->
-<header class="sticky top-0 z-50 backdrop-blur supports-[backdrop-filter]:bg-white/70 bg-white/80 dark:bg-slate-900/80 border-b border-slate-100 dark:border-slate-800">
-<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-<div class="flex h-16 items-center justify-between">
-<a class="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:text-brand-600" href="/#top">
-<span>Janmajay Kumar</span>
-</a>
-<nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-700 dark:text-slate-300">
-<a class="hover:text-brand-600" href="/">Home</a>
-<a class="hover:text-brand-600" href="/#projects">Projects</a>
-<a class="text-brand-600" href="../blogs/blogs.html">Blog</a>
-<a class="hover:text-brand-600" href="/#skills">Skills</a>
-<a class="hover:text-brand-600" href="/#contact">Contact</a>
-<a class="hover:text-brand-600" href="../gallery.html">Gallery</a>
-</nav>
-<div class="flex items-center gap-2">
-<button aria-label="Toggle dark mode" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200" id="theme-toggle" title="Toggle theme">
-<i class="fa-solid fa-moon dark:hidden"></i>
-<i class="fa-solid fa-sun hidden dark:inline"></i>
-</button>
-<button class="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 dark:border-slate-700" id="menuBtn">
-<i class="fa-solid fa-bars"></i>
-</button>
-</div>
-</div>
-</div>
-<div class="md:hidden hidden border-t border-slate-100 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90" id="mobileMenu">
-<div class="mx-auto max-w-7xl px-4 py-3 flex flex-col gap-2 text-sm">
-<a class="hover:text-brand-600" href="/">Home</a>
-<a class="hover:text-brand-600" href="/#projects">Projects</a>
-<a class="text-brand-600" href="../blogs/blogs.html">Blog</a>
-<a class="hover:text-brand-600" href="/#skills">Skills</a>
-<a class="hover:text-brand-600" href="/#contact">Contact</a>
-<a class="hover:text-brand-600" href="../gallery.html">Gallery</a>
-</div>
-</div>
-</header>
+<header id="site-header" data-active="blog"></header>
+<script src="../scripts/header.js"></script>
 <!-- Hero -->
 <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-4">
 <nav class="text-xs text-slate-500">

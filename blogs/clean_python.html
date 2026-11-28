@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Clean Comments in Python — Practical Notes + Examples</title>
+
+  <meta name="description" content="Practical notes on writing clean comments in Python: interface vs implementation docs, what to comment, what to avoid, and interview-ready examples." />
+  <meta name="author" content="Janmajay Kumar" />
+  <meta name="keywords" content="python, clean code, comments, docstrings, pep8, software engineering, interview prep" />
+  <meta name="robots" content="index, follow" />
+
+  <style>
+    :root{
+      --bg: #0b1020;
+      --panel: rgba(255,255,255,.06);
+      --text: rgba(255,255,255,.90);
+      --muted: rgba(255,255,255,.72);
+      --faint: rgba(255,255,255,.55);
+      --border: rgba(255,255,255,.12);
+      --codebg: rgba(0,0,0,.35);
+      --accent: #7aa2ff;
+      --accent2: #a0ffd6;
+      --warn: #ffd479;
+      --bad: #ff7a7a;
+      --good: #7affb0;
+      --shadow: 0 18px 45px rgba(0,0,0,.45);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 20% 0%, rgba(122,162,255,.22), transparent 60%),
+                  radial-gradient(900px 700px at 80% 30%, rgba(160,255,214,.18), transparent 55%),
+                  linear-gradient(180deg, #080b14 0%, #0b1020 100%);
+      line-height: 1.65;
+    }
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 44px 20px 70px;
+    }
+    header.hero{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 28px 26px;
+      margin-bottom: 22px;
+      overflow:hidden;
+      position:relative;
+    }
+    header.hero::after{
+      content:"";
+      position:absolute; inset:-120px -120px auto auto;
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(122,162,255,.35), transparent 65%);
+      filter: blur(6px);
+      transform: rotate(18deg);
+    }
+    .title{
+      margin:0 0 6px;
+      font-size: clamp(28px, 3.4vw, 42px);
+      letter-spacing: -0.02em;
+    }
+    .subtitle{
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 75ch;
+    }
+    .meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px 14px;
+      margin-top: 14px;
+      color: var(--faint);
+      font-size: 13px;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255,255,255,.03);
+    }
+
+    nav.toc{
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.04);
+      padding: 16px 16px;
+      margin: 16px 0 26px;
+    }
+    nav.toc h2{
+      margin: 0 0 8px;
+      font-size: 14px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    nav.toc ul{margin:0; padding-left: 18px}
+    nav.toc li{margin: 6px 0; color: var(--muted)}
+    nav.toc a{color: var(--accent2)}
+
+    .card{
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 28px rgba(0,0,0,.28);
+      padding: 22px 20px;
+      margin: 14px 0;
+    }
+    h2{
+      margin: 0 0 10px;
+      font-size: 22px;
+      letter-spacing:-0.01em;
+    }
+    h3{
+      margin: 16px 0 8px;
+      font-size: 18px;
+      letter-spacing:-0.01em;
+      color: var(--muted);
+    }
+    p{margin: 10px 0; color: var(--muted)}
+    ul{color: var(--muted)}
+    li{margin: 6px 0}
+    .rule{
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      background: rgba(122,162,255,.08);
+      border-radius: 12px;
+      margin: 12px 0;
+      color: var(--muted);
+    }
+    .callout{
+      border-left: 4px solid var(--warn);
+      padding: 10px 12px;
+      background: rgba(255,212,121,.08);
+      border-radius: 12px;
+      margin: 12px 0;
+      color: var(--muted);
+    }
+    .bad{
+      border-left: 4px solid var(--bad);
+      background: rgba(255,122,122,.08);
+    }
+    .good{
+      border-left: 4px solid var(--good);
+      background: rgba(122,255,176,.08);
+    }
+
+    pre{
+      margin: 12px 0 18px;
+      padding: 14px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--codebg);
+      overflow:auto;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02);
+    }
+    code{
+      font-family: var(--mono);
+      font-size: 13.5px;
+      color: rgba(255,255,255,.92);
+    }
+    .label{
+      display:inline-block;
+      font-size: 12px;
+      letter-spacing:.08em;
+      text-transform: uppercase;
+      color: var(--faint);
+      margin: 8px 0 6px;
+    }
+    .footer{
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--faint);
+      font-size: 13px;
+    }
+    .hr{
+      height:1px;
+      background: var(--border);
+      margin: 18px 0;
+      border:0;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <h1 class="title">Clean Comments in Python — Practical Notes + Examples</h1>
+      <p class="subtitle">
+        A personal reference for writing comments that actually add value:
+        intent, assumptions, invariants, edge cases, and clean interface documentation.
+      </p>
+      <div class="meta">
+        <span class="pill">✍️ Janmajay Kumar</span>
+        <span class="pill">🐍 Python / Clean Code</span>
+        <span class="pill">🧠 Interview-ready habits</span>
+      </div>
+    </header>
+
+    <nav class="toc">
+      <h2>Table of contents</h2>
+      <ul>
+        <li><a href="#core-rule">0) Core rule</a></li>
+        <li><a href="#bad-vs-good">1) Bad vs Good comments</a></li>
+        <li><a href="#interface-vs-implementation">2) Interface vs Implementation</a></li>
+        <li><a href="#docstring-boundaries">3) Boundaries & meaning via docstrings</a></li>
+        <li><a href="#non-obvious-info">4) Non-obvious info: units, None meaning, edge cases</a></li>
+        <li><a href="#implementation-block-comments">5) Implementation comments for tricky logic</a></li>
+        <li><a href="#rationale">6) Rationale: “why this design?”</a></li>
+        <li><a href="#cross-module">7) Cross-module design decisions</a></li>
+        <li><a href="#comment-once">8) Comment exactly once</a></li>
+        <li><a href="#when-not">9) When NOT to comment</a></li>
+        <li><a href="#interview-habit">10) Interview habit: docstring-first</a></li>
+      </ul>
+    </nav>
+
+    <section class="card" id="core-rule">
+      <h2>0) Core rule</h2>
+      <div class="rule">
+        <strong>Comments should explain what code cannot easily express:</strong>
+        <em>intent, assumptions, invariants, edge cases, and “why”.</em><br/>
+        Avoid comments that merely repeat what the code already says.
+      </div>
+    </section>
+
+    <section class="card" id="bad-vs-good">
+      <h2>1) Bad vs Good comments (duplicate code vs add meaning)</h2>
+
+      <div class="callout bad">
+        <div class="label">❌ Bad: duplicates the code</div>
+        <pre><code>total += price  # add price to total</code></pre>
+      </div>
+
+      <div class="callout good">
+        <div class="label">✅ Good: explains intent/meaning</div>
+        <pre><code>total += price  # total is in EUR, includes VAT</code></pre>
+      </div>
+
+      <div class="callout good">
+        <div class="label">✅ Good: explains a non-obvious choice</div>
+        <pre><code># Use &lt;= here because the last day is inclusive in business rules.
+if date &lt;= last_allowed_day:
+    ...</code></pre>
+      </div>
+    </section>
+
+    <section class="card" id="interface-vs-implementation">
+      <h2>2) Interface vs Implementation documentation</h2>
+
+      <h3>Interface documentation = “How to use it”</h3>
+      <p>Put this in <strong>docstrings</strong> above functions/classes. It should describe:</p>
+      <ul>
+        <li>What it does</li>
+        <li>Inputs meaning (units, allowed <code>None</code>, boundaries)</li>
+        <li>Output meaning (including special cases)</li>
+        <li>Errors (<code>raises</code>)</li>
+        <li>Side effects (file/network/db, mutation)</li>
+      </ul>
+
+      <h3>Implementation documentation = “How it works internally”</h3>
+      <p>Inside a function, comment only when needed:</p>
+      <ul>
+        <li>tricky logic / invariants</li>
+        <li>non-obvious reasoning</li>
+        <li>dependencies (“if you change this, update X too”)</li>
+      </ul>
+
+      <div class="callout">
+        <strong>Habit:</strong> Docstring is the public contract; inline comments are for internal reasoning.
+      </div>
+    </section>
+
+    <section class="card" id="docstring-boundaries">
+      <h2>3) Example: clean interface docstring (boundaries + meaning)</h2>
+      <p>
+        Problem: “Does <code>end</code> mean last included or after last?”
+        Solve it explicitly using the half-open interval <code>[start, end)</code>.
+      </p>
+
+      <pre><code>def slice_range(values: list[int], start: int, end: int) -&gt; list[int]:
+    """Return elements whose indices are in the half-open interval [start, end).
+
+    Args:
+        values: Input list.
+        start: First index to include (inclusive).
+        end: Index after the last element to include (exclusive).
+
+    Returns:
+        values[start:end]. If start &gt;= end, returns an empty list.
+
+    Raises:
+        IndexError: If start or end is outside [0, len(values)].
+    """
+    return values[start:end]</code></pre>
+    </section>
+
+    <section class="card" id="non-obvious-info">
+      <h2>4) Example: comments for non-obvious info (units, None meaning, edge cases)</h2>
+      <p>
+        Put “units” and “what <code>None</code> means” in interface docs (docstrings),
+        not scattered across the code.
+      </p>
+
+      <pre><code>from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class SensorSample:
+    """Single sensor reading.
+
+    Attributes:
+        timestamp_s: Unix timestamp in seconds.
+        speed_mps: Wind speed in meters/second.
+        quality_flag: None means "unknown"; 0=bad, 1=good.
+    """
+    timestamp_s: int
+    speed_mps: float
+    quality_flag: int | None</code></pre>
+    </section>
+
+    <section class="card" id="implementation-block-comments">
+      <h2>5) Example: implementation comments for tricky logic (block comments)</h2>
+      <p>
+        Good internal comments are usually <strong>block comments</strong> that explain an idea,
+        not line-by-line narration.
+      </p>
+
+      <pre><code>from __future__ import annotations
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Iterable
+
+@dataclass
+class LogStats:
+    count: int
+    by_level: dict[str, int]
+    first_ts: datetime | None
+    last_ts: datetime | None
+
+LEVELS = {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}
+
+def analyze_logs(lines: Iterable[str]) -&gt; LogStats:
+    """Analyze log lines and return basic statistics.
+
+    Each valid line begins with an ISO timestamp 'YYYY-MM-DD HH:MM:SS'
+    followed by a level token (DEBUG/INFO/WARNING/ERROR/CRITICAL).
+
+    Returns:
+        LogStats with counts and timestamp range. Invalid lines are ignored.
+    """
+    count = 0
+    by_level: dict[str, int] = {}
+    first_ts: datetime | None = None
+    last_ts: datetime | None = None
+
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            continue
+
+        # Parse timestamp first because it anchors validity.
+        # Invariant: once first_ts is set, it never changes.
+        try:
+            ts = datetime.fromisoformat(line[:19])  # 'YYYY-MM-DD HH:MM:SS'
+        except ValueError:
+            continue  # Ignore malformed lines
+
+        # Level is the first ALLCAPS token after timestamp.
+        parts = line.split()
+        level = parts[2] if len(parts) &gt; 2 and parts[2] in LEVELS else "UNKNOWN"
+
+        count += 1
+        by_level[level] = by_level.get(level, 0) + 1
+
+        if first_ts is None:
+            first_ts = ts
+        last_ts = ts
+
+    return LogStats(count=count, by_level=by_level, first_ts=first_ts, last_ts=last_ts)</code></pre>
+    </section>
+
+    <section class="card" id="rationale">
+      <h2>6) Rationale comments (“why this design?”)</h2>
+      <p>
+        Use these when the “why” isn’t obvious (correctness or performance reasons).
+      </p>
+
+      <pre><code>def retryable_request(client, url: str) -&gt; str:
+    """Fetch URL with retry.
+
+    Raises:
+        RuntimeError: After retries are exhausted.
+    """
+    # We retry only on timeouts, not HTTP 4xx,
+    # because 4xx usually indicates a client bug and retrying wastes time.
+    ...</code></pre>
+    </section>
+
+    <section class="card" id="cross-module">
+      <h2>7) Cross-module design decisions (write once, reference)</h2>
+      <p>
+        If a rule affects many modules (protocol, caching, retries, idempotency),
+        write it once in <code>design_notes.md</code> and reference it from code.
+      </p>
+
+      <pre><code>def choose_backoff(attempt: int) -&gt; float:
+    # See "Retries" in design_notes.md for why we cap at 8s.
+    return min(2 ** attempt, 8.0)</code></pre>
+    </section>
+
+    <section class="card" id="comment-once">
+      <h2>8) The “comment exactly once” rule</h2>
+      <div class="rule">
+        If you explain the same concept in 5 places, it will go stale.<br/>
+        Keep one canonical explanation (docstring or design note) and reference it elsewhere.
+      </div>
+    </section>
+
+    <section class="card" id="when-not">
+      <h2>9) When NOT to comment</h2>
+      <p>
+        Don’t comment when a better name solves the problem.
+        Rename variables/functions instead.
+      </p>
+
+      <div class="callout bad">
+        <div class="label">❌ Bad</div>
+        <pre><code># bad
+u = get_user()  # user object</code></pre>
+      </div>
+
+      <div class="callout good">
+        <div class="label">✅ Good</div>
+        <pre><code># good
+user = get_user()</code></pre>
+      </div>
+    </section>
+
+    <section class="card" id="interview-habit">
+      <h2>10) Interview habit: docstring-first</h2>
+      <p>
+        Write the docstring first, then implement. It forces a clean API and reduces messy comments later.
+      </p>
+
+      <pre><code>def function_name(x: int) -&gt; int:
+    """One-line summary.
+
+    Args:
+        x: Meaning of x (units/allowed range/None meaning).
+
+    Returns:
+        Meaning of returned value.
+
+    Raises:
+        ValueError: When input is invalid.
+    """
+    ...</code></pre>
+    </section>
+
+    <div class="footer">
+      If you want, I can match this page to your existing blog aesthetics (fonts/colors/navbar/footer),
+      or convert it into your site’s template structure.
+    </div>
+  </main>
+</body>
+</html>

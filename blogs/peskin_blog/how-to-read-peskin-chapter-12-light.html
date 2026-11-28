@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Read Chapter 12 of Peskin &amp; Schroeder's Quantum Field Theory</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']], processEscapes: true },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  :root {
+    --ink: #1d2733;
+    --paper: #fdfcf8;
+    --accent: #14532d;      /* deep green: the 'dof' color used in the figures */
+    --accent2: #7c2d12;     /* rust for warnings/corrections */
+    --rule: #d8d2c4;
+    --code-bg: #f1efe8;
+    --box-bg: #eef4ef;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--ink);
+    background: var(--paper);
+    margin: 0;
+    line-height: 1.62;
+    font-size: 17px;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.4rem 5rem; }
+  h1, h2, h3 {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.25;
+    color: #10213a;
+  }
+  h1 { font-size: 1.9rem; margin-top: 3.2rem; border-bottom: 3px solid var(--accent); padding-bottom: .35rem; }
+  h1:first-of-type { margin-top: .6rem; }
+  h2 { font-size: 1.35rem; margin-top: 2.4rem; color: var(--accent); }
+  h3 { font-size: 1.1rem; margin-top: 1.8rem; }
+  hr { border: none; border-top: 1px solid var(--rule); margin: 3rem 0; }
+  blockquote {
+    margin: 1.4rem 0; padding: .9rem 1.2rem;
+    background: var(--box-bg);
+    border-left: 4px solid var(--accent);
+    font-size: 1.02em;
+  }
+  blockquote p { margin: .3rem 0; }
+  table { border-collapse: collapse; margin: 1.4rem auto; font-size: .93em; width: 100%; }
+  th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+  th { background: #ece9df; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: .9em; }
+  tr:nth-child(even) td { background: #f7f5ee; }
+  img { display: block; max-width: 100%; height: auto; margin: 1.8rem auto .5rem; border: 1px solid var(--rule); border-radius: 4px; background: #fff; padding: 6px; }
+  img + p em, p:has(> em:only-child) { }
+  em { }
+  /* figure captions: the italic paragraph right after an image */
+  img + p { font-size: .88em; color: #4b5563; max-width: 92%; margin: .4rem auto 2rem; }
+  code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; font-size: .88em; }
+  mjx-container[jax="SVG"][display="true"], mjx-container[display="true"] { margin: 1.1rem 0 !important; overflow-x: auto; overflow-y: hidden; }
+  ul li, ol li { margin: .3rem 0; }
+  strong { color: #10213a; }
+  .toc {
+    background: #f4f2ea; border: 1px solid var(--rule); border-radius: 6px;
+    padding: 1rem 1.5rem; margin: 1.6rem 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: .92em;
+  }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  header.doc {
+    border-bottom: 3px double var(--rule); margin-bottom: 1rem; padding-bottom: 1rem;
+  }
+  header.doc .eyebrow {
+    font-family: 'Helvetica Neue', Arial, sans-serif; letter-spacing: .18em;
+    text-transform: uppercase; font-size: .72rem; color: var(--accent2); margin: 0 0 .4rem;
+  }
+</style>
+</head>
+<body>
+<main>
+<header class="doc">
+  <p class="eyebrow">A Conceptual Companion</p>
+  <h1 style="border:none;margin-top:0;font-size:2.1rem;">How to Read Chapter 12 of Peskin &amp; Schroeder's <em>Quantum Field Theory</em></h1>
+  <p style="font-size:1.12em;color:#3b4756;line-height:1.7;"><em>Why does renormalization work?</em> &mdash; In twenty pages, Chapter 12 answers this question and, along the way, redefines what a quantum field theory is. A cutoff becomes physical. Divergences become accumulated flow. Renormalizability becomes inevitable. And a magnet at its critical point turns out to be the same mathematics as a light particle. It is, in my view, the single most important chapter in the book &mdash; and the hardest to absorb on first reading, because the authors compress each of these ideas into one or two sentences.</p>
+  <p style="font-size:1.02em;color:#3b4756;">These are my notes from rereading it, expanding every compressed sentence into the full picture: the prerequisite concepts built from scratch, the calculations with every factor explicit, and the vocabulary decoded so the chapter's prose finally reads at normal speed. They assume Chapter 10. If you spot errors, I would be grateful to hear about them.</p>
+  <p style="font-size:.88em;color:#6b7280;">Quoted passages from Peskin &amp; Schroeder appear for commentary; all exposition and figures are original. Prepared with the assistance of Claude (Anthropic).</p>
+</header>
+
+<nav class="toc"><strong>Contents</strong><ol>
+  <li><a href="#decoding-the-opening-of-peskin-schroeder-chapter-12">Decoding the Opening of Peskin &amp; Schroeder, Chapter 12</a></li>
+  <li><a href="#part-0-the-paragraph-itself-cleaned-up">Part 0 — The Paragraph Itself (cleaned up)</a></li>
+  <li><a href="#part-0-5-prerequisite-concept-what-degree-of-freedom-means">Part 0.5 — Prerequisite Concept: What "Degree of Freedom" Means</a></li>
+  <li><a href="#part-1-prerequisite-concept-what-quantum-fluctuation-precise">Part 1 — Prerequisite Concept: What "Quantum Fluctuation" Precisely Means</a></li>
+  <li><a href="#part-2-prerequisite-concept-what-a-virtual-particle-is-and-i">Part 2 — Prerequisite Concept: What a "Virtual Particle" Is (and Isn't)</a></li>
+  <li><a href="#part-3-sentence-by-sentence-decode-of-the-paragraph">Part 3 — Sentence-by-Sentence Decode of the Paragraph</a></li>
+  <li><a href="#part-4-the-mathematics-setting-up-the-puzzle">Part 4 — The Mathematics: Setting Up the Puzzle</a></li>
+  <li><a href="#part-5-wilson-s-answer-the-renormalization-group">Part 5 — Wilson's Answer: The Renormalization Group</a></li>
+  <li><a href="#part-5a-integrating-a-single-momentum-shell-meaning-explicit">Part 5A — "Integrating a Single Momentum Shell": Meaning + Explicit One-Loop Computation</a></li>
+  <li><a href="#part-5b-wilson-s-theory-in-one-sentence-and-its-three-qualif">Part 5B — Wilson's Theory in One Sentence (and its Three Qualifiers)</a></li>
+  <li><a href="#part-5c-divergences-accumulated-flow-the-punchline">Part 5C — Divergences = Accumulated Flow (the Punchline)</a></li>
+  <li><a href="#part-5d-the-critical-point-analogy-decoding-12-1-s-magnet-pa">Part 5D — The Critical-Point Analogy (decoding §12.1's magnet paragraph)</a></li>
+  <li><a href="#part-5e-mass-dimension-counting-the-foolproof-algorithm">Part 5E — Mass Dimension Counting (the foolproof algorithm)</a></li>
+  <li><a href="#part-5f-relevant-marginal-irrelevant-the-eigenvalue-picture-">Part 5F — Relevant / Marginal / Irrelevant: the Eigenvalue Picture (the general theory)</a></li>
+  <li><a href="#part-5g-the-three-classes-of-quantum-field-theory-decoding-p">Part 5G — The Three Classes of Quantum Field Theory (decoding Peskin's §12.3 taxonomy)</a></li>
+  <li><a href="#part-6-the-whole-story-on-one-page">Part 6 — The Whole Story on One Page</a></li>
+  <li><a href="#part-7-vocabulary-card-keep-this">Part 7 — Vocabulary Card (keep this)</a></li>
+  <li><a href="#part-8-where-this-goes-in-the-book">Part 8 — Where This Goes in the Book</a></li>
+</ol></nav>
+
+<h1 id="decoding-the-opening-of-peskin-schroeder-chapter-12">Decoding the Opening of Peskin &amp; Schroeder, Chapter 12</h1>
+<h2>The Renormalization Group: Why Short-Distance Physics Is Innocuous</h2>
+<p><em>Study notes — built from the ground up, assuming graduate-level QFT (Chapters 6–10 of P&amp;S: loop diagrams, divergences, renormalized perturbation theory).</em></p>
+<hr />
+<h1 id="part-0-the-paragraph-itself-cleaned-up">Part 0 — The Paragraph Itself (cleaned up)</h1>
+<blockquote>
+<p>"The cancellation of ultraviolet divergences is essential if a theory is to yield quantitative physical predictions. But, at a deep level, the fact that high-momentum virtual quanta can have so little effect on a theory is quite surprising. One of the essential features of quantum field theory is <strong>locality</strong>, that is, the fact that fields at different spacetime points are independent degrees of freedom with independent quantum fluctuations. The quantum fluctuations at arbitrarily short distances appear in Feynman diagram computations as virtual quanta with arbitrarily high momenta. In a renormalizable theory, the loop integrals over virtual-particle momenta are always dominated by values comparable to the finite external particle momenta. <strong>But why?</strong> It is not easy to understand how the quantum fluctuations associated with extremely short distances can be so innocuous as to affect a theory only through the values of a few of its parameters."</p>
+</blockquote>
+<p><strong>The job of this paragraph:</strong> reframe renormalization. In Ch. 10 it looked like a technical trick for subtracting infinities. Here Peskin says: the fact that the trick <em>works</em> is itself a deep physical mystery. The rest of Chapter 12 (Wilson's renormalization group) is the answer.</p>
+<hr />
+<h1 id="part-0-5-prerequisite-concept-what-degree-of-freedom-means">Part 0.5 — Prerequisite Concept: What "Degree of Freedom" Means</h1>
+<h2>0.5.1 Classical mechanics: the original meaning</h2>
+<blockquote>
+<p><strong>A degree of freedom (dof) is one independent number you must specify to fix the configuration of a system.</strong></p>
+</blockquote>
+<ul>
+<li>Particle on a line: 1 dof (x). Particle in 3D: 3 dof. N particles in 3D: 3N dof.</li>
+<li>Rigid body: 3 (center position) + 3 (orientation) = 6 dof.</li>
+<li>The <em>state</em> needs each dof plus its momentum: phase space dimension = 2 × (#dof).</li>
+<li>Each dof is an independent knob — an independent way to move, store energy, and <strong>fluctuate</strong>.</li>
+</ul>
+<h2>0.5.2 Bridge: chain of N beads on springs</h2>
+<p>Bead n displaced by q_n(t) → N dof. Perspective shift: the dof are no longer positions of things, but <em>values of a displacement labeled by which bead</em>. Continuum limit: label n → continuous position x, and</p>
+<p>$$q_n(t) \longrightarrow \phi(x, t)$$</p>
+<h2>0.5.3 Field theory: the roles of x and φ flip</h2>
+<p>$$\boxed{\text{In field theory, } x \text{ is a \textbf{label}, not a dof. The dof is the field value } \phi(x) \text{ at each point.}}$$</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Particle mechanics</th>
+<th>Field theory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Label (index)</td>
+<td>n = which particle</td>
+<td>x = which point of space</td>
+</tr>
+<tr>
+<td>Degree of freedom</td>
+<td>x_n(t)</td>
+<td>φ(x, t)</td>
+</tr>
+<tr>
+<td>Number of dof</td>
+<td>3N, finite</td>
+<td>one per point: <strong>uncountably infinite</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Scalar field: 1 dof per point. EM field: 2 physical dof per point (two polarizations, after gauge fixing). Specifying a field configuration = giving infinitely many numbers.</p>
+<p><img src="fig1_beads_to_field.png" alt="From particles to fields: what counts as a degree of freedom" style="max-width:100%;height:auto;display:block;margin:1.8rem auto .5rem;border:1px solid #d8d2c4;border-radius:4px;background:#fff;padding:6px;"></p>
+<p><em>Figure 1 — (a) In particle mechanics the positions themselves are the dof. (b) In the bead chain the roles flip: the bead number n is only a label; the dof is the displacement q_n (green arrows). (c) Continuum limit: a field. The point x is the label (infinitely many of them); the dof is the value φ(x) at that point.</em></p>
+<p><strong>Consequence:</strong> in QFT, x is not an operator — it's a label; the operator is $\hat\phi$(x). (Major difference from single-particle QM, where $\hat{x}$ is an operator.)</p>
+<h2>0.5.4 Decoding Peskin's sentence</h2>
+<p><em>"Fields at different spacetime points are independent degrees of freedom with independent quantum fluctuations":</em></p>
+<ul>
+<li><strong>degrees of freedom</strong> — φ(x$_{1}$), φ(x$_{2}$), ... are separate knobs, like separate beads.</li>
+<li><strong>independent</strong> — the path-integral measure is Dφ = $\prod_x d\phi(x)$: the value at each point is integrated separately. (The action couples <em>neighboring</em> values via (∂φ)² — that's propagation — but coupled ≠ same dof; the beads were spring-coupled yet each was its own dof.)</li>
+<li><strong>independent quantum fluctuations</strong> — quantize each dof → each gets its own ground-state variance (Part 1).</li>
+</ul>
+<p><strong>Why UV divergences exist at all:</strong> infinitely many dof with no shortest distance, each contributing zero-point variance ⇒ $\langle\phi^2\rangle$ = $\int d^3k/(2\pi)^3$ · 1/2ω_k diverges. Finite systems (N beads) never have UV divergences. The divergence IS the infinity of short-distance dof. Wilson's shell integration (Part 5) = "integrate over a batch of the dof and see what they leave behind."</p>
+<h2>0.5.5 Momentum-space repackaging</h2>
+<p>Fourier transform trades position-labeled dof for momentum-labeled ones:</p>
+<p>$$\{\phi(x)\}_{\text{all } x} \;\longleftrightarrow\; \{\tilde\phi(k)\}_{\text{all } k}$$</p>
+<p>Same dof, different labels. For the <em>free</em> theory the momentum-labeled dof <strong>decouple</strong>: each $\tilde\phi$(k) is an independent harmonic oscillator of frequency ω_k. Hence "a field = infinitely many oscillators." A cutoff Λ = keep only dof with |k| &lt; Λ = finite density of dof per volume = what a lattice with spacing a ~ 1/Λ provides (back to the beads).</p>
+<h2>0.5.6 Mode counting: a vibrating string (equivalent labeling)</h2>
+<p>Two ways to count the dof of a string of length L, fixed ends, displacement φ(x,t):</p>
+<p><strong>Counting 1 (position basis):</strong> one dof per point x — the value φ(x).</p>
+<p><strong>Counting 2 (mode basis):</strong> expand in eigenmodes,</p>
+<p>$$\phi(x,t) = \sum_{n=1}^{\infty} q_n(t)\,\sin\!\left(\frac{n\pi x}{L}\right)$$</p>
+<p>→ one dof per mode: the amplitudes q$_{1}$, q$_{2}$, q$_{3}$, …</p>
+<p>Same dof, different basis (a Fourier transform is a rotation in configuration space). Knowing all φ(x) $\Longleftrightarrow$ knowing all q_n.</p>
+<p><img src="fig2_two_bases.png" alt="Position basis vs mode basis: two labelings of the same dof" style="max-width:100%;height:auto;display:block;margin:1.8rem auto .5rem;border:1px solid #d8d2c4;border-radius:4px;background:#fff;padding:6px;"></p>
+<p><em>Figure 2 — Left: one string shape, with a few of its position-basis dof marked (green bars = values φ(x)). Right: the SAME shape decomposed into eigenmodes; the mode-basis dof are the amplitudes q$_{1}$, q$_{2}$, q$_{3}$, q$_{4}$. The two descriptions are related by a Fourier rotation — nothing gained, nothing lost.</em></p>
+<p><strong>Why the mode basis is better:</strong> the Lagrangian decouples into independent oscillators —</p>
+<p>$$L = \sum_n \left[\tfrac{\mu}{2}\dot{q}_n^2 - \tfrac{\mu\omega_n^2}{2} q_n^2\right],\qquad \omega_n = \frac{n\pi v}{L}$$</p>
+<p>In the position basis, neighboring dof are coupled (the $(\partial_x\phi)^2$ term); in the mode basis, no cross terms. Mode n = one dof = one independent oscillator.</p>
+<p><strong>Quantize each mode:</strong> E = ħω_n(N_n + ½).
+- Even with all N_n = 0, each mode has $\langle q_n^2\rangle$ = ħ/2μω_n ≠ 0. Sum over infinitely many modes → the divergent $\langle\phi^2\rangle$ of Part 1. <em>The UV divergence is the sum of zero-point spreads over infinitely many mode-dof.</em> A real string truncates at the atomic spacing — the physical cutoff Λ.
+- <strong>Particles = excitation quanta of the modes:</strong> "one particle of momentum k" <em>means</em> "mode-oscillator k is in its first excited state, N_k = 1." String → phonons; EM field → photons; electron field → electrons. a_k†, a_k are the raising/lowering operators of oscillator k. This is the content of "particles are excitations of fields."</p>
+<p><img src="fig3_mattress.png" alt="Quantizing the mode-dof: ladder, fluctuations, and the UV divergence" style="max-width:100%;height:auto;display:block;margin:1.8rem auto .5rem;border:1px solid #d8d2c4;border-radius:4px;background:#fff;padding:6px;"></p>
+<p><em>Figure 3 — (a) Quantizing a single mode-dof gives an oscillator ladder: the vacuum N_k = 0 already has a spread $\langle q_k^2\rangle$ = ħ/2ω_k (red curve) — the quantum fluctuation; the first rung N_k = 1 IS "one particle of momentum k." (b) The field is all such oscillators at once, one per mode. (c) Summing the zero-point variance over modes up to a cutoff Λ gives $\langle\phi^2\rangle$; it grows without bound as Λ → ∞ — the UV divergence is literally this sum over short-distance dof.</em></p>
+<p><strong>Dictionary:</strong></p>
+<table>
+<thead>
+<tr>
+<th>String</th>
+<th>Quantum field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>point x on the string</td>
+<td>point x in space (label)</td>
+</tr>
+<tr>
+<td>displacement φ(x)</td>
+<td>field value φ(x) (the dof)</td>
+</tr>
+<tr>
+<td>mode n, amplitude q_n</td>
+<td>momentum mode k, amplitude $\tilde\phi$(k)</td>
+</tr>
+<tr>
+<td>ω_n = nπv/L</td>
+<td>ω_k = √(k² + m²)</td>
+</tr>
+<tr>
+<td>phonon in mode n</td>
+<td>particle with momentum k</td>
+</tr>
+<tr>
+<td>zero-point spread of each mode</td>
+<td>quantum fluctuation of each mode</td>
+</tr>
+<tr>
+<td>atomic spacing cuts off high modes</td>
+<td>cutoff Λ / lattice cuts off high k</td>
+</tr>
+</tbody>
+</table>
+<p>Rereading Peskin with this dictionary: "quantum fluctuations at arbitrarily short distances" = "zero-point spreads of the arbitrarily-high-n modes." Loop integrals sum over all of them; Wilson integrates out the high-mode batch first.</p>
+<p><strong>Basis fluency:</strong> "locality" statements use the position basis (independent points); "oscillators and particles" statements use the mode basis (independent modes). Both countings are correct; switching fluently between them is a core skill for Ch. 12.</p>
+<h2>0.5.7 The mattress model (mechanical picture of a field)</h2>
+<p><strong>Picture:</strong> at every point of space sits a ball that can be displaced. Two kinds of springs:</p>
+<ol>
+<li><strong>On-site spring</strong> anchoring each ball to its rest position → the <strong>mass term</strong> ½m²φ².</li>
+<li><strong>Coupling springs</strong> to neighbors → the <strong>gradient term</strong> ½(∂φ)², which makes disturbances propagate as waves.</li>
+</ol>
+<p>$$\mathcal{L} = \underbrace{\tfrac{1}{2}\dot\phi^2}_{\text{kinetic energy of balls}} - \underbrace{\tfrac{1}{2}(\nabla\phi)^2}_{\text{neighbor springs}} - \underbrace{\tfrac{1}{2}m^2\phi^2}_{\text{on-site springs}}$$</p>
+<p><img src="fig4_quantized_modes.png" alt="The mattress model: balls, neighbor springs, on-site springs" style="max-width:100%;height:auto;display:block;margin:1.8rem auto .5rem;border:1px solid #d8d2c4;border-radius:4px;background:#fff;padding:6px;"></p>
+<p><em>Figure 4 — Left: the mattress — a ball at every point of space, coupled to its neighbors; the green vertical bar is the displacement φ(x) of one ball, i.e. one dof. Right: side view mapping each piece of hardware to its Lagrangian term — ball motion → kinetic term, blue neighbor springs → gradient term (propagation), green on-site springs → mass term. Remove the on-site springs and you have a massless field (ω_k = |k|, no gap).</em></p>
+<ul>
+<li><strong>Massless field</strong> (photon) = mattress with on-site springs removed → no gap (ω_k = |k|), long-range correlations. Massive field: correlations decay as e^{−m|x−y|} — the on-site spring stiffens the vacuum against long-wavelength displacements.</li>
+</ul>
+<p><strong>Precision point — what exactly is "the dof":</strong></p>
+<blockquote>
+<p>The dof is NOT the mass-spring hardware; it is the <strong>displacement of the ball</strong>, φ(x). The hardware (masses, spring constants) = the structure of the theory (the Lagrangian and its parameters m², λ). The point x = which ball (label). The displacement = the dof. One number per ball → one dof per point.</p>
+</blockquote>
+<p><strong>Caution:</strong> for real quantum fields there is no mechanical ball — φ is displacement in an abstract field-value space, not physical space. Taking the mattress literally is the 19th-century aether mistake; it is a mathematical isomorphism (same equations), not a claim about substance.</p>
+<p><strong>Everything becomes mechanical in this picture:</strong>
+- Normal modes of the mattress = momentum modes of the field (§0.5.6).
+- Quantized jiggle of each mode = quantum fluctuations (Part 1).
+- Phonon of the mattress = particle of the field (Part 2).
+- Real crystal has atomic spacing = lattice cutoff; the continuum has balls at <em>every</em> point → infinitely many dof → UV divergence.
+- <strong>Wilson</strong> = average over the fine fast wiggles and ask what effective mattress the long waves feel: a mattress with slightly shifted spring constants. That sentence IS the renormalization group (Part 5).</p>
+<h2>0.5.8 Self-test</h2>
+<ol>
+<li>How many dof does a classical string of length L, fixed ends, have? → Infinitely many: one per point, equivalently one per mode sin(nπx/L).</li>
+<li>Is x an operator in QFT? → No; it's a label. $\hat\phi$(x) is the operator.</li>
+<li>Why does a lattice (spacing a) remove UV divergences? → Finitely many dof per volume; no modes with |k| $\gtrsim$ 1/a, so no short-distance variance to sum.</li>
+</ol>
+<hr />
+<h1 id="part-1-prerequisite-concept-what-quantum-fluctuation-precise">Part 1 — Prerequisite Concept: What "Quantum Fluctuation" Precisely Means</h1>
+<p>This word causes the most confusion, so we fix it first.</p>
+<h2>1.1 The wrong picture (kill it now)</h2>
+<ul>
+<li>✗ The field is NOT jiggling in time like a noisy classical signal.</li>
+<li>✗ Particles are NOT popping into and out of existence in the vacuum.</li>
+<li>✗ Nothing is "happening" in the vacuum at all.</li>
+</ul>
+<h2>1.2 The correct definition</h2>
+<blockquote>
+<p><strong>A quantum fluctuation is a nonzero variance of an observable in a quantum state — even the ground state. It is a property of the state, not an event in time.</strong></p>
+</blockquote>
+<h3>The harmonic oscillator prototype</h3>
+<p>In the ground state $|0\rangle$ of a harmonic oscillator:</p>
+<p>$$\langle 0|\hat{x}|0\rangle = 0, \qquad \langle 0|\hat{x}^2|0\rangle = \frac{\hbar}{2m\omega} \neq 0$$</p>
+<ul>
+<li>Mean position: zero.</li>
+<li>Variance of position: nonzero.</li>
+<li>If you measure x, you get a <em>spread</em> of outcomes of width √(ħ/2mω).</li>
+<li>This spread is forced by [$\hat{x}$, $\hat{p}$] = iħ: a zero-variance state would need infinite energy.</li>
+</ul>
+<p><strong>That spread — nonzero variance in the lowest-energy state — is what "fluctuation" means. Nothing more.</strong></p>
+<h3>Best mental analogy: the hydrogen atom</h3>
+<p>The electron cloud of the hydrogen ground state is not a movie of an electron whizzing around. It is the <em>probability distribution</em> of a position measurement, in a perfectly static, stationary state. $\langle$p$\rangle$ = 0 but $\langle$p²$\rangle$ ≠ 0, yet nobody says "momentum is constantly being created and destroyed."</p>
+<blockquote>
+<p><strong>A fluctuation is to the vacuum what the width of the electron cloud is to the hydrogen atom: a static uncertainty, not a happening.</strong></p>
+</blockquote>
+<h2>1.3 The field version</h2>
+<p>A free quantum field is an infinite collection of harmonic oscillators — one for each momentum mode <strong>k</strong>, with frequency ω_k = √(k² + m²). In the vacuum:</p>
+<p>$$\langle 0|\phi(x)|0\rangle = 0 \qquad\text{but}\qquad \langle 0|\phi(x)^2|0\rangle = \int \frac{d^3k}{(2\pi)^3}\,\frac{1}{2\omega_k} \;\neq\; 0$$</p>
+<p>Read this carefully:</p>
+<ol>
+<li>The field's <strong>average</strong> value at any point is zero.</li>
+<li>Its <strong>variance</strong> is not — each mode contributes its zero-point spread 1/2ω_k.</li>
+<li>The integral <strong>diverges as k → ∞</strong>: the variance receives contributions from all modes, growing at high momenta. High k ↔ short distance (Δx ~ 1/k). <em>This</em> is Peskin's "fluctuations at arbitrarily short distances."</li>
+</ol>
+<h2>1.4 "Independent fluctuations at different points" = locality</h2>
+<p>The correlation between the field's random values at two points is the two-point function:</p>
+<p>$$\langle 0|\phi(x)\phi(y)|0\rangle = D(x-y) \;\sim\; e^{-m|x-y|} \;\;\text{(spacelike)}$$</p>
+<p>It decays with separation. So distant regions perform nearly independent "random draws." That is the operational meaning of <strong>locality</strong>: fields at different points are independent degrees of freedom with independent variances. (Contrast a nonlocal theory, where knowing φ here would pin down φ far away.)</p>
+<h2>1.5 The cleanest picture: the Euclidean path integral</h2>
+<p>$$Z = \int \mathcal{D}\phi\; e^{-S_E[\phi]}$$</p>
+<ul>
+<li>The vacuum is literally a <strong>probability distribution over classical field configurations</strong>, weighted by e^{−S_E}.</li>
+<li>The classical vacuum φ = 0 is merely the <em>most probable</em> configuration — the peak.</li>
+<li>Expectation values sample the whole distribution:</li>
+</ul>
+<p>$$\langle\phi(x)\phi(y)\rangle = \frac{1}{Z}\int\mathcal{D}\phi\;\phi(x)\phi(y)\,e^{-S_E[\phi]}$$</p>
+<blockquote>
+<p><strong>Quantum fluctuations = the nonzero width of this distribution around the classical configuration.</strong></p>
+</blockquote>
+<p>When one writes φ = φ_cl + δφ and "integrates over fluctuations," δφ is exactly the deviation being summed over.</p>
+<p><strong>Bonus insight:</strong> Euclidean QFT in d dimensions ≡ classical statistical mechanics in d dimensions, with ħ ↔ temperature. Quantum fluctuations ↔ thermal fluctuations. Both mean: the system samples a neighborhood of the minimum, not just the minimum.</p>
+<p><strong>Reading rule:</strong> every time you see "quantum fluctuations," substitute <em>"the variance of the field in the vacuum state"</em> (equivalently, "the width of the path-integral distribution"). The sentence will always still parse correctly.</p>
+<hr />
+<h1 id="part-2-prerequisite-concept-what-a-virtual-particle-is-and-i">Part 2 — Prerequisite Concept: What a "Virtual Particle" Is (and Isn't)</h1>
+<h2>2.1 The vacuum contains no particles. Period.</h2>
+<p>The vacuum is an eigenstate of the Hamiltonian:</p>
+<p>$$\hat{H}|0\rangle = E_0|0\rangle \;\;\Rightarrow\;\; |0(t)\rangle = e^{-iE_0 t}|0\rangle$$</p>
+<p>— it only acquires a phase; it is stationary. And the number operator gives</p>
+<p>$$\hat{N}|0\rangle = 0 \quad\text{for all times, exactly.}$$</p>
+<p>Measure particle number in the vacuum: you get <strong>zero, always, with zero variance</strong>. A state in which pairs "appear and disappear" would have time-varying particle number; the vacuum manifestly does not.</p>
+<h2>2.2 So what fluctuates, if not particle number?</h2>
+<p>The field operator does not commute with the number operator:</p>
+<p>$$[\hat{N}, \hat{\phi}(x)] \neq 0$$</p>
+<p>Therefore a state of definite particle number (the vacuum, N = 0) <strong>cannot</strong> have a definite field value — exactly as a definite-position state cannot have definite momentum. The nonzero variance $\langle\phi^2\rangle$ is this uncertainty-principle spread. It is variance frozen into the state, not dynamics.</p>
+<h2>2.3 Where "particles created and destroyed" language comes from</h2>
+<p>It is an artifact of a <strong>choice of basis</strong> and a <strong>perturbative expansion</strong>:</p>
+<ol>
+<li>$\hat\phi$ ~ Σ_k (a_k + a_k†), so any expression in φ contains creation/annihilation operators when written in the particle basis.</li>
+<li>The true interacting vacuum, expanded in <em>free-particle</em> states, has multi-particle components:</li>
+</ol>
+<p>$$|\Omega\rangle = |0\rangle_{\text{free}} + \sum_n c_n\,|n\ \text{free particles}\rangle + \cdots$$</p>
+<p>People then say "the vacuum contains virtual pairs" — but this describes the expansion coefficients, not events in time. Analogy: the hydrogen ground state expanded in free-electron plane waves is a superposition of many momenta; nobody claims free electrons are constantly created inside the atom.</p>
+<h2>2.4 Virtual particles = terms in a Taylor expansion</h2>
+<ul>
+<li>An internal line in a Feynman diagram is a <strong>propagator</strong> $\langle\phi\phi\rangle$ — i.e., a piece of the field's variance.</li>
+<li>It carries k² ≠ m² (<strong>off-shell</strong>), which already tells you it is not a particle in the physical state (real particles are on-shell).</li>
+</ul>
+<p>$$\boxed{\text{fluctuation of mode } k \;\;\Longleftrightarrow\;\; \text{internal line carrying momentum } k}$$</p>
+<p>Position-space language ("fluctuations at short distances") and momentum-space language ("virtual quanta with high momenta") describe <strong>the same object</strong>, related by Fourier duality Δx ~ 1/k. A loop integral $\int$d$^{4}$k is literally the sum over the variances of all modes.</p>
+<h2>2.5 When ARE particles genuinely created?</h2>
+<p>Real creation requires an external disturbance — the state is not an eigenstate of the relevant Hamiltonian, and energy is supplied:</p>
+<table>
+<thead>
+<tr>
+<th>Phenomenon</th>
+<th>Disturbance</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collider events (LHC)</td>
+<td>Kinetic energy of colliding beams</td>
+<td>Real, on-shell hadrons</td>
+</tr>
+<tr>
+<td>Schwinger effect</td>
+<td>Strong static E-field destabilizes QED vacuum</td>
+<td>Real e$^{+}$e$^{-}$ pairs, rate ~ e^{−πm²/eE}</td>
+</tr>
+<tr>
+<td>Hawking radiation</td>
+<td>Horizon → observer-dependent vacuum</td>
+<td>Real quanta escape</td>
+</tr>
+<tr>
+<td>Cosmological production</td>
+<td>Expanding spacetime → time-dependent H</td>
+<td>Real quanta</td>
+</tr>
+<tr>
+<td>Dynamical Casimir effect</td>
+<td>Rapidly oscillating mirror</td>
+<td>Real photons (measured 2011)</td>
+</tr>
+</tbody>
+</table>
+<p>Pattern: energy supplied externally, particles come out <strong>on-shell and detectable</strong>. In flat empty spacetime with time-independent H, the vacuum is stable and empty — guaranteed by its being the lowest eigenstate.</p>
+<hr />
+<h1 id="part-3-sentence-by-sentence-decode-of-the-paragraph">Part 3 — Sentence-by-Sentence Decode of the Paragraph</h1>
+<h3>S1. "Cancellation of UV divergences is essential for quantitative predictions."</h3>
+<p>Review of Ch. 6–10: loops diverge at high k ("ultraviolet" = high momentum = short distance); renormalization absorbs the divergences into redefinitions of mass, coupling, field strength; only then can you compute finite numbers (e.g., the electron's anomalous magnetic moment).</p>
+<h3>S2. "But it is surprising that high-momentum virtual quanta have so little effect."</h3>
+<p>The pivot. Renormalization <em>works</em> — but why should it? The UV fluctuations end up mattering only through a handful of parameters. The next sentences explain why this is strange.</p>
+<h3>S3. "Locality: fields at different points are independent degrees of freedom with independent fluctuations."</h3>
+<p>The path integral $\int\mathcal{D}\phi$ = $\prod_x d\phi(x)$ integrates an independent variable at every point; equivalently $\prod_k d\tilde\phi(k)$ with k unbounded. The theory has structure at <em>every</em> length scale — no built-in shortest distance. (Precise meaning of "fluctuation": Part 1. Precise meaning of "independent": §1.4.)</p>
+<h3>S4. "Short-distance fluctuations appear as virtual quanta with arbitrarily high momenta."</h3>
+<p>Fourier dictionary Δx ~ 1/k. The region k → ∞ of a loop integral <em>is</em> the physics of infinitely fine-grained variance. Divergences are not a mathematical accident — they are the theory honestly reporting that it contains variance at every scale. (Precise meaning of "virtual quanta": Part 2.)</p>
+<h3>S5. "In a renormalizable theory, loop integrals are dominated by momenta comparable to external momenta."</h3>
+<p>After renormalization, physical answers behave as if the important virtual momenta were ~ the experiment's scale. Scatter electrons at 1 GeV → the answer is controlled by fluctuations around 1 GeV, not by physics at 10$^{15}$ GeV.</p>
+<h3>S6. "But why? How can short-distance fluctuations affect the theory only through a few parameters?"</h3>
+<p>The punchline. Locality says the theory teems with independent short-distance variance; naively, 1-GeV physics should depend in complicated detail on everything at shorter distances. In practice, all of it compresses into a few measured numbers (m, e, Z). Everything else about the deep UV is invisible. <strong>Why?</strong> → Wilson (Part 5).</p>
+<h3>The guiding analogy</h3>
+<p>Water is molecules doing wildly complicated things at 10$^{-10}$ m, yet hydrodynamics at everyday scales needs only a few numbers — density, viscosity — that summarize all molecular chaos. Renormalization says quantum fields work the same way. (Made precise in §5.5.)</p>
+<hr />
+<h1 id="part-4-the-mathematics-setting-up-the-puzzle">Part 4 — The Mathematics: Setting Up the Puzzle</h1>
+<h2>4.1 Locality → variance at all scales (restated in formulas)</h2>
+<p>Free two-point function:</p>
+<p>$$\langle\phi(x)\phi(y)\rangle = \int\frac{d^4k}{(2\pi)^4}\,\frac{i\,e^{-ik(x-y)}}{k^2 - m^2 + i\epsilon}$$</p>
+<p>The measure $\int\mathcal{D}\phi$ has no upper cutoff on k: independent quantum fluctuation at every scale.</p>
+<h2>4.2 Loops are UV-dominated — the surprise, quantified</h2>
+<p>One-loop self-energy in φ$^{4}$ theory with cutoff Λ:</p>
+<p>$$-i\Sigma = \frac{-i\lambda}{2}\int\frac{d^4k}{(2\pi)^4}\frac{i}{k^2 - m^2}\;\sim\;\lambda\Lambda^2$$</p>
+<p>Dominated by k ~ Λ — the shortest available distances. The vertex correction similarly gives λ² log(Λ²/p²). So naively, amplitudes at external momentum p depend violently on Λ. Peskin's worry is mathematically justified.</p>
+<h2>4.3 What renormalization actually achieves (the "how")</h2>
+<p>Subtract at the physical point:</p>
+<p>$$\Sigma_R(p^2) = \Sigma(p^2) - \Sigma(m^2) - (p^2 - m^2)\,\Sigma'(m^2)$$</p>
+<p>The subtracted integrand falls fast enough to converge, with support at k ~ p, m. <strong>Key structural fact:</strong> the divergent pieces are <em>polynomials in external momenta of bounded degree</em> — and polynomials in p are exactly what redefinitions of m², λ, Z can absorb (they correspond to local operators). BPHZ theorem: in a renormalizable theory, ALL UV sensitivity lives in a finite set of local counterterms.</p>
+<p>But this is only the "how." The "why" needs Wilson.</p>
+<hr />
+<h1 id="part-5-wilson-s-answer-the-renormalization-group">Part 5 — Wilson's Answer: The Renormalization Group</h1>
+<h2>5.1 Integrate out a momentum shell</h2>
+<p>Euclidean signature, hard cutoff |k| &lt; Λ. Split slow/fast:</p>
+<p>$$\phi = \phi_< + \phi_>,\qquad \phi_<: |k| < b\Lambda,\qquad \phi_>: b\Lambda < |k| < \Lambda,\qquad 0 < b < 1$$</p>
+<p>Integrate out the fast modes exactly:</p>
+<p>$$e^{-S_{\text{eff}}[\phi_<]} \;\equiv\; \int\mathcal{D}\phi_>\; e^{-S[\phi_< + \phi_>]}$$</p>
+<p><strong>Crucial point:</strong> S_eff is <em>local</em> on scales longer than 1/(bΛ), because the φ_&gt; propagator decays like e^{−bΛ|x−y|}. So integrating out short-distance variance generates only <strong>local operators</strong>:</p>
+<p>$$S_{\text{eff}} = \int d^4x\Big[\tfrac{1}{2}(1+\Delta Z)(\partial\phi_<)^2 + \tfrac{1}{2}(m^2+\Delta m^2)\phi_<^2 + \tfrac{\lambda+\Delta\lambda}{4!}\phi_<^4 + \Delta C\,\phi_<^6 + \Delta D\,(\partial\phi_<)^4 + \cdots\Big]$$</p>
+<p>The short-distance fluctuations don't vanish — they are <strong>encoded into shifted coefficients of local operators</strong>. Then rescale (k′ = k/b, x′ = xb, φ′ = Z^{1/2}φ_&lt;) so the cutoff returns to Λ, compare couplings, iterate. This defines a <strong>flow in coupling space</strong>.</p>
+<h2>5.2 Power counting: relevant, marginal, irrelevant</h2>
+<p>Under rescaling, a coupling g_i multiplying an operator of mass dimension d_i transforms (tree level, d = 4) as:</p>
+<p>$$g_i \;\to\; b^{\,d_i - 4}\, g_i, \qquad b < 1,\ \text{iterated toward the IR}$$</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Condition</th>
+<th>Example (d=4 scalar)</th>
+<th>Fate toward IR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Relevant</strong></td>
+<td>d_i &lt; 4</td>
+<td>m²φ² (d=2): m² → b$^{-2}$m²</td>
+<td><strong>Grows</strong></td>
+</tr>
+<tr>
+<td><strong>Marginal</strong></td>
+<td>d_i = 4</td>
+<td>(∂φ)², λφ$^{4}$</td>
+<td>Constant at tree level; logarithmic drift from loops</td>
+</tr>
+<tr>
+<td><strong>Irrelevant</strong></td>
+<td>d_i &gt; 4</td>
+<td>φ$^{6}$ (d=6): C → b²C</td>
+<td><strong>Shrinks</strong>; effect on observables suppressed by (p/Λ)^{d_i−4}</td>
+</tr>
+</tbody>
+</table>
+<h2>5.3 The theorem that answers "But why?"</h2>
+<blockquote>
+<p>Whatever wild physics exists at scale Λ — whatever values the infinitely many g_i(Λ) take — the flow to the IR <strong>crushes every irrelevant coupling</strong> toward a fixed trajectory. The IR theory is characterized by the <strong>finite set of relevant and marginal couplings alone</strong>.</p>
+</blockquote>
+<p>For a scalar field in d = 4, that set is exactly: <strong>m², λ, and the field normalization Z</strong> — precisely the parameters you renormalized in Chapter 10. This is no coincidence:</p>
+<p>$$\text{"renormalizable theory"} \;=\; \text{"theory containing only relevant and marginal operators"}$$</p>
+<p><strong>Numerical bite:</strong> suppose unknown Planck-scale physics generates (c/Λ²)φ$^{6}$ with c ~ 1. Its contribution to an amplitude at momentum p is ~ (p/Λ)². For p = 1 TeV and Λ = M_Pl ≈ 10$^{19}$ GeV: <strong>~10$^{-32}$</strong>. That is the mathematical content of "innocuous."</p>
+<h2>5.4 Reconciling with the divergences of §4.2</h2>
+<ul>
+<li>The quadratic divergence λΛ² in the mass = the statement that <strong>m² is relevant</strong>: each shell shifts it by Δm² ~ λΛ²(1−b²), so the IR mass is exquisitely sensitive to the UV starting point. (Flip side of the story: the <strong>hierarchy / fine-tuning problem</strong>.)</li>
+<li>The log divergence in λ = the <strong>marginal drift</strong>, which becomes the beta function:</li>
+</ul>
+<p>$$\beta(\lambda) = \Lambda\frac{d\lambda}{d\Lambda} = \frac{3\lambda^2}{16\pi^2} + \cdots$$</p>
+<ul>
+<li><strong>Nothing else diverges</strong>, because everything else is irrelevant.</li>
+</ul>
+<blockquote>
+<p>Renormalization is not a trick for hiding infinities. It is the correct parametrization of a theory whose UV completion you don't know, in terms of the <em>only couplings the IR can see</em>.</p>
+</blockquote>
+<h2>5.5 The analogy, now precise</h2>
+<p>Hydrodynamics is the IR fixed-point description of molecular dynamics: viscosity and density are the relevant/marginal couplings; every molecular detail sits in irrelevant operators suppressed by powers of (observation scale / molecular scale).</p>
+<hr />
+<h1 id="part-5a-integrating-a-single-momentum-shell-meaning-explicit">Part 5A — "Integrating a Single Momentum Shell": Meaning + Explicit One-Loop Computation</h1>
+<h2>5A.1 What the phrase means</h2>
+<p>The dof of the field fill a ball of radius Λ in (Euclidean) momentum space. A <strong>shell</strong> is its outermost thin layer:</p>
+<p>$$b\Lambda < |k| < \Lambda,\qquad b\lesssim 1$$</p>
+<p>— the onion's peel: the highest-momentum ⇔ shortest-wavelength modes currently in the theory (the fastest, finest wiggles of the mattress).</p>
+<p><strong>Integrating the shell</strong> = performing the path integral over ONLY those dof, with all slower modes held fixed as spectators:</p>
+<p>$$e^{-S_{\text{eff}}[\phi_<]} \equiv \int\mathcal{D}\hat\phi\; e^{-S[\phi_<+\hat\phi]}$$</p>
+<p>Key points:
+- <strong>Exactness:</strong> Z = $\int\mathcal{D}\phi_<\,e^{-S_{\rm eff}}$ exactly — Fubini, since φ_&lt; and $\hat\phi$ are distinct dof (disjoint momentum support). Long-wavelength correlators are unchanged; you've merely done part of the integral early.
+- <strong>What's lost:</strong> only the ability to ask questions <em>about</em> the shell modes — they're averaged, not deleted. Their entire effect survives inside the shifted couplings.
+- <strong>Why a thin shell, not the whole ball:</strong> (a) each step is a finite, convergent integral (floor bΛ, ceiling Λ — the scary $\int_0^\infty$ never appears); (b) corrections per step ~ λ ln(1/b) are small, so perturbation theory is valid at every step even when the accumulated change λ ln(Λ/p) is large ("RG improvement"); (c) iterating shells turns the procedure into a <strong>flow</strong>; with infinitesimal shells b = e^{−d$\ell$}, the discrete map becomes dg_i/d$\ell$ = β_i(g) — beta functions ARE "change in coupling per shell of modes integrated out."
+- <strong>Not the mass shell!</strong> k² = m² (dispersion of real particles) is an unrelated use of "shell."</p>
+<p><img src="fig5_shell_integration.png" alt="Shell geometry and the three one-loop diagrams" style="max-width:100%;height:auto;display:block;margin:1.8rem auto .5rem;border:1px solid #d8d2c4;border-radius:4px;background:#fff;padding:6px;"></p>
+<p><em>Figure 5 — Top: momentum space with the shell highlighted (red = fast dof $\hat\phi$ being integrated, blue = slow spectators φ_&lt;); iterating shell steps generates the RG flow. Bottom: the three one-loop diagrams and what each deposits into S_eff — (a) the tadpole shifts m² (relevant), (b) the fish shifts λ (marginal, → beta function), (c) two 3+1 vertices joined by one shell line generate φ$^{6}$ (irrelevant). Blue solid lines = φ_&lt;; red dashed = shell propagator Θ(bΛ&lt;|k|&lt;Λ)/k².</em></p>
+<h2>5A.2 Setup for the explicit computation (d = 4)</h2>
+<p>$$S=\int d^4x\left[\tfrac12(\partial\phi)^2+\tfrac12 m^2\phi^2+\tfrac{\lambda}{4!}\phi^4\right],\qquad \phi=\phi_<+\hat\phi$$</p>
+<p>The interaction expands (binomial coefficients ÷ 4!):</p>
+<p>$$\frac{\lambda}{4!}(\phi_<+\hat\phi)^4=\frac{\lambda}{4!}\phi_<^4+\frac{\lambda}{3!}\phi_<^3\hat\phi+\frac{\lambda}{4}\phi_<^2\hat\phi^2+\frac{\lambda}{3!}\phi_<\hat\phi^3+\frac{\lambda}{4!}\hat\phi^4$$</p>
+<p>Shell propagator (m² dropped against k² ~ Λ² inside the shell):</p>
+<p>$$\langle\hat\phi(k)\hat\phi(-k)\rangle=\frac{1}{k^2}\,\Theta(b\Lambda<|k|<\Lambda)$$</p>
+<p>Master shell integral (Ω$_{4}$ = 2π² for the unit 3-sphere):</p>
+<p>$$\int_{\text{shell}}\frac{d^4k}{(2\pi)^4}f(|k|)=\frac{1}{8\pi^2}\int_{b\Lambda}^{\Lambda}k^3 f(k)\,dk$$</p>
+<h2>5A.3 Step 1 — Mass shift (tadpole: one vertex, one shell loop)</h2>
+<p>First cumulant of (λ/4)φ_&lt;²$\hat\phi$², contracting the $\hat\phi$ pair:</p>
+<p>$$\Delta S=\frac{\lambda}{4}\int d^4x\,\phi_<^2\,\langle\hat\phi^2\rangle=\frac12\left[\frac{\lambda}{2}\int_{\text{shell}}\frac{d^4k}{(2\pi)^4}\frac{1}{k^2}\right]\phi_<^2$$</p>
+<p>$$\boxed{\;\Delta m^2=\frac{\lambda}{2}\cdot\frac{1}{8\pi^2}\int_{b\Lambda}^{\Lambda}k\,dk=\frac{\lambda\Lambda^2}{32\pi^2}(1-b^2)\;}$$</p>
+<p>Finite; quadratic in Λ (shell version of the quadratic divergence); momentum-independent (pure φ_&lt;², no kinetic piece).</p>
+<h2>5A.4 Step 2 — Coupling shift (fish: two vertices, two shell lines)</h2>
+<p>Second cumulant, two (λ/4)φ_&lt;²$\hat\phi$² insertions, $\hat\phi$'s contracted across (2 ways), 3 channels (s,t,u) each with symmetry factor ½, external momenta ≪ bΛ so the diagram is local:</p>
+<p>$$\boxed{\;\Delta\lambda=-\frac{3\lambda^2}{2}\int_{\text{shell}}\frac{d^4k}{(2\pi)^4}\frac{1}{(k^2)^2}=-\frac{3\lambda^2}{2}\cdot\frac{1}{8\pi^2}\ln\frac1b=-\frac{3\lambda^2}{16\pi^2}\ln\frac1b\;}$$</p>
+<p>Logarithmic in the shell — the marginal signature; small per step, accumulating to ln(Λ/p) over many steps.</p>
+<h2>5A.5 Step 3 — ΔZ = 0 at one loop</h2>
+<p>The only one-loop quadratic contribution (Step 1) is momentum-independent → kinetic term untouched. Field-strength renormalization first appears at two loops (sunset), matching Ch. 10.</p>
+<h2>5A.6 Step 4 — A generated irrelevant operator: φ$^{6}$</h2>
+<p>Contract one $\hat\phi$ from each of two (λ/3!)φ_&lt;³$\hat\phi$ terms:</p>
+<p>$$\Delta C_6\sim\frac{\lambda^2}{\Lambda^2}$$</p>
+<p>The internal shell line has |k| ~ Λ, so 1/k² ≈ 1/Λ² up to (external p)²/Λ² corrections (which are yet-higher-derivative, even more irrelevant operators). This is <strong>locality of S_eff made concrete</strong>: the shell propagator has no long-distance tail.</p>
+<h2>5A.7 Step 5 — Rescale: the recursion relations</h2>
+<p>k′ = k/b, x′ = bx, φ′ = b^{(2−d)/2}φ_&lt; = b^{−1}φ_&lt; (d = 4; no Z correction at this order):</p>
+<p>$$m'^2=b^{-2}\left[m^2+\frac{\lambda\Lambda^2}{32\pi^2}(1-b^2)\right]\qquad\text{(relevant: blows up)}$$</p>
+<p>$$\lambda'=\lambda-\frac{3\lambda^2}{16\pi^2}\ln\frac1b\qquad\text{(marginal: log drift)}$$</p>
+<p>$$C_6'=b^{2}\left[C_6+\#\frac{\lambda^2}{\Lambda^2}\right]\qquad\text{(irrelevant: crushed toward }\sim\lambda^2/\Lambda^2\text{, whatever its initial value)}$$</p>
+<p>The C$_{6}$ line IS the answer to the chapter's opening paragraph — computed, not asserted: the IR forgets the initial value of every irrelevant coupling.</p>
+<h2>5A.8 Step 6 — Continuum limit: the flow equations</h2>
+<p>Infinitesimal shells b = e^{−d$\ell$} ($\ell$ → IR), using 1 − b² ≈ 2d$\ell$, ln(1/b) = d$\ell$:</p>
+<p>$$\frac{dm^2}{d\ell}=2m^2+\frac{\lambda\Lambda^2}{16\pi^2},\qquad \frac{d\lambda}{d\ell}=-\frac{3\lambda^2}{16\pi^2},\qquad \frac{dC_6}{d\ell}=+2C_6+\cdots$$</p>
+<ul>
+<li>The λ equation = the Wilsonian beta function; identical to Callan–Symanzik β(λ) = +3λ²/16π² of §12.2 after flipping to μ d/dμ (UV direction).</li>
+<li>Solution: λ($\ell$) = λ$_{0}$ / (1 + 3λ$_{0}$$\ell$/16π²). <strong>φ$^{4}$ is IR-free</strong> (coupling shrinks toward long distances; run backwards → Landau pole in the UV).</li>
+<li>m² = λ = C_i = 0 is a <strong>fixed point</strong> (Gaussian). The relevant/marginal/irrelevant classification = the linearization of the flow around it.</li>
+<li>In d = 4 − ε: dλ/d$\ell$ = ελ − 3λ²/16π², new zero at λ<em> = 16π²ε/3 — the </em><em>Wilson–Fisher fixed point</em>*, the door to critical phenomena at the end of the chapter.</li>
+</ul>
+<h2>5A.9 Paraphrases (pick your favorite)</h2>
+<ul>
+<li><strong>Onion:</strong> peel momentum space a layer at a time; each layer leaves its fingerprint as a slight change in the recipe (couplings) for what remains.</li>
+<li><strong>Mattress:</strong> freeze the slow undulations; average the fast fine jitter; ask what effective mattress the slow waves feel → same mattress, slightly shifted spring constants, plus tiny new (irrelevant) spring types.</li>
+<li><strong>Statistics:</strong> coarse-graining — a Kadanoff block-spin step in momentum space; marginalize the fine variables of a probability distribution.</li>
+<li><strong>Photography:</strong> slightly lower the resolution, then ask what camera settings would have directly produced the blurrier image.</li>
+</ul>
+<hr />
+<h1 id="part-5b-wilson-s-theory-in-one-sentence-and-its-three-qualif">Part 5B — Wilson's Theory in One Sentence (and its Three Qualifiers)</h1>
+<h2>5B.1 The core statement, symbolically</h2>
+<blockquote>
+<p><strong>Integrated-out degrees of freedom do not disappear; their entire effect is absorbed into adjusted coupling constants of the effective action.</strong></p>
+</blockquote>
+<p>$$\int\mathcal{D}\hat\phi\; e^{-S[\phi_<+\hat\phi]} \;=\; e^{-S_{\text{eff}}[\phi_<]},\qquad S_{\text{eff}}=\sum_i g_i'\,\mathcal{O}_i[\phi_<],\qquad g_i'=g_i+\Delta g_i$$</p>
+<p>Nothing is lost — Z is exactly preserved:</p>
+<p>$$Z=\int\mathcal{D}\phi\,e^{-S[\phi]}=\int\mathcal{D}\phi_<\,e^{-S_{\text{eff}}[\phi_<]}$$</p>
+<p>The information changes address: from <em>explicit dof in the measure</em> to <em>values of couplings multiplying local operators</em>.</p>
+<h2>5B.2 Qualifier 1 — absorbed into couplings of LOCAL operators</h2>
+<p>A priori, integrating out modes could generate nonlocal junk:</p>
+<p>$$\phi_<(x)\,K(x-y)\,\phi_<(y),\qquad K \text{ long-ranged?}$$</p>
+<p>It does not, because the shell propagator has no long-distance tail:</p>
+<p>$$\langle\hat\phi(x)\hat\phi(y)\rangle\;\sim\;e^{-b\Lambda|x-y|}\quad\Longrightarrow\quad K(x-y)\approx\Big[c_0+c_2\,\partial^2+c_4\,\partial^4+\cdots\Big]\delta^4(x-y)$$</p>
+<p>— a delta function plus derivative corrections, i.e. a sum of local operators. (Seen concretely in the φ$^{6}$ diagram: the internal shell line was ≈ 1/Λ², a number → pointlike vertex.) <em>Fast dof, seen from far away, are indistinguishable from local modifications of the theory.</em> Without this, "adjusting couplings" would not even be a meaningful operation.</p>
+<h2>5B.3 Qualifier 2 — absorbed into INFINITELY MANY couplings, of which only a few matter</h2>
+<p>The shell shifts every operator allowed by symmetry:</p>
+<p>$$S_{\text{eff}}=\int d^4x\Big[\tfrac{Z'}{2}(\partial\phi)^2+\tfrac{m'^2}{2}\phi^2+\tfrac{\lambda'}{4!}\phi^4+C_6'\phi^6+C_{\partial4}'(\partial\phi)^4+\cdots\Big]$$</p>
+<p>The statement is rescued from hopelessness by power counting:</p>
+<p>$$g_i \to b^{\,d_i-4}g_i:\qquad d_i<4\ \text{grows},\quad d_i=4\ \text{drifts},\quad d_i>4\ \text{dies as }(p/\Lambda)^{d_i-4}$$</p>
+<p>Absorption without power counting explains nothing; power counting without absorption has nothing to count. Together: only m², λ, Z survive to the IR = renormalizability.</p>
+<h2>5B.4 Qualifier 3 — absorbed SCALE BY SCALE: couplings become functions of scale</h2>
+<p>Iterating the shell step promotes each constant to a running function:</p>
+<p>$$\lambda\;\longrightarrow\;\lambda(\ell),\qquad \frac{d\lambda}{d\ell}=\beta(\lambda)$$</p>
+<p>A coupling is not a fixed number but a <em>running summary of all fluctuations above the current observation scale</em>. "What is λ?" is meaningless without "at which scale?" — just as "what is the viscosity?" implicitly fixes an observation scale.</p>
+<h2>5B.5 The complete one-sentence Wilson theory</h2>
+<blockquote>
+<p><em>Integrating out short-distance dof deposits their entire effect into shifted couplings of </em><em>local</em><em> operators; iterating this makes the couplings </em><em>flow with scale</em><em>; and power counting guarantees that toward long distances the flow </em><em>forgets all but a finite set</em><em> of relevant and marginal couplings.</em></p>
+</blockquote>
+<h2>5B.6 The philosophical inversion + two caveats</h2>
+<p><strong>Inversion:</strong> before Wilson, the cutoff was an embarrassment (send Λ → ∞, cure the divergences). After Wilson, the cutoff is <em>physical</em>: every QFT is an effective theory below some scale, its couplings silently encoding the unknown dof above. The measured e and m_e of QED are the deposit left by all the physics we have never seen.</p>
+<p><strong>Caveat 1 — irrelevant ≠ zero:</strong> suppressed by (p/Λ)^{d_i−4}, not absent. Measuring these tiny fingerprints is how low-energy experiments probe high scales (precision searches for deviations from the Standard Model = searches for irrelevant operators).</p>
+<p><strong>Caveat 2 — the flip side:</strong> relevant couplings absorb the UV <em>too</em> well: m² shifts by ~ λΛ² per unit flow, so a small IR mass requires exquisite UV cancellation — the fine-tuning / hierarchy problem.</p>
+<hr />
+<h1 id="part-5c-divergences-accumulated-flow-the-punchline">Part 5C — Divergences = Accumulated Flow (the Punchline)</h1>
+<h2>5C.1 The refinement</h2>
+<p>Once the flow picture is adopted, <strong>there are no divergences left to absorb.</strong> Every shell step was finite:</p>
+<p>$$\Delta m^2=\frac{\lambda\Lambda^2}{32\pi^2}(1-b^2),\qquad \Delta\lambda=-\frac{3\lambda^2}{16\pi^2}\ln\frac1b\qquad\text{(small, controlled)}$$</p>
+<p>Where did Ch. 10's divergences go? They are the <strong>accumulated flow</strong>. Compose many shells from Λ down to a physical scale p:</p>
+<p>$$\lambda(p)\;\approx\;\lambda(\Lambda)\;-\;\frac{3\lambda^2}{16\pi^2}\underbrace{\ln\frac{\Lambda}{p}}_{\textstyle\sum d\ell}$$</p>
+<p>There is the "log divergence" of the one-loop vertex — reborn as the integrated drift of a marginal coupling over many finite steps. Likewise the "quadratic divergence" λΛ² of the self-energy = the accumulated b$^{-2}$ growth of the relevant coupling m².</p>
+<blockquote>
+<p><strong>Old language:</strong> the coupling absorbs a divergence.
+<strong>Wilson's language:</strong> the coupling flows with scale; the "divergence" was the flow between two widely separated scales — Λ → ∞ merely makes the flow interval infinitely long.</p>
+</blockquote>
+<p>A divergence is not a disease: it is a log or power of a <strong>scale ratio</strong>, mislabeled as infinity because the old formalism tried to jump the ratio in one step instead of flowing through it gradually.</p>
+<h2>5C.2 The complete dictionary</h2>
+<p>$$\frac{dg_i}{d\ell}=\beta_i(g)$$</p>
+<table>
+<thead>
+<tr>
+<th>Coupling type</th>
+<th>Flow behavior</th>
+<th>Old-language "divergence"</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Relevant (m²)</td>
+<td>power-law growth ~ b$^{-2}$ per step</td>
+<td>quadratic divergence Λ²</td>
+</tr>
+<tr>
+<td>Marginal (λ, e)</td>
+<td>logarithmic drift, β ~ g²</td>
+<td>log divergence ln Λ</td>
+</tr>
+<tr>
+<td>Irrelevant (C$_{6}$, …)</td>
+<td>flows toward a fixed value, forgetting its start</td>
+<td>no divergence — the "innocuous" ones</td>
+</tr>
+</tbody>
+</table>
+<p>The divergence structure of perturbation theory (which operators need counterterms, of what degree) <strong>is</strong> the flow structure (which couplings are relevant/marginal). Ch. 10's power counting of divergences and Ch. 12's power counting of operators are the same computation.</p>
+<h2>5C.3 The flow is physically real</h2>
+<ul>
+<li><strong>QED:</strong> α ≈ 1/137 at low energy but ≈ 1/127 at the Z mass (~91 GeV) — probing shorter distances penetrates the screening cloud of fluctuations, revealing more charge. Measured.</li>
+<li><strong>QCD:</strong> β &lt; 0, the coupling <em>shrinks</em> at short distance — <strong>asymptotic freedom</strong> — quarks nearly free inside a proton yet unextractable.</li>
+</ul>
+<p>Both are the shell-by-shell adjustment of couplings, happening in nature, not in bookkeeping.</p>
+<h2>5C.4 Where the flow can and cannot be trusted</h2>
+<p>Solving dλ/d$\ell$ = −3λ²/16π² toward the UV:</p>
+<p>$$\lambda(\mu)=\frac{\lambda_0}{1-\frac{3\lambda_0}{16\pi^2}\ln(\mu/\mu_0)}\;\longrightarrow\;\infty\ \text{at finite }\mu\quad\text{(Landau pole)}$$</p>
+<p>Read correctly: not a prediction of infinity, but an announcement that <em>the theory demands new degrees of freedom before that scale</em> — the effective description has flowed outside its domain. Conversely, flows can terminate at <strong>fixed points</strong>, β(g*) = 0 → scale invariance:</p>
+<ul>
+<li>Gaussian fixed point (m² = λ = 0);</li>
+<li>Wilson–Fisher fixed point (d = 4 − ε, λ<em> = 16π²ε/3), governing critical phenomena — where the flow's forgetting of irrelevant details explains </em><em>universality</em>*: a magnet and a boiling fluid share identical critical exponents.</li>
+</ul>
+<h2>5C.5 The full statement, assembled</h2>
+<blockquote>
+<p>Integrating out short-distance dof deposits their effect into local couplings → iterating makes those couplings <strong>flow with scale</strong> → the old "divergences" are the <strong>accumulated flow</strong> of the relevant and marginal couplings between widely separated scales, while irrelevant couplings flow to oblivion — which is simultaneously why the theory is renormalizable and why the UV is innocuous.</p>
+</blockquote>
+<p>That is the entire conceptual content of Chapter 12. What remains in the text is technique: the Callan–Symanzik equation (§12.2) is this flow derived in continuum language; solving it (§12.3) yields the running-coupling formulas above.</p>
+<hr />
+<h1 id="part-5d-the-critical-point-analogy-decoding-12-1-s-magnet-pa">Part 5D — The Critical-Point Analogy (decoding §12.1's magnet paragraph)</h1>
+<h2>5D.1 The paragraph (cleaned up)</h2>
+<blockquote>
+<p>"However, we saw in Chapter 8 that there is one circumstance in which the correlations of the spin field are much longer than the atomic spacing [so that $m \ll \Lambda$]... just in the vicinity of the critical point, the spins become correlated over arbitrarily long distances as the fluctuating spins attempt to choose their eventual direction of magnetization. To study these long-range correlations in a magnet, one must carefully adjust the temperature to bring the system into the vicinity of the phase transition. In the same way, we can imagine making a fine adjustment of the parameters of $\phi^4$ theory to bring the quantum field theory into a region of parameters where we find correlations of the field $\phi(x)$ over distances much larger than $1/\Lambda$."</p>
+</blockquote>
+<h2>5D.2 Context: the generic problem</h2>
+<p>Ch. 8 dictionary: Euclidean $\phi^4$ ≡ Landau–Ginzburg magnet; spin field $s(x) \leftrightarrow \phi(x)$; atomic spacing $a \leftrightarrow 1/\Lambda$ (in a magnet the cutoff is literally the crystal lattice — undeniably physical). Generic magnet: $\langle s(x)s(0)\rangle \sim e^{-|x|/\xi}$ with $\xi \sim$ a few $a$. Translated: $\xi = 1/m$, so $\xi \sim a$ means $m \sim \Lambda$ — the "particle" is as heavy as the cutoff, and NOTHING propagates beyond a lattice spacing. A generic theory has no long-distance physics at all.</p>
+<h2>5D.3 The exception: criticality</h2>
+<p>Near $T = T_c$ the correlation length diverges:</p>
+<p>$$\xi \propto |T - T_c|^{-\nu} \to \infty$$</p>
+<p><strong>Mechanism:</strong> at the transition the system is "deciding" between disorder ($\langle s\rangle = 0$) and magnetization ($\langle s\rangle \neq 0$): huge patches of temporarily aligned spins form, dissolve, and reform at EVERY size scale. Exactly at $T_c$, exponential decay becomes a scale-free power law:</p>
+<p>$$\langle s(x)s(0)\rangle \sim \frac{1}{|x|^{d-2+\eta}}$$</p>
+<p>($\eta = 2\gamma$ at the fixed point — the stat-mech face of the anomalous dimension of §12.2–12.3.) And since $\xi \sim a|t|^{-\nu}$, a large $\xi/a$ requires tuning $t = (T-T_c)/T_c$ <em>very</em> delicately — long correlations never happen by accident.</p>
+<h2>5D.4 The QFT translation, sentence by sentence</h2>
+<p>The knob analogous to temperature is the <strong>bare mass</strong> — the relevant coupling. From the shell computation:</p>
+<p>$$m^2_{\text{phys}} = m_0^2 + \#\,\lambda\Lambda^2 + \cdots$$</p>
+<p>Both terms are individually $O(\Lambda^2)$; to get $m_{\text{phys}} \ll \Lambda$ (light particle, correlations $\gg 1/\Lambda$), tune $m_0^2$ toward a critical value $m_{0,c}^2$:</p>
+<p>$$m_0^2 - m_{0,c}^2 \;\longleftrightarrow\; T - T_c,\qquad \frac{1}{m_{\text{phys}}} = \xi \to \infty$$</p>
+<h2>5D.5 The bomb, stated plainly</h2>
+<blockquote>
+<p><strong>A continuum quantum field theory — particles light compared to the cutoff — IS a statistical system fine-tuned to sit near its critical point.</strong> Renormalizing a QFT and tuning a magnet to $T_c$ are the same operation.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Magnet</th>
+<th>$\phi^4$ quantum field theory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>spin field $s(x)$</td>
+<td>field $\phi(x)$</td>
+</tr>
+<tr>
+<td>atomic spacing $a$</td>
+<td>$1/\Lambda$</td>
+</tr>
+<tr>
+<td>temperature deviation $T - T_c$</td>
+<td>relevant-coupling deviation $m_0^2 - m_{0,c}^2$</td>
+</tr>
+<tr>
+<td>correlation length $\xi$</td>
+<td>Compton wavelength $1/m_{\text{phys}}$</td>
+</tr>
+<tr>
+<td>$\langle s(x)s(0)\rangle \sim e^{-r/\xi}$</td>
+<td>propagator $\sim e^{-mr}$</td>
+</tr>
+<tr>
+<td>exactly critical, $\xi = \infty$</td>
+<td>massless theory</td>
+</tr>
+<tr>
+<td>magnetized phase, $\langle s\rangle \neq 0$</td>
+<td>spontaneous symmetry breaking ($m^2 < 0$)</td>
+</tr>
+<tr>
+<td>critical exponent $\eta$</td>
+<td>anomalous dimension $2\gamma$</td>
+</tr>
+<tr>
+<td>exponent $\nu$</td>
+<td>running of the mass operator (§12.5)</td>
+</tr>
+</tbody>
+</table>
+<h2>5D.6 Why Peskin plants this paragraph here</h2>
+<ol>
+<li><strong>It legitimizes the cutoff:</strong> in the magnet, $\Lambda = 1/a$ is physical (atoms exist) — retroactively justifying the Wilsonian stance for QFT.</li>
+<li><strong>It prices the "fine adjustment":</strong> the mass flows as $dm^2/d\ell = 2m^2 + \lambda\Lambda^2/16\pi^2$, amplifying deviations; a small IR mass means starting exquisitely close to the critical surface. In particle physics this is the hierarchy problem: "why is the Higgs light?" = "why is nature tuned so near a critical point?"</li>
+<li><strong>It sets up universality:</strong> different microscopic magnets flow to the SAME long-distance behavior (all irrelevant details forgotten). Read backwards: the continuum QFT obtained by tuning is insensitive to cutoff-scale physics — the third answer, via statistical mechanics, to the chapter's opening "But why?"</li>
+</ol>
+<p><img src="fig6_fixed_points.png" alt="Beta functions, fixed points, and the coupling-space flow" style="max-width:100%;height:auto;display:block;margin:1.8rem auto .5rem;border:1px solid #d8d2c4;border-radius:4px;background:#fff;padding:6px;"></p>
+<p><em>Figure 6 — (a) Beta functions of $\phi^4$: in $d=4$ (blue) the only zero is the Gaussian fixed point and the coupling flows to zero in the IR; in $d = 4-\epsilon$ (red) a new zero appears — the Wilson–Fisher fixed point — attracting the IR flow. (b) Flow in coupling space: different microscopic systems (green squares: a magnet, a fluid, a lattice model...) flow along irrelevant directions onto the critical surface and into the fixed point — universality; the relevant direction ($m^2 \neq m_c^2$, i.e. $T \neq T_c$) carries the flow away and sets the correlation length.</em></p>
+<hr />
+<h1 id="part-5e-mass-dimension-counting-the-foolproof-algorithm">Part 5E — Mass Dimension Counting (the foolproof algorithm)</h1>
+<p>Everything in <strong>mass dimension</strong>, natural units $\hbar = c = 1$: $[\text{mass}] = [\text{energy}] = [\text{momentum}] = +1$, $[\text{length}] = [\text{time}] = -1$. Notation: $[X]$ = mass dimension of $X$.</p>
+<h2>5E.1 The four steps</h2>
+<p><strong>Step 1 — Anchor: the action is dimensionless.</strong> $S = \int d^dx\,\mathcal{L}$ appears in $e^{iS}$, so $[S] = 0$; with $[d^dx] = -d$:</p>
+<p>$$[\mathcal{L}] = d \qquad (= 4 \text{ in four dimensions})$$</p>
+<p><strong>Step 2 — Fix field dimensions from kinetic terms</strong> (no adjustable coupling there), using $[\partial_\mu] = +1$:</p>
+<p>$$\tfrac12(\partial\phi)^2:\; 2[\phi]+2=d \Rightarrow \boxed{[\phi]=\tfrac{d-2}{2}}\;(=1)$$</p>
+<p>$$i\bar\psi\gamma^\mu\partial_\mu\psi:\; 2[\psi]+1=d \Rightarrow \boxed{[\psi]=\tfrac{d-1}{2}}\;(=\tfrac32)$$</p>
+<p>$$-\tfrac14 F_{\mu\nu}F^{\mu\nu},\ F=\partial A:\; 2([A]+1)=d \Rightarrow \boxed{[A_\mu]=\tfrac{d-2}{2}}\;(=1)$$</p>
+<p><strong>Step 3 — Coupling dimension = $d$ minus the rest of its term:</strong></p>
+<p>$$[g] = d - \big(\text{sum of dims of fields and derivatives in the term}\big) = d - d_i$$</p>
+<p><strong>Step 4 — The sign of $[g]$ decides everything:</strong></p>
+<p>$$[g]>0:\ \text{super-renormalizable (relevant)}\quad [g]=0:\ \text{renormalizable (marginal)}\quad [g]<0:\ \text{non-renormalizable (irrelevant)}$$</p>
+<p>Since $[g_i] = d - d_i$, this is exactly the $d_i \lessgtr d$ test of Part 5 — Ch. 10's renormalizability criterion and Ch. 12's power counting are the same inequality.</p>
+<h2>5E.2 Worked table ($d = 4$)</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Count</th>
+<th>$[g]$</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$m^2\phi^2$</td>
+<td>$4-2(1)$</td>
+<td>$+2$</td>
+<td>relevant</td>
+</tr>
+<tr>
+<td>$g\phi^3$</td>
+<td>$4-3(1)$</td>
+<td>$+1$</td>
+<td>super-renormalizable</td>
+</tr>
+<tr>
+<td>$\lambda\phi^4$</td>
+<td>$4-4(1)$</td>
+<td>$0$</td>
+<td>marginal</td>
+</tr>
+<tr>
+<td>$C\phi^6$</td>
+<td>$4-6(1)$</td>
+<td>$-2$</td>
+<td>irrelevant</td>
+</tr>
+<tr>
+<td>$y\,\bar\psi\psi\phi$ (Yukawa)</td>
+<td>$4-(\tfrac32+\tfrac32+1)$</td>
+<td>$0$</td>
+<td>renormalizable</td>
+</tr>
+<tr>
+<td>$e\,\bar\psi\gamma^\mu\psi A_\mu$ (QED)</td>
+<td>$4-(\tfrac32+\tfrac32+1)$</td>
+<td>$0$</td>
+<td>renormalizable</td>
+</tr>
+<tr>
+<td>$G_F(\bar\psi\psi)^2$ (Fermi)</td>
+<td>$4-4(\tfrac32)$</td>
+<td>$-2$</td>
+<td>non-renormalizable</td>
+</tr>
+<tr>
+<td>gravity: $\mathcal{L}\sim\tfrac1{G_N}R$, $[R]=2$</td>
+<td>—</td>
+<td>$[G_N]=-2$</td>
+<td>non-renormalizable</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Physics in the last rows:</strong> $[G_F] = -2$ means $G_F \sim 1/M^2$ — and indeed $G_F \simeq 1/(294\,\text{GeV})^2$, correctly predicting new dof (the $W$) near that scale. A negative-dimension coupling is a theory announcing its own expiration date — the Wilsonian reading of an irrelevant operator as the fingerprint of heavier physics. $[G_N] = -2$ points the same finger at the Planck scale.</p>
+<h2>5E.3 Why the sign of $[g]$ decides divergences</h2>
+<p>An amputated amplitude with $E$ external $\phi$ legs has fixed dimension ($d=4$): $[\mathcal{M}] = 4 - E$. If a diagram carries vertices of total coupling dimension $\sum_v [g_v]$, the loop integral supplies the difference, so its superficial degree of divergence ($\text{diagram} \sim \Lambda^D$) is</p>
+<p>$$D = 4 - E - \sum_v [g_v]$$</p>
+<p>Read the trichotomy from this one formula:
+- $[g] < 0$: every insertion RAISES $D$ → at high enough order every amplitude, any $E$, diverges → infinitely many counterterms → <strong>non-renormalizable</strong>.
+- $[g] = 0$: $D = 4 - E$, independent of order → only the fixed finite family $E \le 4$ ever diverges → finitely many counterterms → <strong>renormalizable</strong>.
+- $[g] > 0$: insertions LOWER $D$ → only finitely many diagrams diverge at all → <strong>super-renormalizable</strong>.</p>
+<p>This is Wilson's $(p/\Lambda)^{d_i-4}$ suppression written as UV counting instead of IR flow.</p>
+<h2>5E.4 Mistake checklist (tape next to the vocabulary card)</h2>
+<ol>
+<li>$[S]=0$ therefore $[\mathcal{L}] = d$, <strong>not</strong> 0.</li>
+<li>$[\partial_\mu]=+1$; $[d^dx]=-d$; $[d^dk]=+d$.</li>
+<li>$[\delta^{(d)}(x)]=+d$ but $[\delta^{(d)}(p)]=-d$ (each delta cancels its measure).</li>
+<li>Field dimensions <strong>depend on $d$</strong>: in $d=4-\epsilon$, $[\psi]=\tfrac{3-\epsilon}{2}$ and $[\lambda_{\phi^4}] = 4-d = \epsilon \neq 0$ — the engine of the $\epsilon$-expansion.</li>
+<li>Momentum-space propagators: scalar $-2$ (from $1/k^2$), fermion $-1$ (from $1/k\!\!/$).</li>
+<li>Dimensionless and often forgotten to be: $\hbar$, $c$, angles, $\gamma^\mu$, group generators, the argument of any exponential.</li>
+<li>The criterion uses the <strong>coupling's</strong> dimension (not the field's), and it is the <strong>sign</strong> that matters, not the value.</li>
+</ol>
+<h2>5E.5 When is a perturbation "increasingly important at low momenta"? (decoding Peskin's dimensional-analysis paragraph)</h2>
+<blockquote>
+<p>"An operator with mass dimension $d_i$ has a coefficient with dimension $(\text{mass})^{d-d_i}$. The natural order of magnitude for this mass is the cutoff $\Lambda$. Thus, if $d_i < d$, the perturbation is increasingly important at low momenta. On the other hand, if $d_i > d$, the relative size of this term decreases as $(p/\Lambda)^{d_i-d}$ as $p \to 0$; thus the term is truly irrelevant."</p>
+</blockquote>
+<p><strong>Step 1 — the coefficient's natural size.</strong> A perturbation $\Delta\mathcal{L} = C_i\,\mathcal{O}_i$ has $[C_i] = d - d_i$; the only scale available to build it from is the cutoff:</p>
+<p>$$C_i \sim \Lambda^{\,d-d_i}\times O(1)$$</p>
+<p>(verified by the shell computation: $\Delta C_6 \sim \lambda^2/\Lambda^2$).</p>
+<p><strong>Step 2 — "important" means the dimensionless ratio at the experiment's scale.</strong> Only dimensionless ratios can be large or small. At experiment momentum $p$, the operator enters through</p>
+<p>$$\boxed{\;\text{relative importance} \;\sim\; C_i\,p^{\,d_i-d} \;\sim\; \left(\frac{\Lambda}{p}\right)^{d-d_i}\;}$$</p>
+<p>Read off the two cases:</p>
+<ul>
+<li><strong>$d_i < d$ (relevant): increasingly important as $p \to 0$.</strong> Exponent $d-d_i>0$, so the ratio $(\Lambda/p)^{d-d_i}$ blows up at low momenta. Concrete check — the mass term in $1/(p^2+m^2)$: it competes through $m^2/p^2$, negligible for $p\gg m$, totally dominant for $p\ll m$ (gaps the theory, kills propagation). The lower the momentum, the more the term dominates.</li>
+<li><strong>$d_i > d$ (irrelevant): fades as $p \to 0$.</strong> Importance $\sim (p/\Lambda)^{d_i-d} \to 0$. The dimensionful coefficient is a fixed number, but measured in the experiment's units it shrinks without limit — "truly irrelevant."</li>
+</ul>
+<p><strong>Step 3 — this IS the tree-level flow.</strong> The dimensionless coupling $\hat g_i(p) = C_i\,p^{d_i-d}$ obeys</p>
+<p>$$\hat g_i(p) = \hat g_i(\Lambda)\left(\frac{p}{\Lambda}\right)^{d_i-d}$$</p>
+<p>— identical to iterating the Wilson step $g_i \to b^{d_i-d}g_i$ from $\Lambda$ down to $p$. Near the free fixed point, the flow <em>is</em> dimensional analysis; the loop corrections (anomalous dimensions) are precisely what this shortcut cannot see, which is why it holds "near the free-field fixed point."</p>
+<p><strong>Subtlety.</strong> "Increasingly important" does NOT mean $C_i$ changes — it is fixed once at the cutoff. What grows is its importance <em>relative to the probing scale</em>: the dimensionless measure $C_i\,p^{d_i-d}$. (A 1-meter bump is "increasingly important" as the vehicles driving over it shrink; the bump is constant, the comparison changes.) "The coupling grows toward the IR" and "the fixed term matters more at low momenta" are two bookkeepings of one fact.</p>
+<p><strong>Where the names come from.</strong> This is the sentence that justifies the terminology: $d_i < d$ is called <em>relevant</em> because it is relevant <strong>to low-energy experiments</strong> — the only ones we can do; $d_i > d$ is <em>irrelevant</em> because low-energy physics can barely feel it, whatever its cutoff-scale coefficient. The classification is IR-anchored: operators graded by their importance where we live, $p \ll \Lambda$.</p>
+<hr />
+<h1 id="part-5f-relevant-marginal-irrelevant-the-eigenvalue-picture-">Part 5F — Relevant / Marginal / Irrelevant: the Eigenvalue Picture (the general theory)</h1>
+<p>Everything in Parts 5 and 5E was a special case of one dynamical-systems statement. This is the deep version of Peskin's classification discussion.</p>
+<h2>5F.1 Move 1 — The RG is a vector field on the space of theories</h2>
+<p>A theory = a point $g = (g_1, g_2, g_3, \ldots)$ in the infinite-dimensional space of all couplings. The shell step defines a flow:</p>
+<p>$$\frac{dg_i}{d\ell} = \beta_i(g)$$</p>
+<p>All the chapter's structure is the qualitative theory of this dynamical system.</p>
+<h2>5F.2 Move 2 — Linearize around a fixed point</h2>
+<p>At $g^*$ with $\beta_i(g^*) = 0$, write $g_i = g_i^* + \delta g_i$:</p>
+<p>$$\frac{d\,\delta g_i}{d\ell} = \sum_j M_{ij}\,\delta g_j + O(\delta g^2),\qquad M_{ij} = \frac{\partial\beta_i}{\partial g_j}\bigg|_{g^*}$$</p>
+<p>Diagonalizing $M$ gives special coupling combinations — the <strong>scaling variables</strong> $u_a$ — that evolve independently, each with its eigenvalue $y_a$:</p>
+<p>$$\frac{du_a}{d\ell} = y_a u_a \;\Longrightarrow\; u_a(\ell) = u_a(0)\,e^{y_a\ell} = u_a(0)\, s^{y_a}\quad (s = e^{\ell} = \text{scale factor})$$</p>
+<p>"How the coefficient grows under the RG" is exactly this: perturb the fixed point by a small $u_a$, and the flow amplifies or crushes it as a <strong>power of the length scale</strong>.</p>
+<h2>5F.3 Move 3 — The classification IS the sign of the eigenvalue</h2>
+<p>$$y_a>0:\ \textbf{relevant (grows toward IR)}\qquad y_a<0:\ \textbf{irrelevant (dies)}\qquad y_a=0:\ \textbf{marginal (2nd order decides)}$$</p>
+<p><img src="fig7_eigenvalue_picture.png" alt="Eigenvalue picture: saddle flow, spectrum, marginal flows" style="max-width:100%;height:auto;display:block;margin:1.8rem auto .5rem;border:1px solid #d8d2c4;border-radius:4px;background:#fff;padding:6px;"></p>
+<p><em>Figure 7 — (a) Linearized flow near a fixed point: the eigen-directions decouple; relevant directions carry the flow out ($e^{+y\ell}$), irrelevant ones carry it in ($e^{-|y|\ell}$) — a saddle. (b) The eigenvalue spectrum at the Gaussian fixed point in $d=4$ is just dimension counting, $y_i = d - d_i$. (c) The marginal case: at second order $du/d\ell = \pm c\,u^2$ gives logarithmic flows — marginally irrelevant couplings decay as $1/\ell$; marginally relevant ones escape and manufacture a scale (dimensional transmutation).</em></p>
+<h2>5F.4 Move 4 — Dimension counting was the special case</h2>
+<p>At the <strong>Gaussian</strong> fixed point the eigen-operators are the ordinary local operators, and</p>
+<p>$$y_i = d - d_i$$</p>
+<p>— which is why Part 5E's counting worked: $m^2\phi^2 \to y=2$; $\lambda\phi^4$ ($d=4$) $\to y=0$; $\phi^6 \to y=-2$. At an <strong>interacting</strong> fixed point, operator dimensions shift by anomalous dimensions:</p>
+<p>$$\Delta_i = d_i + \gamma_i(g^*),\qquad y_i = d - \Delta_i \neq d - d_i$$</p>
+<p><strong>The classification depends on the fixed point.</strong> Cleanest example, from the chapter itself: in $d = 4-\epsilon$,</p>
+<p>$$\beta(\lambda) = \epsilon\lambda - \frac{3\lambda^2}{16\pi^2}$$</p>
+<p>Linearize at the two zeros: at the Gaussian point, $y_\lambda = +\epsilon$ (<strong>relevant</strong>); at Wilson–Fisher $\lambda_* = 16\pi^2\epsilon/3$, $y_\lambda = \beta'(\lambda_*) = \epsilon - \frac{6\lambda_*}{16\pi^2}\cdot\frac{16\pi^2}{16\pi^2}$... explicitly $\beta'(\lambda_*) = \epsilon - 2\epsilon = -\epsilon$ (<strong>irrelevant</strong>). Same operator, two verdicts. <em>"Relevant" is a property of an operator AT a fixed point, not of the operator alone.</em></p>
+<h2>5F.5 The geometry: critical surface, tuning count, universality</h2>
+<ul>
+<li><strong>Critical surface</strong> = span of the irrelevant eigendirections = the basin of attraction: start anywhere on it, flow into $g^*$ (Figure 6b).</li>
+<li><strong>Number of relevant directions = number of knobs to tune</strong> to reach criticality. Ising magnet: two ($T$ and external field $h$; one if symmetry sets $h=0$) — this is why lab critical points are reachable at all. QFT at the Gaussian point in $d=4$: the sole relevant direction is the mass — one tuning, and it IS the hierarchy problem.</li>
+<li><strong>Universality class</strong> = the set of all microscopic theories in the same basin. They share every long-distance exponent because the fixed point, not the starting point, controls the IR.</li>
+</ul>
+<h2>5F.6 The marginal case in detail: log flows and dimensional transmutation</h2>
+<p>With $y = 0$, second order decides:</p>
+<p>$$\frac{du}{d\ell} = c\,u^2$$</p>
+<ul>
+<li><strong>Marginally irrelevant</strong> (flows back to the FP): $\phi^4$ in $d=4$, QED. Solution $u(\ell) \sim \dfrac{1}{|c|\,\ell}$ — approach only logarithmically slow, the origin of the famous logarithmic corrections in $d=4$.</li>
+<li><strong>Marginally relevant</strong> (escapes): the QCD coupling toward the IR. Integrating $du/u^2 = c\,d\ell$ generates a scale from a dimensionless coupling:</li>
+</ul>
+<p>$$\Lambda_{\rm QCD} \sim \mu\, e^{-\,{\rm const}/g^2(\mu)}$$</p>
+<p><strong>Dimensional transmutation</strong>: pure logarithmic running manufactures a mass scale (essentially the proton mass) out of nothing dimensionful — arguably the most dramatic consequence of "marginal."</p>
+<h2>5F.7 UV ↔ IR duality of stability</h2>
+<p>A direction relevant toward the IR is attractive when the flow is run <strong>backwards toward the UV</strong>, and vice versa. Consequences:</p>
+<ul>
+<li>A genuine continuum limit ($\Lambda \to \infty$) requires the reversed flow to land on a fixed point: the Gaussian one (<strong>asymptotic freedom</strong>, QCD) or an interacting one (the <strong>asymptotic safety</strong> scenario).</li>
+<li>Renormalizability, in flow language: the theory lives on a UV fixed point's finite-dimensional unstable manifold — finitely many relevant/marginal directions = finitely many parameters = predictive theory.</li>
+</ul>
+<h2>5F.8 The chapter, as one concept graph</h2>
+<p><img src="fig8_concept_graph.png" alt="Concept graph of Chapter 12" style="max-width:100%;height:auto;display:block;margin:1.8rem auto .5rem;border:1px solid #d8d2c4;border-radius:4px;background:#fff;padding:6px;"></p>
+<p><em>Figure 8 — How every idea of Chapter 12 hangs together: from the dof/fluctuation/cutoff foundations, through the shell step and the flow, to fixed points, their eigenvalues, and the classification — and out to the physical payoffs: running couplings and divergences-as-flow, renormalizability, criticality-by-tuning, universality, and dimensional transmutation.</em></p>
+<hr />
+<h1 id="part-5g-the-three-classes-of-quantum-field-theory-decoding-p">Part 5G — The Three Classes of Quantum Field Theory (decoding Peskin's §12.3 taxonomy)</h1>
+<h2>5G.1 Convention warning (read first!)</h2>
+<p>Peskin's §12.2–12.3 use the Callan–Symanzik convention $\beta = \mu\frac{d\lambda}{d\mu}$ — flow toward the <strong>UV</strong> (increasing $\mu$). Our Wilsonian notes used $\frac{d\lambda}{d\ell}$ — flow toward the <strong>IR</strong>. They are <strong>opposite signs</strong>:</p>
+<p>$$\beta_{\text{Peskin}} > 0 \;\;\Longleftrightarrow\;\; \frac{d\lambda}{d\ell} < 0 \;\;(\text{coupling shrinks toward IR})$$</p>
+<p>Keep this translation in mind for every sign statement below. The physics is identical; the labeling of "which way is positive" flips.</p>
+<p>Also: "the leading coefficient in this power series" — at small coupling $\beta(\lambda) = a\lambda^2 + b\lambda^3 + \cdots$; the sign of $a$ (one-loop, computable) decides the class, since higher terms are negligible at weak coupling.</p>
+<h2>5G.2 The paragraph (cleaned up)</h2>
+<blockquote>
+<p>"Three behaviors are possible in the region of small $\lambda$: (1) $\beta(\lambda) > 0$; (2) $\beta(\lambda) = 0$; (3) $\beta(\lambda) < 0$. Examples of quantum fields are known that exhibit each of these behaviors."</p>
+</blockquote>
+<p>Peskin then discusses each class. Here is the full decode.</p>
+<h2>5G.3 Class 1: $\beta > 0$ — IR-free theories ($\phi^4$, QED)</h2>
+<p><strong>"The running coupling goes to zero in the infrared, leading to definite predictions about small-momentum behavior."</strong></p>
+<p>Toward low momenta the coupling shrinks — perturbation theory gets <em>better</em> the further into the IR you go. Feynman diagrams are asymptotically exact at long distances. This is why QED at atomic energies is the most precisely verified theory in science: you compute in the regime where the coupling is dying.</p>
+<p><strong>"The running coupling becomes large at high momenta... short-distance behavior cannot be computed."</strong></p>
+<p>Run the same flow backwards (toward UV): the coupling grows, and perturbation theory — the only tool that defined the theory — eventually quits.</p>
+<p><strong>"Formally goes to infinity at a large but finite value of the momentum."</strong></p>
+<p>The <strong>Landau pole</strong>: from $\lambda(\mu) = \frac{\lambda_0}{1 - \frac{a\lambda_0}{2}\ln(\mu/\mu_0)}$, the denominator vanishes at finite $\mu$. "Formally" carries weight: perturbation theory broke before the pole, so the infinity is an extrapolation, not a prediction — but it signals real trouble.</p>
+<p><strong>"Not even clear that these theories possess a nontrivial $\Lambda \to \infty$ limit."</strong></p>
+<p>The <strong>triviality problem</strong>: try to remove the cutoff — to keep any fixed nonzero coupling at low energy, the bare coupling at $\Lambda$ must grow without bound as $\Lambda$ increases, hitting the pole. The only consistent $\Lambda \to \infty$ limit forces $\lambda_{\rm IR} \to 0$: the theory becomes free — "trivial." In flow language (Part 5F.7): the reversed flow has no UV fixed point to land on.</p>
+<p>Conclusion: <strong>$\phi^4$ and QED can only exist as effective theories with a physical cutoff</strong> — Wilson's worldview made mandatory, not optional. (For QED the pole is at $\sim 10^{286}$ eV; nobody loses sleep. But as a matter of principle the theory is incomplete.)</p>
+<p><strong>"Feynman diagram analysis is useful if one is mainly interested in large-distance or macroscopic behavior... Chapter 13... statistical mechanics of systems with critical points."</strong></p>
+<p>The silver lining and the pivot of the book: for critical phenomena you only care about the IR — precisely where these theories are computable. The "defect" (IR freedom) becomes the tool: it is what makes the $\epsilon$-expansion of Ch. 13 work.</p>
+<h2>5G.4 Class 2: $\beta = 0$ — finite theories</h2>
+<p><strong>"The coupling does not flow... running coupling equal to the bare coupling."</strong></p>
+<p>The marginal coupling stays exactly marginal to all orders: no drift, no logs. The theory is genuinely scale-invariant at each coupling value — a whole <em>line</em> of fixed points, parameterized by $\lambda$.</p>
+<p><strong>"No ultraviolet divergences in the relation of coupling constants. The only possible UV divergences are field rescaling, which cancel in S-matrix elements."</strong></p>
+<p>Decoded via Part 5C: divergences = accumulated flow. No flow $\Rightarrow$ no divergences in couplings. Field-normalization $Z$ can still diverge (anomalous dimension), but $Z$-factors drop out of physical $S$-matrix elements by the LSZ construction — so nothing physical diverges at all. Such theories are called <strong>finite quantum field theories</strong>.</p>
+<p><strong>"Before the emergence of our modern understanding... these would have been embraced as the solution to the problem of ultraviolet infinities."</strong></p>
+<p>A historical jab: in the 1950s, when infinities were viewed as a disease, a finite theory would have looked like a holy grail. Post-Wilson, the reaction is a shrug — divergences were never a disease (just flow), so their absence is a curiosity, not salvation.</p>
+<p><strong>"The known finite field theories in four dimensions are very special constructions — gauge theories with extended supersymmetry — with no known physical application."</strong></p>
+<p>The flagship: $\mathcal{N}=4$ super Yang–Mills, whose beta function vanishes identically, enforced by maximal supersymmetry. Nature doesn't use it. (Though "no known physical application" has aged interestingly: $\mathcal{N}=4$ SYM later became the central object of the AdS/CFT correspondence — not physical, but arguably the most studied QFT in existence.)</p>
+<h2>5G.5 Class 3: $\beta < 0$ — asymptotically free theories (QCD)</h2>
+<p>The mirror image of class 1, with UV and IR exchanged:</p>
+<p><strong>Coupling goes to zero in the UV</strong> — perturbation theory is exact at short distances. The $\Lambda \to \infty$ limit <strong>exists</strong>: the reversed flow lands on the Gaussian fixed point. These are the only conventional $d=4$ theories that can be genuinely fundamental (cutoff removable) rather than effective.</p>
+<p><strong>The coupling grows toward the IR</strong> until perturbation theory fails — for QCD, at $\Lambda_{\rm QCD} \sim 200$ MeV, the dimensional-transmutation scale of Part 5F.6. Below it: confinement, hadrons, the nonperturbative world.</p>
+<p>The physical example is the theory of the strong interactions — <strong>QCD</strong> — and the discovery that non-abelian gauge theories have $\beta < 0$ (Gross, Wilczek, Politzer, 1973) is what made QCD the accepted theory of quarks. Peskin proves this sign in Ch. 16.</p>
+<h2>5G.6 The taxonomy in one table</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Class 1: $\beta>0$</strong></th>
+<th><strong>Class 2: $\beta=0$</strong></th>
+<th><strong>Class 3: $\beta<0$</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IR behavior</td>
+<td>free, computable</td>
+<td>fixed coupling</td>
+<td>strong, nonperturbative</td>
+</tr>
+<tr>
+<td>UV behavior</td>
+<td>Landau pole, strong</td>
+<td>fixed coupling</td>
+<td>free, computable</td>
+</tr>
+<tr>
+<td>$\Lambda\to\infty$?</td>
+<td>probably not (triviality)</td>
+<td>yes (line of FPs)</td>
+<td>yes (asymptotic freedom)</td>
+</tr>
+<tr>
+<td>Divergences</td>
+<td>full flow</td>
+<td>none physical</td>
+<td>full flow</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>$\phi^4$, QED</td>
+<td>$\mathcal{N}=4$ SYM</td>
+<td>QCD, Yang–Mills</td>
+</tr>
+<tr>
+<td>Role in book</td>
+<td>Ch. 13 (critical phenomena)</td>
+<td>curiosity</td>
+<td>Ch. 16–17 (strong interactions)</td>
+</tr>
+</tbody>
+</table>
+<p>Note the symmetry: classes 1 and 3 are the same physics with UV ↔ IR exchanged. Each is computable at one end and strongly coupled at the other; each is useful exactly at its free end. Class 2 is the knife-edge between them.</p>
+<p>The paragraph also doubles as a <strong>map of the rest of the book</strong>: class 1 → Chapter 13 (exploit IR freedom for critical exponents), class 3 → Chapters 16–17 (QCD, asymptotic freedom, confinement).</p>
+<hr />
+<h1 id="part-6-the-whole-story-on-one-page">Part 6 — The Whole Story on One Page</h1>
+<ol>
+<li><strong>Locality</strong> ⇒ the vacuum has field-value <strong>variance at every wavelength</strong> (Part 1), with no built-in shortest distance.</li>
+<li>In perturbation theory, that variance at wavelength 1/k appears as <strong>internal propagator lines carrying momentum k</strong> ("virtual quanta" — Part 2). Loop integrals $\int$d$^{4}$k sum the variance over all modes.</li>
+<li>The high-k variance is enormous — the raw integrals <strong>diverge</strong> (§4.2). Naively, low-energy physics should depend in detail on unknown short-distance physics.</li>
+<li>Yet after renormalization, all UV sensitivity collapses into <strong>polynomials in external momenta</strong> = a few <strong>local counterterms</strong> (§4.3).</li>
+<li><strong>Wilson explains why</strong>: integrate out the high-k modes shell by shell. Locality guarantees the result is again a local action; power counting shows all but a <strong>finite set of relevant + marginal couplings</strong> shrink toward the IR like (p/Λ)^{d_i−4} (§5.2–5.3).</li>
+<li>Therefore low-energy physics depends on the deep UV <strong>only through the values of a few parameters</strong> — exactly Peskin's sentence, now a theorem instead of a mystery.</li>
+<li>Residue of the mystery: relevant couplings (m²) are <strong>hypersensitive</strong> to the UV — the hierarchy problem.</li>
+</ol>
+<hr />
+<h1 id="part-7-vocabulary-card-keep-this">Part 7 — Vocabulary Card (keep this)</h1>
+<table>
+<thead>
+<tr>
+<th>Phrase in the text</th>
+<th>Precise translation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Small / short distance</td>
+<td>High momentum, high energy, ultraviolet (UV), near the cutoff ($k \sim \Lambda$), fine-grained. Fourier duality $p \sim 1/x$; probing distance $x$ requires momentum $\gtrsim 1/x$ (uncertainty principle) — so "probing small distances" = "doing high-momentum experiments."</td>
+</tr>
+<tr>
+<td>Large / long distance</td>
+<td>Low momentum, low energy, infrared (IR), far below the cutoff ($p \ll \Lambda$), coarse-grained. Always relative to $1/\Lambda$, never absolute: if $\Lambda \sim M_{\rm Pl}$, a femtometer is already an enormous distance — all of particle physics is "long-distance physics" in the Wilsonian view.</td>
+</tr>
+<tr>
+<td>Long-distance behavior</td>
+<td>The IR endpoint of the flow: the couplings after flowing $\ell \to$ large = what experiments at $p \ll \Lambda$ measure. "Integrating out short distances" and "integrating out high momenta" are the same integral (shell propagator $\sim e^{-b\Lambda\lvert x-y\rvert}$ ↔ restriction $b\Lambda < \lvert k\rvert < \Lambda$).</td>
+</tr>
+<tr>
+<td>Correlations over distances $\gg 1/\Lambda$</td>
+<td>$\langle\phi(x)\phi(y)\rangle$ sizable for $\lvert x-y\rvert \gg 1/\Lambda$, i.e. $\xi = 1/m \gg 1/\Lambda$, i.e. $m \ll \Lambda$: a light particle. One statement in three dialects.</td>
+</tr>
+<tr>
+<td>Degree of freedom</td>
+<td>One independent number needed to specify the configuration. In field theory: the field value φ(x); the point x is only a label, not a dof. A field = uncountably many dof, one per point (equivalently, one oscillator per momentum mode).</td>
+</tr>
+<tr>
+<td>Mode</td>
+<td>One dof in the momentum/eigenmode basis — an independent harmonic oscillator of frequency ω_k. Same dof as the position labeling, rotated basis. A particle of momentum k = the first excited state of mode k.</td>
+</tr>
+<tr>
+<td>Mattress model</td>
+<td>Ball at every point; on-site springs = mass term ½m²φ², neighbor springs = gradient term ½(∂φ)². The dof is each ball's displacement, not the hardware. Intuition device, not substance (no aether).</td>
+</tr>
+<tr>
+<td>Momentum shell</td>
+<td>The thin layer bΛ &lt;</td>
+</tr>
+<tr>
+<td>Running coupling</td>
+<td>A coupling promoted to a function of scale, λ($\ell$), obeying dλ/d$\ell$ = β(λ): the running summary of all fluctuations above the current observation scale. "What is λ?" is incomplete without "at which scale?".</td>
+</tr>
+<tr>
+<td>Divergence (Wilsonian reading)</td>
+<td>The accumulated flow of a relevant (power of Λ) or marginal (ln Λ) coupling between two widely separated scales — a scale ratio mislabeled as infinity. Each individual shell step is finite.</td>
+</tr>
+<tr>
+<td>Landau pole</td>
+<td>Scale at which a running coupling formally blows up; announces that the effective theory demands new dof before that scale, not a physical infinity.</td>
+</tr>
+<tr>
+<td>Fixed point</td>
+<td>β(g*) = 0: scale-invariant theory. Gaussian (free) and Wilson–Fisher (d = 4 − ε) are the chapter's examples; forgetting of irrelevant details near a fixed point = universality of critical phenomena.</td>
+</tr>
+<tr>
+<td>Mass dimension [X]</td>
+<td>Power of mass carried by X in ħ = c = 1 units. Anchor: [S] = 0 ⇒ [$\mathcal{L}$] = d. From kinetic terms: [φ] = (d−2)/2, [ψ] = (d−1)/2, [A] = (d−2)/2. Coupling: [g] = d − d_i.</td>
+</tr>
+<tr>
+<td>Super-/non-renormalizable</td>
+<td>Sign of the coupling dimension: [g] &gt; 0 super-renormalizable (relevant, finitely many divergent diagrams); [g] = 0 renormalizable (marginal, finitely many counterterm types); [g] &lt; 0 non-renormalizable (irrelevant, divergences proliferate with order; coupling ~ 1/M^{</td>
+</tr>
+<tr>
+<td>Superficial degree of divergence D</td>
+<td>Diagram ~ Λ^D with D = 4 − E − Σ[g_v] (d = 4, scalar legs): the dimensional bookkeeping linking coupling dimensions to UV behavior.</td>
+</tr>
+<tr>
+<td>Critical point</td>
+<td>Knife-edge parameter value (T = T_c; m$_{0}$² = m$_{0}$c²) where the correlation length diverges and correlations become scale-free power laws. Continuum QFT = statistical system tuned near its critical point.</td>
+</tr>
+<tr>
+<td>Correlation length ξ</td>
+<td>Distance over which fluctuations are correlated: $\langle$s s$\rangle$ ~ e^{−r/ξ}. QFT translation: ξ = 1/m_phys. Generic theories have ξ ~ 1/Λ (no long-distance physics); tuning the relevant coupling makes ξ ≫ 1/Λ.</td>
+</tr>
+<tr>
+<td>Universality</td>
+<td>Different microscopic systems flow to the same fixed point, sharing identical long-distance behavior/critical exponents — and, read backwards, why continuum QFT is insensitive to unknown cutoff-scale physics.</td>
+</tr>
+<tr>
+<td>Scaling variable / eigenvalue y</td>
+<td>Eigen-combination of couplings under the linearized flow at a fixed point: u($\ell$) = u(0)e^{y$\ell$} = u(0)s^y. Sign of y defines the classification; at the Gaussian FP, y_i = d − d_i (dimension counting); at interacting FPs, y_i = d − Δ_i with Δ_i = d_i + γ_i.</td>
+</tr>
+<tr>
+<td>Critical surface</td>
+<td>Span of the irrelevant eigendirections = basin of attraction of a fixed point; number of relevant directions = number of experimental knobs to tune to reach criticality.</td>
+</tr>
+<tr>
+<td>Marginally relevant / irrelevant</td>
+<td>y = 0 cases resolved at second order, du/d$\ell$ = ±cu²: logarithmic escape (QCD) or logarithmic decay (φ$^{4}$, QED).</td>
+</tr>
+<tr>
+<td>Dimensional transmutation</td>
+<td>A marginally relevant coupling's log running generating a mass scale from a dimensionless coupling: Λ_QCD ~ μ e^{−const/g²}.</td>
+</tr>
+<tr>
+<td>Asymptotic freedom / safety</td>
+<td>Continuum limit Λ → ∞ requires the UV-directed flow to land on a fixed point: Gaussian (asymptotic freedom) or interacting (asymptotic safety).</td>
+</tr>
+<tr>
+<td>β &gt; 0 (IR-free / class 1)</td>
+<td>Coupling dies in the IR (perturbation theory works at long distances) but blows up in the UV (Landau pole; triviality problem; Λ → ∞ probably impossible). Examples: φ$^{4}$, QED. Tool for critical phenomena (Ch. 13). Convention: Peskin's β = μ dλ/dμ, toward UV; Wilsonian dλ/d$\ell$ toward IR has opposite sign.</td>
+</tr>
+<tr>
+<td>β = 0 (finite / class 2)</td>
+<td>Coupling exactly constant at all scales; no divergences in physical quantities. Extremely special: known examples require extended supersymmetry (e.g. N=4 SYM).</td>
+</tr>
+<tr>
+<td>β &lt; 0 (asymptotically free / class 3)</td>
+<td>Coupling dies in the UV (perturbation theory works at short distances; Λ → ∞ limit exists) but grows in the IR (confinement, nonperturbative). Example: QCD. The only conventional d=4 theories that can be fundamental rather than effective.</td>
+</tr>
+<tr>
+<td>Triviality problem</td>
+<td>For β &gt; 0 theories, the only consistent Λ → ∞ limit forces the IR coupling to zero (free theory). The reversed flow has no UV fixed point to land on — the theory can only exist as an effective theory with a physical cutoff.</td>
+</tr>
+<tr>
+<td>Landau pole</td>
+<td>Scale at which a running coupling formally blows up; announces that the effective theory demands new dof before that scale, not a physical infinity.</td>
+</tr>
+<tr>
+<td>Quantum fluctuation</td>
+<td>Nonzero variance of the field in the vacuum state; width of the path-integral distribution around the classical configuration. NOT an event.</td>
+</tr>
+<tr>
+<td>Fluctuations at short distances</td>
+<td>Variance contributed by high-momentum modes (Δx ~ 1/k).</td>
+</tr>
+<tr>
+<td>Virtual quantum / virtual particle</td>
+<td>An internal propagator line = one term in the perturbative expansion of the field's variance. Off-shell (k² ≠ m²); not a particle in the state.</td>
+</tr>
+<tr>
+<td>Independent fluctuations (locality)</td>
+<td>$\langle\phi(x)\phi(y)\rangle$ decays with separation; distant regions make independent random draws.</td>
+</tr>
+<tr>
+<td>Renormalizable theory</td>
+<td>A theory containing only relevant and marginal operators.</td>
+</tr>
+<tr>
+<td>Innocuous UV fluctuations</td>
+<td>Irrelevant-operator effects suppressed by (p/Λ)^{d_i−4}.</td>
+</tr>
+<tr>
+<td>UV divergences</td>
+<td>The RG flow of the relevant (power-law) and marginal (logarithmic) couplings — and nothing else.</td>
+</tr>
+<tr>
+<td>Real particle creation</td>
+<td>Requires external disturbance/energy (collisions, Schwinger, Hawking, dynamical Casimir); output is on-shell and detectable. Never happens in the undisturbed vacuum.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="part-8-where-this-goes-in-the-book">Part 8 — Where This Goes in the Book</h1>
+<ul>
+<li><strong>§12.1</strong>: Wilson's shell integration for φ$^{4}$, done explicitly (roughly Eqs. 12.5–12.28); operator classification near Eq. 12.27.</li>
+<li><strong>§12.2–12.3</strong>: Callan–Symanzik equation and running couplings — the continuum, perturbative version of the same flow.</li>
+<li>Suggested next step: carry out the one-loop shell integration yourself — compute Δm², Δλ, ΔZ from diagrams with φ_&gt; in the loop — to make the flow concrete.</li>
+</ul>
+
+<hr>
+<footer style="font-size:.9em;color:#6b7280;">
+<p>Reference: M. E. Peskin and D. V. Schroeder, <em>An Introduction to Quantum Field Theory</em>, Chapter 12. These notes are an independent study companion and are not affiliated with the authors or publisher.</p>
+</footer>
+</main>
+</body>
+</html>
