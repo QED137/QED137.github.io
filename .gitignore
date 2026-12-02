@@ -276,3 +276,5 @@ bower_components/
 # Add project-specific ignores below this line
 
 .vscode
+.vscode/*
+.history/*
