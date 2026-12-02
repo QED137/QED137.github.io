@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", function () {
+ldocument.addEventListener("DOMContentLoaded", function () {
   // Menu Toggle Logic
   const menuIcon = document.querySelector(".menu-icon");
   const menuButton = document.querySelector(".menu-btn"); 
