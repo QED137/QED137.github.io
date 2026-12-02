@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Get in touch with Janmajay Kumar — physics, research ideas, blog posts and projects." />
+  <title>Contact — Janmajay Kumar</title>
+  <link rel="icon" href="images/myfavicon.png" type="image/x-icon" />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Apply saved theme before paint (avoids a white flash in dark mode)
+    if (localStorage.theme === 'dark' ||
+        (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+          colors: { brand: { 500: '#29a587', 600: '#1f8a72' } },
+          boxShadow: { soft: '0 10px 30px rgba(2,6,23,0.08)' }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.12), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.08), transparent);
+    }
+    #graph-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    main, footer { position: relative; z-index: 1; }
+    .field {
+      width: 100%; border-radius: .75rem; padding: .7rem .9rem; font-size: .95rem;
+      background: rgba(255,255,255,.7); border: 1px solid #cbd5e1;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .dark .field { background: rgba(15,23,42,.6); border-color: #334155; color: #f1f5f9; }
+    .field:focus { outline: none; border-color: #29a587; box-shadow: 0 0 0 3px rgba(41,165,135,.2); }
+    .field::placeholder { color: #94a3b8; }
+  </style>
+</head>
+<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10">
+  <canvas id="graph-bg"></canvas>
+
+  <!-- Header / Nav (same as other pages) -->
+  <header id="site-header" data-active="contact"></header>
+  <script src="scripts/header.js"></script>
+
+  <main class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+    <div class="grid gap-10 lg:grid-cols-5 lg:gap-14">
+
+      <!-- ===== Left: intro + direct contact ===== -->
+      <section class="lg:col-span-2">
+        <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">Contact</p>
+        <h1 class="mt-2 text-3xl sm:text-4xl font-black leading-tight">Let's talk.</h1>
+        <p class="mt-4 text-slate-600 dark:text-slate-300 leading-relaxed">
+          Questions about a blog post, an idea for a collaboration, or a project you'd like to discuss?
+          Send me a message and I'll get back to you.
+        </p>
+
+        <ul class="mt-8 space-y-4 text-sm">
+          <li class="flex items-center gap-3">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-500/10 text-brand-600">
+              <i class="fa-solid fa-envelope"></i>
+            </span>
+            <div>
+              <p class="text-slate-500 dark:text-slate-400">Email</p>
+              <div class="flex items-center gap-2">
+                <a href="mailto:contact@janmajay.de" class="font-medium hover:text-brand-600">contact@janmajay.de</a>
+                <button id="copy-email" type="button" title="Copy email address" aria-label="Copy email address"
+                        class="rounded px-1.5 py-0.5 text-slate-400 hover:text-brand-600">
+                  <i class="fa-regular fa-copy"></i>
+                </button>
+              </div>
+            </div>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-500/10 text-brand-600">
+              <i class="fa-brands fa-linkedin-in"></i>
+            </span>
+            <div>
+              <p class="text-slate-500 dark:text-slate-400">LinkedIn</p>
+              <a href="https://www.linkedin.com/in/janmajay-kumar-82b37121/" target="_blank" rel="noopener"
+                 class="font-medium hover:text-brand-600">janmajay-kumar</a>
+            </div>
+          </li>
+          <li class="flex items-center gap-3">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-500/10 text-brand-600">
+              <i class="fa-brands fa-github"></i>
+            </span>
+            <div>
+              <p class="text-slate-500 dark:text-slate-400">GitHub</p>
+              <a href="https://github.com/QED137" target="_blank" rel="noopener"
+                 class="font-medium hover:text-brand-600">QED137</a>
+            </div>
+          </li>
+        </ul>
+
+        <p class="mt-8 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+          <i class="fa-regular fa-clock"></i> I usually reply within 2–3 days.
+        </p>
+      </section>
+
+      <!-- ===== Right: form ===== -->
+      <section class="lg:col-span-3">
+        <form id="contact-form" action="/contact.php" method="POST"
+              class="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/70 backdrop-blur p-6 sm:p-8 shadow-soft">
+
+          <!-- anti-spam (keep these two) -->
+          <input type="text" name="website" tabindex="-1" autocomplete="off"
+                 style="position:absolute;left:-9999px" aria-hidden="true">
+          <input type="hidden" name="ts" id="ts">
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label for="name" class="mb-1.5 block text-sm font-medium">Name</label>
+              <input id="name" name="name" class="field" required maxlength="100" autocomplete="name" placeholder="Your name">
+            </div>
+            <div>
+              <label for="email" class="mb-1.5 block text-sm font-medium">Email</label>
+              <input id="email" name="email" type="email" class="field" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <label for="subject" class="mb-1.5 block text-sm font-medium">Subject</label>
+            <input id="subject" name="subject" class="field" required maxlength="150" placeholder="What is it about?">
+          </div>
+
+          <div class="mt-5">
+            <label for="message" class="mb-1.5 block text-sm font-medium">Message</label>
+            <textarea id="message" name="message" rows="6" class="field resize-y" required maxlength="5000"
+                      placeholder="Write your message…"></textarea>
+          </div>
+
+          <p class="mt-4 text-xs text-slate-500 dark:text-slate-400">
+            Your details are only used to reply to your message.
+            See the <a href="/datenschutz.html" class="underline hover:text-brand-600">privacy policy</a>.
+          </p>
+
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <button type="submit"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3 font-semibold text-white shadow-soft transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900 disabled:cursor-wait disabled:opacity-60">
+              <i class="fa-solid fa-paper-plane text-sm"></i>
+              <span class="btn-label">Send message</span>
+            </button>
+            <p id="form-status" role="status" aria-live="polite" class="text-sm"></p>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer (same as other pages) -->
+  <footer class="border-t border-slate-100 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600 dark:text-slate-300">
+      <p>© <span id="year"></span> QED137 Blog | Designed by Janmajay</p>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/QED137" target="_blank" rel="noopener" class="hover:text-brand-600" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/in/janmajay-kumar-82b37121/" target="_blank" rel="noopener" class="hover:text-brand-600" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  // ---------- Contact form: send without leaving the page ----------
+  (function () {
+    const form   = document.getElementById('contact-form');
+    const status = document.getElementById('form-status');
+    const button = form.querySelector('button[type="submit"]');
+    const label  = button.querySelector('.btn-label');
+    const stamp  = () => { document.getElementById('ts').value = Date.now(); };
+    const show   = (text, ok) => {
+      status.textContent = text;
+      status.className = 'text-sm ' + (ok ? 'text-brand-600' : 'text-red-600 dark:text-red-400');
+    };
+    stamp();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+
+      button.disabled = true;
+      label.textContent = 'Sending…';
+      status.textContent = '';
+      try {
+        const res  = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+          body: new FormData(form)
+        });
+        const data = await res.json();
+        show(data.message, data.ok);
+        if (data.ok) { form.reset(); stamp(); }
+      } catch {
+        show('Network error. Please email contact@janmajay.de directly.', false);
+      } finally {
+        button.disabled = false;
+        label.textContent = 'Send message';
+      }
+    });
+
+    // Fallback: if JavaScript was off, contact.php redirects back with ?status=...
+    const messages = {
+      sent: "Thanks, your message has been sent. I'll get back to you soon.",
+      invalid: 'Please provide your name, a valid email address, a subject and a message.',
+      too_long: 'One of the fields is too long.',
+      invalid_encoding: 'Please use valid text in the form.',
+      rate_limited: 'Too many messages. Please try again later.',
+      error: "Sorry, your message couldn't be sent. Please email contact@janmajay.de directly."
+    };
+    const s = new URLSearchParams(location.search).get('status');
+    if (messages[s]) show(messages[s], s === 'sent');
+
+    // Copy email button
+    document.getElementById('copy-email').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText('contact@janmajay.de');
+        btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+        setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i>'; }, 1500);
+      } catch { /* clipboard not available: the mailto link still works */ }
+    });
+  })();
+
+  // ---------- Footer year ----------
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ---------- Theme toggle (header button, persisted) ----------
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    document.documentElement.classList.toggle('dark');
+    localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  });
+
+  // ---------- Background network animation (same as gallery) ----------
+  (function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const canvas = document.getElementById('graph-bg');
+    const ctx = canvas.getContext('2d');
+    const N = 30, MAX_SPEED = 0.18, LINK_DIST = 170;
+    let nodes = [];
+
+    function fit() {
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(innerWidth * dpr);
+      canvas.height = Math.floor(innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function init() {
+      fit();
+      nodes = Array.from({ length: N }, () => ({
+        x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+        vx: (Math.random() - 0.5) * MAX_SPEED, vy: (Math.random() - 0.5) * MAX_SPEED
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      const pulse = 0.7 + 0.3 * Math.sin(Date.now() / 900);
+      ctx.lineWidth = 1;
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < LINK_DIST) {
+            ctx.strokeStyle = `rgba(41,165,135,${0.14 * pulse * (1 - d / LINK_DIST)})`;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+      }
+      ctx.fillStyle = 'rgba(41,165,135,0.8)';
+      for (const n of nodes) {
+        ctx.beginPath(); ctx.arc(n.x, n.y, 2, 0, Math.PI * 2); ctx.fill();
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 0 || n.x > innerWidth)  n.vx *= -1;
+        if (n.y < 0 || n.y > innerHeight) n.vy *= -1;
+      }
+      requestAnimationFrame(draw);
+    }
+    addEventListener('resize', init);
+    init(); draw();
+  })();
+  </script>
+</body>
+</html>
