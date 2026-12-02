@@ -1,0 +1,10 @@
+{
+  "name": "qed137-portfolio-assets",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss --config tailwind.config.cjs --input assets/css/tailwind.css --output assets/css/site.min.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

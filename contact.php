@@ -1,6 +1,13 @@
 <?php
 declare(strict_types=1);
 
+use PHPMailer\PHPMailer\Exception as PHPMailerException;
+use PHPMailer\PHPMailer\PHPMailer;
+
+if (is_file(__DIR__ . '/vendor/autoload.php')) {
+    require_once __DIR__ . '/vendor/autoload.php';
+}
+
 /**
  * Contact form handler for janmajay.de
  *
@@ -14,7 +21,7 @@ declare(strict_types=1);
  * and with fetch()/AJAX (returns JSON if the request sends "Accept: application/json").
  *
  * Protection: honeypot, minimum fill time, 5 messages/IP/hour, DAILY_CAP emails/day in total.
- * Messages that could not be emailed (daily cap reached or mail() failed) are saved to
+ * Messages that could not be emailed (daily cap reached or SMTP failed) are saved to
  * STORAGE_DIR/unsent_messages.jsonl — check that file now and then.
  */
 
@@ -26,7 +33,8 @@ const SEND_CONFIRMATION = false;                    // true = send a fixed-text 
 const MIN_SECONDS       = 3;                        // humans need longer than this to fill in the form
 const MAX_PER_HOUR      = 5;                        // submissions per IP per hour
 const LIMITS            = ['name' => 100, 'email' => 254, 'subject' => 150, 'message' => 5000];
-const DAILY_CAP         = 40;                       // max emails sent per day in total (Hostinger mail() allows 100/day)
+const DAILY_CAP         = 40;                       // limit well below the mailbox provider's daily quota
+const RETENTION_DAYS    = 30;
 // Folder for the daily counter and unsent messages. Default: a folder NEXT TO public_html,
 // so it is never reachable from the web and never ends up in your Git repository.
 define('STORAGE_DIR', dirname(__DIR__) . '/contact_data');
@@ -51,33 +59,50 @@ function one_line(string $s): string {
     return trim(preg_replace('/[\r\n\t]+/', ' ', $s));
 }
 
-function encode_header(string $s): string {
-    $encoded = iconv_mime_encode('Subject', $s, [
-        'scheme' => 'Q',
-        'input-charset' => 'UTF-8',
-        'output-charset' => 'UTF-8',
-        'line-length' => 76,
-        'line-break-chars' => "\r\n",
-    ]);
-    if ($encoded === false) {
-        throw new RuntimeException('Could not encode the email subject.');
-    }
-    return substr($encoded, strlen('Subject: '));
-}
-
 function send_mail(string $to, string $subject, string $body, string $replyTo): bool {
-    $headers = [
-        'From'                      => 'Janmajay Kumar <' . FROM_ADDRESS . '>',
-        'Reply-To'                  => $replyTo,
-        'MIME-Version'              => '1.0',
-        'Content-Type'              => 'text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding' => '8bit',
-    ];
-    // Keep lines under the SMTP limit and use CRLF line endings
-    $body = wordwrap(str_replace(["\r\n", "\r"], "\n", $body), 900, "\n", true);
-    $body = str_replace("\n", "\r\n", $body);
-    // -f sets the envelope sender, which improves deliverability on most hosts
-    return mail($to, encode_header($subject), $body, $headers, '-f' . FROM_ADDRESS);
+    if (!class_exists(PHPMailer::class)) {
+        error_log('Contact form email is unavailable: install Composer dependencies.');
+        return false;
+    }
+
+    $host = getenv('SMTP_HOST');
+    $port = filter_var(getenv('SMTP_PORT'), FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1, 'max_range' => 65535],
+    ]);
+    $encryption = strtolower((string) getenv('SMTP_ENCRYPTION'));
+    $username = getenv('SMTP_USERNAME');
+    $password = getenv('SMTP_PASSWORD');
+
+    if (!$host || !$port || !in_array($encryption, ['ssl', 'tls'], true) || !$username || !$password) {
+        error_log('Contact form email is unavailable: SMTP environment settings are incomplete.');
+        return false;
+    }
+
+    $mail = new PHPMailer(true);
+    try {
+        $mail->isSMTP();
+        $mail->Host = $host;
+        $mail->SMTPAuth = true;
+        $mail->Username = $username;
+        $mail->Password = $password;
+        $mail->SMTPSecure = $encryption === 'ssl'
+            ? PHPMailer::ENCRYPTION_SMTPS
+            : PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port = $port;
+        $mail->Timeout = 15;
+        $mail->CharSet = PHPMailer::CHARSET_UTF8;
+        $mail->setFrom(FROM_ADDRESS, 'Janmajay Kumar');
+        $mail->addAddress($to);
+        $mail->addReplyTo($replyTo);
+        $mail->isHTML(false);
+        $mail->Subject = $subject;
+        $mail->Body = $body;
+
+        return $mail->send();
+    } catch (PHPMailerException $exception) {
+        error_log('Contact form SMTP delivery failed: ' . $mail->ErrorInfo);
+        return false;
+    }
 }
 
 function storage_dir(): string {
@@ -114,10 +139,86 @@ function take_daily_slot(): bool {
     return $ok;
 }
 
+function prune_unsent_messages(): bool {
+    $path = storage_dir() . '/unsent_messages.jsonl';
+    if (!is_file($path)) {
+        return true;
+    }
+
+    $file = @fopen($path, 'c+');
+    if ($file === false || !flock($file, LOCK_EX)) {
+        if (is_resource($file)) {
+            fclose($file);
+        }
+        error_log('Contact form could not lock its private message store for cleanup.');
+        return false;
+    }
+
+    $existing = stream_get_contents($file);
+    if ($existing === false) {
+        flock($file, LOCK_UN);
+        fclose($file);
+        error_log('Contact form could not read its private message store for cleanup.');
+        return false;
+    }
+    $cutoff = time() - RETENTION_DAYS * 86400;
+    $retained = [];
+    foreach (explode("\n", $existing) as $line) {
+        if ($line === '') {
+            continue;
+        }
+        $record = json_decode($line, true);
+        $timestamp = is_array($record) && is_string($record['time'] ?? null)
+            ? strtotime($record['time'])
+            : false;
+        if ($timestamp !== false && $timestamp >= $cutoff) {
+            $retained[] = $line;
+        }
+    }
+    $output = $retained === [] ? '' : implode("\n", $retained) . "\n";
+    $written = ftruncate($file, 0) && rewind($file)
+        && ($output === '' || fwrite($file, $output) === strlen($output));
+    fflush($file);
+    flock($file, LOCK_UN);
+    fclose($file);
+    if (!$written || !chmod($path, 0600)) {
+        error_log('Contact form could not safely clean its private message store.');
+        return false;
+    }
+    return true;
+}
+
 /** Keep a copy of a message that was not emailed, so nothing is lost. */
 function save_unsent(string $reason, array $data): bool {
-    $line = json_encode(['time' => date('c'), 'reason' => $reason] + $data, JSON_UNESCAPED_UNICODE) . "\n";
-    return @file_put_contents(storage_dir() . '/unsent_messages.jsonl', $line, FILE_APPEND | LOCK_EX) !== false;
+    $path = storage_dir() . '/unsent_messages.jsonl';
+    $newRecord = json_encode(
+        ['time' => date('c'), 'reason' => $reason] + $data,
+        JSON_UNESCAPED_UNICODE
+    );
+    if ($newRecord === false) {
+        error_log('Contact form could not encode a message for private storage.');
+        return false;
+    }
+
+    $file = @fopen($path, 'a');
+    if ($file === false || !flock($file, LOCK_EX)) {
+        if (is_resource($file)) {
+            fclose($file);
+        }
+        error_log('Contact form could not open its private message store.');
+        return false;
+    }
+
+    $line = $newRecord . "\n";
+    $written = fwrite($file, $line) === strlen($line);
+    fflush($file);
+    flock($file, LOCK_UN);
+    fclose($file);
+    if (!$written || !chmod($path, 0600)) {
+        error_log('Contact form could not safely update its private message store.');
+        return false;
+    }
+    return true;
 }
 
 function too_many_requests(): bool {
@@ -144,12 +245,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 }
 
 // Honeypot: real visitors never see or fill this field
-if (trim($_POST['website'] ?? '') !== '') {
+$website = $_POST['website'] ?? '';
+if (!is_string($website)) {
+    respond(400, 'invalid', 'Please submit the form again.');
+}
+if (trim($website) !== '') {
     respond(200, 'sent', 'Thanks, your message has been sent.'); // pretend success to bots
 }
 
 // Too-fast submissions are almost always bots (skip check if the JS timestamp is missing)
-$ts = (int) ($_POST['ts'] ?? 0);
+$timestamp = $_POST['ts'] ?? '';
+if (!is_string($timestamp)) {
+    respond(400, 'invalid', 'Please submit the form again.');
+}
+$ts = ctype_digit($timestamp) ? (int) $timestamp : 0;
 if ($ts > 0 && (int) (microtime(true) * 1000) - $ts < MIN_SECONDS * 1000) {
     respond(200, 'sent', 'Thanks, your message has been sent.');
 }
@@ -159,10 +268,19 @@ if (too_many_requests()) {
 }
 
 // ---------- Validate input ----------
-$name    = one_line($_POST['name'] ?? '');
-$email   = trim($_POST['email'] ?? '');
-$subject = one_line($_POST['subject'] ?? '');
-$message = trim(str_replace("\0", '', $_POST['message'] ?? ''));
+$nameInput = $_POST['name'] ?? '';
+$emailInput = $_POST['email'] ?? '';
+$subjectInput = $_POST['subject'] ?? '';
+$messageInput = $_POST['message'] ?? '';
+if (!is_string($nameInput) || !is_string($emailInput)
+    || !is_string($subjectInput) || !is_string($messageInput)) {
+    respond(400, 'invalid', 'Please provide your name, a valid email address, a subject and a message.');
+}
+
+$name    = one_line($nameInput);
+$email   = trim($emailInput);
+$subject = one_line($subjectInput);
+$message = trim(str_replace("\0", '', $messageInput));
 
 foreach (['name' => $name, 'email' => $email, 'subject' => $subject, 'message' => $message] as $field => $value) {
     $length = preg_match('//u', $value) ? iconv_strlen($value, 'UTF-8') : false;
@@ -176,6 +294,10 @@ foreach (['name' => $name, 'email' => $email, 'subject' => $subject, 'message' =
 
 if ($name === '' || $subject === '' || $message === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     respond(400, 'invalid', 'Please provide your name, a valid email address, a subject and a message.');
+}
+
+if (!prune_unsent_messages()) {
+    respond(503, 'error', "Sorry, your message couldn't be processed right now. Please email " . TO_ADDRESS . ' directly.');
 }
 
 // ---------- Send to you ----------

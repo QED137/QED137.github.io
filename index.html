@@ -21,33 +21,13 @@
   <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" media="print" onload="this.media='all'" />
 
   <!-- Tailwind -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'ui-sans-serif', 'system-ui'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
-          },
-          colors: {
-            brand: { 50:'#ecfdf5',100:'#d1fae5',400:'#34c79f',500:'#29a587',600:'#1f8a72',700:'#176b59' }
-          },
-          boxShadow: {
-            soft: '0 10px 30px rgba(2,6,23,0.08)',
-            lift: '0 18px 44px rgba(2,6,23,0.14)'
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="/assets/css/site.min.css">
+
 
   <style>
     html {
@@ -219,7 +199,10 @@
 
       <div class="md:col-span-5">
         <div class="relative mx-auto md:mr-0 md:ml-auto w-56 sm:w-64 md:w-full md:max-w-[15rem] lg:max-w-[17rem]">
-          <img src="/images/edit_pic.png" alt="Janmajay Kumar" class="w-full rounded-2xl ring-glow" loading="eager" decoding="async" />
+          <picture class="block">
+            <source type="image/webp" srcset="/images/edit_pic-320.webp 320w, /images/edit_pic-446.webp 446w" sizes="(max-width: 640px) 90vw, 446px" />
+            <img src="/images/edit_pic.png" width="446" height="559" alt="Janmajay Kumar" class="w-full rounded-2xl ring-glow" loading="eager" decoding="async" />
+          </picture>
           <div class="absolute -bottom-5 right-0 lg:-right-4 hidden sm:block">
             <div class="rounded-2xl bg-white/95 dark:bg-slate-800/95 backdrop-blur border border-slate-200 dark:border-slate-700 px-4 py-3 shadow-soft">
               <p class="eyebrow text-slate-500 dark:text-slate-400">Current focus</p>
@@ -407,7 +390,10 @@
         <!-- CineBot -->
         <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden">
           <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
-            <img src="/images/graphpoweredRag.png" alt="CineBot graph-aware retrieval interface" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+            <picture class="block h-full w-full">
+              <source type="image/webp" srcset="/images/graphpoweredRag-640.webp 640w, /images/graphpoweredRag-1200.webp 1200w" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+              <img src="/images/graphpoweredRag.png" width="1200" height="800" alt="CineBot graph-aware retrieval interface" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+            </picture>
           </div>
           <div class="flex flex-1 flex-col p-5">
             <div class="flex items-center gap-2">
@@ -438,7 +424,10 @@
         <!-- hOCR -->
         <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden">
           <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
-            <img src="/images/hocr.png" alt="hOCR proofreading editor" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+            <picture class="block h-full w-full">
+              <source type="image/webp" srcset="/images/hocr-640.webp 640w, /images/hocr-1200.webp 1200w" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+              <img src="/images/hocr.png" width="1200" height="800" alt="hOCR proofreading editor" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+            </picture>
           </div>
           <div class="flex flex-1 flex-col p-5">
             <h3 class="text-lg font-semibold">hOCR proofreader + RAG</h3>
@@ -460,7 +449,10 @@
         <!-- GCP ETL -->
         <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden">
           <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
-            <img src="/images/eltpic.png" alt="ETL pipeline on Google Cloud" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+            <picture class="block h-full w-full">
+              <source type="image/webp" srcset="/images/eltpic-640.webp 640w, /images/eltpic-1200.webp 1200w" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+              <img src="/images/eltpic.png" width="1200" height="800" alt="ETL pipeline on Google Cloud" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+            </picture>
           </div>
           <div class="flex flex-1 flex-col p-5">
             <h3 class="text-lg font-semibold">ETL pipeline on Google Cloud</h3>

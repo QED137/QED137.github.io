@@ -1,9 +1,10 @@
 // Service Worker for Mobile Performance
-const CACHE_NAME = 'janmajay-portfolio-v6';
+const CACHE_NAME = 'janmajay-portfolio-v7';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/scripts/header.js',
+  '/assets/css/site.min.css',
   '/blogs/blogs.html',
   '/projects/project.html',
   '/gallery.html',

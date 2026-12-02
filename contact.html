@@ -14,24 +14,14 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
   <!-- Tailwind -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/css/site.min.css">
   <script>
     // Apply saved theme before paint (avoids a white flash in dark mode)
     if (localStorage.theme === 'dark' ||
         (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
       document.documentElement.classList.add('dark');
     }
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
-          colors: { brand: { 500: '#29a587', 600: '#1f8a72' } },
-          boxShadow: { soft: '0 10px 30px rgba(2,6,23,0.08)' }
-        }
-      }
-    }
-  </script>
+    </script>
 
   <style>
     body {
