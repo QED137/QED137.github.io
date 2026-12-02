@@ -11,9 +11,9 @@
 (function () {
   // ---------- Edit your menu here ----------
   const NAV = [
-    { id: 'home',    label: 'Home',    href: '/' },
-    { id: 'blog',    label: 'Blog',    href: '/blogs/blogs.html' },
+    { id: 'home',     label: 'Home',     href: '/' },
     { id: 'projects', label: 'Projects', href: '/projects/project.html' },
+    { id: 'blog',     label: 'Blog',     href: '/blogs/blogs.html' },
     { id: 'gallery', label: 'Gallery', href: '/gallery.html' },
     { id: 'contact', label: 'Contact', href: '/contact.html' },
   ];
@@ -56,7 +56,7 @@
   }).join('');
 
   host.className = 'sticky top-0 z-50 transition-[background-color,box-shadow,border-color] duration-300 ' +
-                   'border-b border-transparent';
+                   'border-b border-transparent bg-white/40 dark:bg-slate-900/40 backdrop-blur-md';
   host.innerHTML = `
     <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8" aria-label="Main">
       <a href="${BRAND.href}" class="group flex items-center gap-2.5" aria-label="${BRAND.name}, home">
