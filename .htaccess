@@ -12,6 +12,19 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 
+# ---------- 1b. Clean URLs: /blogs/statistics instead of /blogs/statistics.html ----------
+# index.html -> folder address (/index.html -> /, /about/index.html -> /about/)
+RewriteCond %{THE_REQUEST} \s/+((?:[^\s?]*/)?)index\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L,NE]
+# Old links ending in .html are redirected to the clean address (keeps any ?query)
+RewriteCond %{REQUEST_METHOD} =GET
+RewriteCond %{THE_REQUEST} \s/+([^\s?]+?)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L,NE]
+# Clean address is served from the matching .html file
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
+
 # ---------- 2. Block files that must never be public ----------
 # .git, .env, .htaccess and every other dot-file or dot-folder
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
