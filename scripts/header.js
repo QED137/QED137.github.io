@@ -12,6 +12,7 @@
   // ---------- Edit your menu here ----------
   const NAV = [
     { id: 'home',     label: 'Home',     href: '/' },
+    { id: 'skills',   label: 'Skills',   href: '/#skills' },
     { id: 'projects', label: 'Projects', href: '/projects/project.html' },
     { id: 'blog',     label: 'Blog',     href: '/blogs/blogs.html' },
     { id: 'gallery', label: 'Gallery', href: '/gallery.html' },
