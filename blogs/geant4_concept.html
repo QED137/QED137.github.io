@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Geant4 Concepts, Explained — Janmajay Kumar</title>
+  <meta name="description" content="Run, event, track, step, production cut, touchable, hit and every other core Geant4 term: what each means, what it does not mean, and the mistake the misunderstanding causes." />
+  <link rel="icon" href="../images/myfavicon.png" type="image/x-icon" />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Tailwind -->
+  <link rel="stylesheet" href="/assets/css/site.min.css">
+
+
+  <!-- Page styles -->
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.12), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.08), transparent);
+    }
+    .dark body, .dark {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.10), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.06), transparent);
+    }
+    .content p { margin-top: .9rem; margin-bottom: .9rem; }
+    .content h1, .content h2, .content h3 { scroll-margin-top: 90px; }
+    .content h1 { font-size: 1.6rem; font-weight: 800; margin-top: 2.2rem; margin-bottom: 1rem; }
+    .content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.6rem; margin-bottom: .6rem; }
+    .content h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.1rem; margin-bottom: .4rem; }
+    .content ol { list-style: decimal; padding-left: 1.25rem; margin: .75rem 0; }
+    .content ul { list-style: disc; padding-left: 1.25rem; margin: .5rem 0; }
+    .content table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    .content table th, .content table td { border: 1px solid rgb(226 232 240); padding: .6rem .75rem; }
+    .dark .content table th, .dark .content table td { border-color: rgb(51 65 85); }
+    .content table thead th { background: rgb(248 250 252); font-weight: 700; }
+    .dark .content table thead th { background: rgb(30 41 59); }
+    .content img { border-radius: .75rem; border: 1px solid rgba(2,6,23,.06); }
+    .dark .content img { border-color: rgba(255,255,255,.12); }
+    pre { border-radius: .75rem; overflow: auto; }
+    .note-box { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: .75rem;
+                border: 1px solid rgba(41,165,135,.35); background: rgba(41,165,135,.06); font-size: .95rem; }
+    .note-box p { margin: .35rem 0; }
+    .note-box ul { margin: .35rem 0; }
+    .table-wrap { overflow-x: auto; }
+    .content table td { vertical-align: top; font-size: .9rem; }
+    .note-title { font-weight: 700; color: #1f8a72; margin-bottom: .25rem; }
+    @media (max-width: 640px) { #toTopBtn { right: 1rem; bottom: 1rem; } }
+  </style>
+
+  <!-- Prism (code highlighting) - dark theme looks great in both modes -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+</head>
+<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
+
+  <!-- Header / Nav -->
+  <header id="site-header" data-active="blog"></header>
+  <script src="../scripts/header.js"></script>
+
+  <!-- Hero -->
+  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-4">
+    <nav class="text-xs text-slate-500">
+      <a class="hover:text-brand-600" href="../blogs/blogs.html">← Back to Blog</a>
+    </nav>
+    <h1 class="mt-3 text-3xl sm:text-4xl font-black">Geant4 Concepts, Explained: Every Term You Will Meet</h1>
+    <p class="mt-3 text-sm text-slate-600">By <strong>Janmajay Kumar</strong> · December 2026 · Geant4 / Simulation · 14 min read</p>
+  </section>
+
+  <!-- Content -->
+  <main class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-16">
+    <article class="content rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-soft leading-relaxed text-slate-800">
+      <p>Most Geant4 problems are not C++ problems. They come from a wrong picture of what the words mean: treating an event as a single interaction, a step as a fixed distance, or a production cut as a point below which particles stop being tracked. The code compiles, the simulation runs, and the numbers are quietly wrong. This post defines every core Geant4 term, says what each one is <em>not</em>, and names the mistake that the misunderstanding usually produces.</p>
+      <p>It is organised in the order the concepts appear when a simulation runs: what happens in time, where it happens, what decides the physics, how particles enter, how you record results, and where your code gets control. Read it once from top to bottom; afterwards the summary table at the end works as a reference.</p>
+
+      <figure class="my-8">
+        <svg viewBox="0 0 760 380" role="img" aria-labelledby="evt-title evt-desc" style="width:100%;height:auto;display:block;border-radius:.75rem;background:linear-gradient(135deg,#0b1220 0%,#10243a 60%,#11423a 100%)">
+<title id="evt-title">Anatomy of one event</title>
+<desc id="evt-desc">A primary gamma (track 1) enters a water volume, Compton-scatters and continues, creating an electron (track 2, parent 1). Each track is cut into steps; a step always ends at a volume boundary.</desc>
+<style>.lb{font-family:Inter,system-ui,sans-serif;font-size:13px;fill:rgba(255,255,255,.85)}.sm{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;fill:rgba(255,255,255,.6)}.tl{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;fill:rgba(52,199,159,.95)}</style>
+<rect x="20" y="20" width="720" height="340" rx="10" fill="none" stroke="rgba(255,255,255,0.25)" stroke-dasharray="5 5"/>
+<text x="34" y="44" class="sm">World (air)</text>
+<rect x="250" y="70" width="360" height="250" rx="6" fill="rgba(52,199,159,0.08)" stroke="rgba(52,199,159,0.6)" stroke-width="1.4"/>
+<text x="262" y="92" class="sm">Tank (Gd-water)  ← physical volume</text>
+<polyline points="50,250 250,205 395,173 470,140 610,79 700,40" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="50" cy="250" r="4" fill="#0b1220" stroke="rgba(255,255,255,0.95)" stroke-width="2"/>
+<circle cx="250" cy="205" r="5" fill="#0b1220" stroke="rgba(255,255,255,0.95)" stroke-width="2"/>
+<circle cx="395" cy="173" r="4" fill="#0b1220" stroke="rgba(255,255,255,0.95)" stroke-width="2"/>
+<circle cx="470" cy="140" r="4" fill="#0b1220" stroke="rgba(255,255,255,0.95)" stroke-width="2"/>
+<circle cx="610" cy="79" r="5" fill="#0b1220" stroke="rgba(255,255,255,0.95)" stroke-width="2"/>
+<circle cx="700" cy="40" r="4" fill="#0b1220" stroke="rgba(255,255,255,0.95)" stroke-width="2"/>
+<text x="56" y="276" class="lb">Track 1: primary γ, 6 MeV</text><text x="56" y="294" class="sm">trackID 1 · parentID 0</text>
+<path d="M204 196 L247 204" stroke="rgba(255,255,255,0.35)"/><text x="40" y="172" class="sm">step ends at the boundary;</text><text x="40" y="187" class="sm">its post-step point is in Tank</text>
+<circle cx="395" cy="173" r="11" fill="none" stroke="rgba(52,199,159,0.9)" stroke-width="1.5"/>
+<text x="262" y="142" class="tl">compt: Compton scatter</text><text x="262" y="157" class="sm">post-step process</text>
+<polyline points="395,173 412,198 405,222 424,240 418,262 436,276 432,290" fill="none" stroke="rgba(52,199,159,1)" stroke-width="2.2"/>
+<circle cx="412" cy="198" r="3" fill="rgba(52,199,159,1)"/>
+<circle cx="405" cy="222" r="3" fill="rgba(52,199,159,1)"/>
+<circle cx="424" cy="240" r="3" fill="rgba(52,199,159,1)"/>
+<circle cx="418" cy="262" r="3" fill="rgba(52,199,159,1)"/>
+<circle cx="436" cy="276" r="3" fill="rgba(52,199,159,1)"/>
+<circle cx="432" cy="290" r="3" fill="rgba(52,199,159,1)"/>
+<path d="M432 290 L432 290" />
+<text x="452" y="222" class="lb">Track 2: Compton e⁻</text><text x="452" y="240" class="sm">trackID 2 · parentID 1</text><text x="452" y="256" class="sm">many short steps</text><text x="452" y="272" class="sm">(eIoni, msc)</text>
+<text x="452" y="296" class="sm">E_kin = 0 → killed</text>
+<path d="M395 173 L470 140" stroke="rgba(52,199,159,0.95)" stroke-width="4" stroke-opacity=".35"/>
+<text x="478" y="172" class="tl">← one step</text><text x="478" y="187" class="sm">pre → post point</text>
+<text x="470" y="46" class="sm">leaves World → killed</text>
+<circle cx="40" cy="335" r="4" fill="#0b1220" stroke="rgba(255,255,255,0.95)" stroke-width="2"/><text x="52" y="339" class="sm">step point</text>
+<path d="M140 335 L170 335" stroke="rgba(255,255,255,0.9)" stroke-width="2" stroke-dasharray="7 5"/><text x="178" y="339" class="sm">neutral track</text>
+<path d="M282 335 L312 335" stroke="rgba(52,199,159,1)" stroke-width="2.2"/><text x="320" y="339" class="sm">charged track</text>
+<text x="440" y="339" class="sm">Everything shown = ONE event</text>
+</svg>
+        <figcaption class="mt-2 text-sm text-slate-500">One event: a 6 MeV photon (track 1) enters a tank, Compton-scatters and leaves the world. The scattered electron (track 2) is a new track whose parent is track 1. Every circle is a step point; every segment between two circles is one step.</figcaption>
+      </figure>
+
+      <h1 id="time">Part 1: What happens in time</h1>
+      <p>Geant4 organises a simulation as four nested levels. Almost every confusion starts with mixing two of them up.</p>
+<pre><code class="language-bash">Run        /run/beamOn 100000          fixed geometry and physics
+└─ Event   one incident particle (or one collision)
+   └─ Track    one particle, from creation until it stops
+      └─ Step      one movement of that particle, point to point</code></pre>
+
+      <h2 id="run">Run</h2>
+      <p>A run is a sequence of events simulated with the <em>same</em> geometry, materials and physics. It starts with <code>/run/beamOn N</code> and ends after N events. Between runs you may change the setup (a material, the beam energy, a cut); during a run you may not. One program can execute many runs, which is how parameter scans are done.</p>
+      <p><strong>Common mistake:</strong> treating a run as "the whole program". Results that must be reset for each configuration belong in <code>BeginOfRunAction</code>, not in a constructor that runs once.</p>
+
+      <h2 id="event">Event</h2>
+      <p>An event is everything that follows from one set of primary particles: the primaries themselves and every secondary they produce, until no particle is left to track. In a fixed-target or beam simulation, one event usually means one incident particle; in a collider simulation, one collision. Events are statistically independent, which is why they can run on different threads.</p>
+      <p>An event is not an interaction. A single event can contain thousands of interactions, or none at all, if the photon crosses the detector without interacting.</p>
+      <p><strong>Common mistake:</strong> filling a histogram of "energy deposit" from the stepping action. That gives a distribution of energy per <em>step</em>, which has no physical meaning for a detector. A detector measures the sum over the whole event: accumulate during the event, and fill once in <code>EndOfEventAction</code>.</p>
+
+      <h2 id="track">Track</h2>
+      <p>A track (<code>G4Track</code>) is one particle while it is being transported: its type, position, momentum, energy, time and the volume it is in. The same object is updated after every step, so a track describes the particle <em>now</em>, not its history. Each track has a <strong>track ID</strong> and a <strong>parent ID</strong>; primaries have parent ID 0, and a secondary records the ID of the track that created it, plus the <strong>creator process</strong> (for example <code>compt</code> or <code>nCapture</code>).</p>
+      <p>A track ends when the particle has no kinetic energy left and no process that acts at rest, when it leaves the world volume, or when it is killed deliberately (by you or by a process). Whether a particle keeps its track ID after an interaction depends on the process: a Compton-scattered photon continues as the same track; in photoelectric absorption the photon track ends and a new electron track begins.</p>
+      <p><strong>Common mistake:</strong> confusing a track with a <strong>trajectory</strong>. A trajectory is the recorded list of positions that visualisation draws afterwards. It is only stored if visualisation or trajectory storage is switched on, and it is not the object your code works with during transport.</p>
+
+      <h2 id="step">Step</h2>
+      <p>A step (<code>G4Step</code>) is the smallest unit of transport: one movement of one track from a <strong>pre-step point</strong> to a <strong>post-step point</strong>, together with what changed along the way (energy deposited, length, time). Each point stores position, time, momentum, energy and the volume it lies in.</p>
+      <p>Steps have no fixed length. Before each step, every active process proposes how far the particle may go: the distance to its next interaction, sampled from the cross-section. Geometry proposes the distance to the next volume boundary. The shortest proposal wins. That is why a photon in air can travel metres in one step while an electron in water takes many steps of fractions of a millimetre.</p>
+      <p>Two consequences matter in practice. First, <strong>a step always ends at a volume boundary</strong>: no step ever lies in two volumes. Second, when it ends at a boundary, the <strong>post-step point already belongs to the next volume</strong>.</p>
+<pre><code class="language-cpp">// Where was this energy deposited? Ask the PRE-step point.
+auto* volume = step->GetPreStepPoint()->GetTouchableHandle()->GetVolume();
+
+// Did the particle just enter a volume? The pre-step point sits on the boundary.
+if (step->GetPreStepPoint()->GetStepStatus() == fGeomBoundary) { /* entering */ }</code></pre>
+      <p><strong>Common mistake:</strong> using the post-step point to decide which volume received the energy. Deposits from steps that end at a boundary then get attributed to the neighbouring volume, a small, systematic error that is very hard to spot.</p>
+
+      <h2 id="stack">Stack</h2>
+      <p>When an interaction creates secondaries, they are not tracked immediately. They are pushed onto a <strong>stack</strong>, and the current track continues until it ends. Then the most recently created track is popped and tracked, and so on, until the stack is empty and the event is finished.</p>
+      <p><strong>Common mistake:</strong> assuming tracks are processed in time order. They are processed in stack order. If time matters to your analysis (for example, delayed neutron captures), use the time stored in the step points (<code>GetGlobalTime()</code>), never the order in which your code sees them. A <code>G4UserStackingAction</code> lets you kill or postpone classes of tracks, for instance to drop low-energy neutrinos you do not care about.</p>
+
+      <h1 id="space">Part 2: Where it happens: geometry</h1>
+      <p>Geometry in Geant4 is built in three layers, and each layer answers one question.</p>
+
+      <h2 id="solid">Solid: what shape?</h2>
+      <p>A solid (<code>G4Box</code>, <code>G4Tubs</code>, <code>G4Sphere</code>, and so on) is pure shape and size. It has no material and no position.</p>
+
+      <h2 id="logical">Logical volume: what is it made of?</h2>
+      <p>A logical volume combines a solid with a material, and optionally a sensitive detector, a magnetic field, step limits and visualisation attributes. It still has no position. One logical volume can be placed many times, like a single photomultiplier design used in 300 positions.</p>
+
+      <h2 id="physical">Physical volume: where is it?</h2>
+      <p>A physical volume is one placement of a logical volume inside a mother, with a position, a rotation and a <strong>copy number</strong>. <code>G4PVPlacement</code> is the usual kind; replicas and parameterised volumes place many copies at once, more efficiently.</p>
+
+      <h2 id="world">World, mother and daughter</h2>
+      <p>The <strong>world</strong> is the outermost volume and must contain everything; a particle that leaves it is killed. Every other volume is a <strong>daughter</strong> placed in a <strong>mother</strong>. A daughter must lie completely inside its mother, and daughters of the same mother must not overlap each other. Geant4 does not stop you from violating either rule. It simply tracks particles incorrectly, which is why you should always build with overlap checking on and read its warnings.</p>
+
+      <h2 id="touchable">Touchable and copy number</h2>
+      <p>If the same logical volume is placed 300 times, its name alone does not tell you <em>which</em> photomultiplier was hit. A <strong>touchable</strong> describes the full path through the hierarchy to one specific placement, and gives access to the copy numbers at each level:</p>
+<pre><code class="language-cpp">const auto* touchable = step->GetPreStepPoint()->GetTouchable();
+G4int pmtID    = touchable->GetCopyNumber();    // this volume's copy number
+G4int moduleID = touchable->GetCopyNumber(1);   // its mother's copy number</code></pre>
+
+      <h2 id="material">Material</h2>
+      <p>Materials are defined from elements and isotopes with a density, or taken from Geant4's NIST database by name (<code>G4_WATER</code>, <code>G4_Galactic</code>, <code>G4_PbWO4</code>). The material determines the cross-sections, so it decides how far particles travel and how they interact. "Vacuum" in Geant4 is <code>G4_Galactic</code>, a gas of extremely low density, because every volume must have a material.</p>
+
+      <h1 id="physics">Part 3: What decides the physics</h1>
+
+      <h2 id="process">Process</h2>
+      <p>A process is one kind of interaction or transport effect: Compton scattering (<code>compt</code>), ionisation (<code>eIoni</code>), multiple scattering (<code>msc</code>), neutron capture (<code>nCapture</code>), radioactive decay, transportation itself. Processes act at three possible moments:</p>
+      <ul>
+        <li><strong>Along the step</strong>: continuous effects, applied over the whole step. Ionisation energy loss of a charged particle is the main example.</li>
+        <li><strong>At the end of the step</strong> (post-step): discrete interactions that happen at a point, such as Compton scattering or a hadronic interaction.</li>
+        <li><strong>At rest</strong>: processes for stopped particles, such as positron annihilation or the decay of a stopped muon.</li>
+      </ul>
+      <p><code>step->GetPostStepPoint()->GetProcessDefinedStep()->GetProcessName()</code> tells you which process ended a step. Printing it is one of the most useful debugging tools Geant4 has.</p>
+
+      <h2 id="model">Model</h2>
+      <p>A process says <em>what</em> happens; a model says <em>how</em> it is calculated. The same process often has several models, each valid in an energy range. Hadronic inelastic scattering, for example, uses a cascade model at low energy and a string model at high energy, with a transition region between them.</p>
+
+      <h2 id="physics-list">Physics list</h2>
+      <p>A physics list defines which particles exist and which processes and models apply to each. You normally choose a reference list rather than writing one. The name encodes its contents: <code>FTFP_BERT</code> uses the FTF string model with Bertini cascade; the suffix <code>_HP</code> adds high-precision data-driven neutron transport below 20 MeV; <code>_EMZ</code> or <code>_LIV</code> select more detailed low-energy electromagnetic physics.</p>
+      <p><strong>Common mistake:</strong> using the default list for a problem outside its intended range. Thermal-neutron capture, optical photons and low-energy electromagnetic physics each need the right list, or an explicit addition to it. If a process is not in the list, Geant4 does not simulate it, and nothing warns you.</p>
+
+      <h2 id="cuts">Production cut</h2>
+      <p>This is the most misunderstood concept in Geant4. A production cut, 0.7 mm by default in the reference lists, is a <strong>range</strong> threshold for <em>creating</em> secondary gammas, electrons, positrons and protons. Geant4 converts it into an energy threshold for each material. Below that energy, the secondary is not created; its energy is deposited locally as part of the continuous energy loss of the parent.</p>
+      <p>What a cut is not: it is not a tracking cut. A particle that has been created is tracked until it stops, whatever its energy is relative to the cut. (Electrons are tracked down to a very low energy, about 1 keV by default, and then deposit what is left at once.) A cut only affects whether certain secondaries are produced in the first place, and only for the processes that use cuts.</p>
+      <p>Cuts are a trade-off between speed and spatial detail. Smaller cuts give a more detailed picture of where energy ends up, at a higher CPU cost. Set them per <strong>region</strong> (a group of volumes), so a thin sensitive layer can have fine cuts while the bulk shielding around it keeps coarse ones.</p>
+
+      <h2 id="edep">Energy deposit</h2>
+      <p><code>step->GetTotalEnergyDeposit()</code> is the energy left behind in the material during that step. It is not the change in kinetic energy of the track: part of that change may have gone into secondaries, which carry it elsewhere and deposit it in their own steps. Sum the deposits; never compute them from kinetic-energy differences.</p>
+
+      <h1 id="primaries">Part 4: How particles enter</h1>
+      <p>Each event begins in your <code>GeneratePrimaries()</code> function, which creates one or more <strong>primary vertices</strong>, each with one or more <strong>primary particles</strong>. Two tools cover most needs:</p>
+      <ul>
+        <li><code>G4ParticleGun</code>: one particle type with a fixed energy, position and direction. Any randomness (a spread in position or an energy spectrum) must be coded in <code>GeneratePrimaries()</code> yourself.</li>
+        <li><code>G4GeneralParticleSource</code> (GPS): sources with energy spectra, spatial distributions and angular distributions, configured entirely from macro commands.</li>
+      </ul>
+      <p><strong>Common mistake:</strong> setting a random position once in the constructor of the primary generator. The constructor runs once per thread, so every event then starts at the same point. Randomise inside <code>GeneratePrimaries()</code>, which runs for every event.</p>
+
+      <h1 id="recording">Part 5: How results are recorded</h1>
+
+      <h2 id="sd">Sensitive detector</h2>
+      <p>A sensitive detector is an object attached to a logical volume. For every step inside that volume, Geant4 calls its <code>ProcessHits()</code> function. It is the clean way to say "this volume is a detector, and this is what it records".</p>
+
+      <h2 id="hit">Hit and hits collection</h2>
+      <p>A hit is what the sensitive detector chooses to store about an interaction in its volume: typically energy, position, time and which copy of the volume. Hits for one event are stored in a <strong>hits collection</strong>, which you read at the end of the event. A hit is your definition, not a Geant4 one: it can be one record per step or one per volume per event, whatever your analysis needs.</p>
+
+      <h2 id="digi">Digitisation</h2>
+      <p>Digitisation turns hits into what the real readout would produce: light yield and photoelectron statistics, electronic noise, thresholds, time windows. Physics simulations often stop at hits. Detector studies that compare with real data need this step, because a detector never measures deposited energy directly.</p>
+
+      <h2 id="scoring">Scorers and scoring meshes</h2>
+      <p>For standard quantities such as dose, energy deposit, track length or flux, Geant4 provides <strong>primitive scorers</strong> that can be attached to volumes, and <strong>scoring meshes</strong>: a grid overlaid on the geometry and defined entirely with <code>/score/</code> commands, without writing any code. They are the fastest way to a dose map.</p>
+
+      <h1 id="hooks">Part 6: Where your code gets control</h1>
+      <p>User actions are the hooks Geant4 calls at fixed moments. Choosing the right one is half of writing a correct application.</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>User action</th><th>Called</th><th>Use it for</th></tr></thead>
+        <tbody>
+          <tr><td><code>G4UserRunAction</code></td><td>At the start and end of each run</td><td>Opening and closing output files, resetting and merging run totals</td></tr>
+          <tr><td><code>G4UserEventAction</code></td><td>At the start and end of each event</td><td>Resetting per-event sums; filling per-event histograms; reading hits collections</td></tr>
+          <tr><td><code>G4UserTrackingAction</code></td><td>Before and after each track</td><td>Per-particle information: creation point, creator process, final energy</td></tr>
+          <tr><td><code>G4UserSteppingAction</code></td><td>After every step</td><td>Fine-grained inspection and quick studies; expensive, keep it light</td></tr>
+          <tr><td><code>G4UserStackingAction</code></td><td>When a new track is created</td><td>Killing or postponing particles you do not need</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>A stepping action and a sensitive detector can both record energy deposits. The difference is structure: a stepping action sees every step in every volume and must filter by itself, while a sensitive detector is only called for its own volume. For a quick study, the stepping action is fine. For a detector with many channels, sensitive detectors scale better and keep the code organised.</p>
+
+      <h1 id="infrastructure">Part 7: The machinery around it</h1>
+      <ul>
+        <li><strong>Run manager</strong>: the object that owns the setup and executes runs. In <code>main()</code> you create it, give it your detector, physics list and action initialisation, and it does the rest.</li>
+        <li><strong>UI command</strong> and <strong>macro</strong>: every setting reachable through <code>/directory/command value</code>. A macro is a text file of such commands, which makes a study reproducible without recompiling.</li>
+        <li><strong>Messenger</strong>: the class that defines your own commands, so your parameters can be set from macros like the built-in ones.</li>
+        <li><strong>Master and worker threads</strong>: in multithreaded mode, the master builds the geometry and physics tables once, and workers simulate events. Each worker has its own user actions, and results are merged at the end of the run.</li>
+        <li><strong>Random seed</strong>: the master generates a seed for each event, so a multithreaded run with the same initial seed is reproducible regardless of how events are distributed among threads.</li>
+      </ul>
+
+      <h1 id="summary">Summary: one line per term</h1>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Term</th><th>In one line</th><th>Most common misunderstanding</th></tr></thead>
+        <tbody>
+          <tr><td>Run</td><td>Events with fixed setup</td><td>"The whole program"</td></tr>
+          <tr><td>Event</td><td>Everything from one set of primaries</td><td>"One interaction"</td></tr>
+          <tr><td>Track</td><td>One particle, now</td><td>The same as its trajectory</td></tr>
+          <tr><td>Step</td><td>One movement, pre → post point</td><td>A fixed length; post point is in the same volume</td></tr>
+          <tr><td>Stack</td><td>Queue of tracks still to process</td><td>Tracks run in time order</td></tr>
+          <tr><td>Solid / logical / physical</td><td>Shape / material / placement</td><td>Mixing which one holds what</td></tr>
+          <tr><td>Touchable</td><td>Path to one specific placement</td><td>Volume name identifies the copy</td></tr>
+          <tr><td>Process / model</td><td>What happens / how it is computed</td><td>Missing processes produce a warning</td></tr>
+          <tr><td>Physics list</td><td>The set of particles and processes</td><td>One list fits every problem</td></tr>
+          <tr><td>Production cut</td><td>Threshold for creating secondaries</td><td>A tracking cut</td></tr>
+          <tr><td>Energy deposit</td><td>Energy left in the material in a step</td><td>Equal to the kinetic-energy change</td></tr>
+          <tr><td>Hit</td><td>Your record of a detector interaction</td><td>A built-in, fixed quantity</td></tr>
+          <tr><td>User action</td><td>Your hook at a fixed moment</td><td>Per-event quantities filled per step</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>If you remember only three things: an event is a whole cascade, not one interaction; a step always stops at a boundary, so use the pre-step point; and a production cut controls which secondaries are created, never which particles are tracked.</p>
+
+      <hr class="my-8" />
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <a href="first-geant4-simulation.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline"><i class="fa-solid fa-arrow-left"></i> Previous: your first Geant4 simulation</a>
+        <a href="oop_cpp.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline">Next: the C++ behind it <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-100 bg-white/70">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600">
+      <p>© <span id="year"></span> QED137 Blog | Designed by Janmajay</p>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/QED137" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/in/jkiit/" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cmake.min.js"></script>
+  <script>
+    // mobile menu
+    const btn = document.getElementById('menuBtn');
+    const mm = document.getElementById('mobileMenu');
+    btn && btn.addEventListener('click', () => mm.classList.toggle('hidden'));
+
+    // year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // theme toggle (persisted)
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme-toggle');
+
+      if (localStorage.theme === 'dark' ||
+          (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+
+      toggle?.addEventListener('click', () => {
+        root.classList.toggle('dark');
+        localStorage.theme = root.classList.contains('dark') ? 'dark' : 'light';
+      });
+    })();
+
+    // Back-to-top button
+    (function () {
+      const btn = document.getElementById('toTopBtn');
+      if (!btn) return;
+
+      const SHOW_AT = 300;
+      const toggle = () => {
+        if (window.scrollY > SHOW_AT) {
+          btn.classList.remove('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.add('opacity-100','translate-y-0','pointer-events-auto');
+        } else {
+          btn.classList.add('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.remove('opacity-100','translate-y-0','pointer-events-auto');
+        }
+      };
+      const toTop = () => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      window.addEventListener('scroll', toggle, { passive: true });
+      btn.addEventListener('click', toTop);
+      toggle();
+    })();
+  </script>
+</body>
+</html>

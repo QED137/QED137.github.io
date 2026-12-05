@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your First Geant4 Simulation in an Afternoon — Janmajay Kumar</title>
+  <meta name="description" content="From installation to a plotted energy spectrum: install Geant4 11, build and run example B1, change beam and geometry, write ROOT output and plot it in Python, and fix the errors everyone meets first." />
+  <link rel="icon" href="../images/myfavicon.png" type="image/x-icon" />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Tailwind -->
+  <link rel="stylesheet" href="/assets/css/site.min.css">
+
+
+  <!-- Page styles -->
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.12), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.08), transparent);
+    }
+    .dark body, .dark {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.10), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.06), transparent);
+    }
+    .content p { margin-top: .9rem; margin-bottom: .9rem; }
+    .content h1, .content h2, .content h3 { scroll-margin-top: 90px; }
+    .content h1 { font-size: 1.6rem; font-weight: 800; margin-top: 2.2rem; margin-bottom: 1rem; }
+    .content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.6rem; margin-bottom: .6rem; }
+    .content h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.1rem; margin-bottom: .4rem; }
+    .content ol { list-style: decimal; padding-left: 1.25rem; margin: .75rem 0; }
+    .content ul { list-style: disc; padding-left: 1.25rem; margin: .5rem 0; }
+    .content table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    .content table th, .content table td { border: 1px solid rgb(226 232 240); padding: .6rem .75rem; }
+    .dark .content table th, .dark .content table td { border-color: rgb(51 65 85); }
+    .content table thead th { background: rgb(248 250 252); font-weight: 700; }
+    .dark .content table thead th { background: rgb(30 41 59); }
+    .content img { border-radius: .75rem; border: 1px solid rgba(2,6,23,.06); }
+    .dark .content img { border-color: rgba(255,255,255,.12); }
+    pre { border-radius: .75rem; overflow: auto; }
+    .note-box { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: .75rem;
+                border: 1px solid rgba(41,165,135,.35); background: rgba(41,165,135,.06); font-size: .95rem; }
+    .note-box p { margin: .35rem 0; }
+    .note-box ul { margin: .35rem 0; }
+    .table-wrap { overflow-x: auto; }
+    .content table td { vertical-align: top; font-size: .9rem; }
+    .note-title { font-weight: 700; color: #1f8a72; margin-bottom: .25rem; }
+    @media (max-width: 640px) { #toTopBtn { right: 1rem; bottom: 1rem; } }
+  </style>
+
+  <!-- Prism (code highlighting) - dark theme looks great in both modes -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+</head>
+<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
+
+  <!-- Header / Nav -->
+  <header id="site-header" data-active="blog"></header>
+  <script src="../scripts/header.js"></script>
+
+  <!-- Hero -->
+  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-4">
+    <nav class="text-xs text-slate-500">
+      <a class="hover:text-brand-600" href="../blogs/blogs.html">← Back to Blog</a>
+    </nav>
+    <h1 class="mt-3 text-3xl sm:text-4xl font-black">Your First Geant4 Simulation in an Afternoon</h1>
+    <p class="mt-3 text-sm text-slate-600">By <strong>Janmajay Kumar</strong> · December 2026 · Geant4 / Simulation · 12 min read</p>
+  </section>
+
+  <!-- Content -->
+  <main class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-16">
+    <article class="content rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-soft leading-relaxed text-slate-800">
+      <p>Most people who give up on Geant4 do so before they have simulated a single particle. They lose an evening to an installation error, then another to a CMake message, and conclude the toolkit is not for them. The physics is not the hard part at the start; the setup is. This post takes you from nothing to a histogram of energy deposits that you produced and plotted yourself, in about an afternoon.</p>
+      <p>By the end you will have:</p>
+      <ol>
+        <li>a working Geant4 installation,</li>
+        <li>the official example <code>B1</code> built, running and drawing tracks,</li>
+        <li>changed the beam and the geometry and seen the result change,</li>
+        <li>written results to a file and plotted them in Python.</li>
+      </ol>
+      <p>The instructions are for Linux and macOS with Geant4 11.4. On Windows, the least painful route is WSL2 with Ubuntu, after which everything below applies unchanged.</p>
+
+      <h1 id="install">1. Install Geant4</h1>
+      <p>There are two reasonable routes. Choose the first if you want to start today, the second if you will use Geant4 for a long project.</p>
+
+      <h2 id="install-conda">Quick: conda-forge</h2>
+<pre><code class="language-bash">conda create -n g4 -c conda-forge geant4 cmake cxx-compiler
+conda activate g4
+geant4-config --version        # should print 11.x</code></pre>
+      <p>The conda package sets the data-set paths when the environment is activated, which removes the most common first error. Its drawback is less control over build options.</p>
+
+      <h2 id="install-source">Thorough: build from source</h2>
+      <p>Download the source archive from geant4.org, then configure, build and install it. The two options that matter most: <code>GEANT4_INSTALL_DATA</code> downloads the physics data sets (around 2 GB, needed for any real simulation), and <code>GEANT4_USE_QT</code> builds the graphical interface.</p>
+<pre><code class="language-bash">tar xzf geant4-v11.4.3.tar.gz
+mkdir geant4-build &amp;&amp; cd geant4-build
+cmake ../geant4-v11.4.3 \
+      -DCMAKE_INSTALL_PREFIX=$HOME/geant4/11.4.3 \
+      -DGEANT4_INSTALL_DATA=ON \
+      -DGEANT4_USE_QT=ON \
+      -DGEANT4_BUILD_MULTITHREADED=ON
+make -j$(nproc)
+make install</code></pre>
+      <p>Geant4 needs a few environment variables, above all the locations of the data sets. A script sets them; add it to your shell's start-up file so you never forget it:</p>
+<pre><code class="language-bash">echo 'source $HOME/geant4/11.4.3/bin/geant4.sh' &gt;&gt; ~/.bashrc
+source ~/.bashrc
+geant4-config --version</code></pre>
+      <p>If Qt is not available on your system, leave out <code>GEANT4_USE_QT</code>. Everything works in batch mode, only without the event display.</p>
+
+      <h1 id="b1">2. Build and run example B1</h1>
+      <p>Geant4 ships with graded examples. <code>B1</code> is the smallest complete application: a box of water containing two shapes made of tissue- and bone-like materials, a 6 MeV gamma beam, and a calculation of the dose in one of the shapes. Copy it out of the source tree (it is in <code>examples/basic/B1</code>) so you can edit it freely:</p>
+<pre><code class="language-bash">mkdir -p ~/g4work &amp;&amp; cp -r geant4-v11.4.3/examples/basic/B1 ~/g4work/
+cd ~/g4work/B1 &amp;&amp; mkdir build &amp;&amp; cd build
+cmake ..
+make -j4
+./exampleB1</code></pre>
+      <p>With Qt, a window opens showing the geometry. Type <code>/run/beamOn 20</code> in its command field and the gamma tracks appear, with secondary electrons branching off. This is the moment to look around: rotate the view, click on volumes, and read the commands in <code>vis.mac</code> that set up the picture.</p>
+      <p>For real statistics you run without graphics. B1 includes a batch macro:</p>
+<pre><code class="language-bash">./exampleB1 exampleB1.in &gt; b1.log
+grep -i "dose" b1.log</code></pre>
+      <p>At the end of each run, B1 prints the dose accumulated in the scoring volume with its statistical uncertainty. That number is your first result.</p>
+
+      <h1 id="change">3. Change something and watch the result move</h1>
+      <p>A simulation you have not changed is one you do not yet understand. Make two changes, one without recompiling and one with.</p>
+
+      <h2 id="change-macro">The beam, from a macro</h2>
+      <p>B1 uses a particle gun, which is fully controllable by commands. Create <code>beam.mac</code>:</p>
+<pre><code class="language-bash">/run/initialize
+/gun/particle e-
+/gun/energy 10 MeV
+/run/beamOn 2000
+
+/gun/particle proton
+/gun/energy 100 MeV
+/run/beamOn 2000</code></pre>
+      <p>Run it with <code>./exampleB1 beam.mac</code> and compare the doses. Electrons deposit energy over a short, scattered range; protons travel in a straight line and deposit most of it near the end of their range. Seeing that difference in your own output is worth more than reading about it.</p>
+
+      <h2 id="change-code">The geometry, in code</h2>
+      <p>Open <code>src/DetectorConstruction.cc</code> and find the line that sets the material of the second shape, the scoring volume. It looks like this:</p>
+<pre><code class="language-cpp">G4Material* shape2_mat = nist->FindOrBuildMaterial("G4_BONE_COMPACT_ICRU");</code></pre>
+      <p>Change it to <code>"G4_WATER"</code>, run <code>make</code> again, and repeat the batch run. The dose changes, because both the density and the composition of the volume changed. Materials with the <code>G4_</code> prefix come from Geant4's built-in NIST database; <code>/material/nist/listMaterials all</code> prints the complete list.</p>
+
+      <h1 id="output">4. Get the data out and plot it</h1>
+      <p>A dose printed at the end of a run is a single number. Physics needs distributions. <code>G4AnalysisManager</code> writes histograms and tables to ROOT, CSV or HDF5 files, and it handles the merging of worker threads for you. You do not need ROOT installed to write ROOT files; Geant4 contains its own writer.</p>
+      <p>Three small additions to B1 give you a histogram of the energy deposited in the scoring volume per event. In <code>src/RunAction.cc</code>:</p>
+<pre><code class="language-cpp">#include "G4AnalysisManager.hh"
+
+RunAction::RunAction()
+{
+  // ... existing code ...
+  auto* am = G4AnalysisManager::Instance();
+  am->CreateH1("edep", "Energy deposit per event", 120, 0., 6.*MeV);
+}
+
+void RunAction::BeginOfRunAction(const G4Run*)
+{
+  // ... existing code ...
+  G4AnalysisManager::Instance()->OpenFile("b1.root");   // extension sets the format
+}
+
+void RunAction::EndOfRunAction(const G4Run* run)
+{
+  // ... existing code ...
+  auto* am = G4AnalysisManager::Instance();
+  am->Write();
+  am->CloseFile();
+}</code></pre>
+      <p>And in <code>src/EventAction.cc</code>, where B1 already sums the deposit for each event:</p>
+<pre><code class="language-cpp">void EventAction::EndOfEventAction(const G4Event*)
+{
+  fRunAction->AddEdep(fEdep);                        // existing line
+  if (fEdep > 0.) G4AnalysisManager::Instance()->FillH1(0, fEdep);
+}</code></pre>
+      <p>Rebuild, run in batch mode, and read the file in Python with <code>uproot</code>, which needs no ROOT installation either:</p>
+<pre><code class="language-python">import uproot
+import matplotlib.pyplot as plt
+
+counts, edges = uproot.open("b1.root")["edep"].to_numpy()
+
+plt.stairs(counts, edges)
+plt.xlabel("Energy deposit per event [MeV]")
+plt.ylabel("Events")
+plt.yscale("log")
+plt.savefig("edep.png", dpi=150)</code></pre>
+      <p>The spectrum falls steeply from low energies. Most events that deposit anything do so through a single Compton scatter whose electron soon leaves the small scoring volume; absorbing the full 6 MeV in a volume this size is rare. Events in which the photon misses the volume or passes through it without interacting are not filled at all. Explaining the shape of that plot is a better test of whether you understand the simulation than any single number.</p>
+
+      <h1 id="errors">5. The errors everyone meets first</h1>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>What you see</th><th>Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td><code>G4ENSDFSTATEDATA environment variable must be set</code> (exception <code>PART70000</code>)</td><td>Data-set paths are not set in this shell.</td><td><code>source …/bin/geant4.sh</code>, or install the data with <code>GEANT4_INSTALL_DATA=ON</code>.</td></tr>
+          <tr><td>CMake: <em>Could not find a package configuration file provided by "Geant4"</em></td><td>CMake does not know where Geant4 is installed.</td><td>Source <code>geant4.sh</code> first, or pass <code>-DGeant4_DIR=…/lib/cmake/Geant4</code>.</td></tr>
+          <tr><td>Black or empty visualisation window</td><td>Graphics driver or remote-desktop OpenGL limits.</td><td>Try another driver in <code>vis.mac</code>, or work in batch mode and plot the output.</td></tr>
+          <tr><td><em>Overlap is detected for volume …</em></td><td>Two placed volumes intersect.</td><td>Fix the geometry. Results from overlapping geometry are not trustworthy, even if the run completes.</td></tr>
+          <tr><td>Your user action never prints or fills anything</td><td>Its signature does not match the base class, so it is never called.</td><td>Mark it <code>override</code>; see the <a href="oop_cpp.html" class="text-brand-600 underline">C++ post</a>.</td></tr>
+          <tr><td>Material is <code>nullptr</code> and the program crashes</td><td>A misspelled NIST name.</td><td>Check the name against <code>/material/nist/listMaterials all</code>.</td></tr>
+          <tr><td>Neutron results look physically wrong at low energy</td><td>A physics list without high-precision neutron data.</td><td>For neutrons below 20 MeV, use a list ending in <code>_HP</code>, such as <code>QGSP_BIC_HP</code>.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h1 id="next">Where to go next</h1>
+      <p>Work through <code>B2</code> to <code>B5</code> in order. Each adds one idea to <code>B1</code>: sensitive detectors and hits, scoring, a sampling calorimeter built from replicated volumes, and a two-arm spectrometer with a magnetic field. They are written by the Geant4 developers and are the closest thing to a style guide the toolkit has. The <em>Book For Application Developers</em> on geant4.org is the reference to keep open while you do, and the Geant4 user forum is active and helpful when you are stuck.</p>
+      <p>If terms such as event, step or production cut still feel slippery, read <a href="geant4-concepts.html" class="text-brand-600 underline">Geant4 concepts, explained</a> next: it defines each one and the mistake its misunderstanding causes.</p>
+      <p>Once you start writing your own classes rather than editing an example, the companion post on <a href="oop_cpp.html" class="text-brand-600 underline">the C++ you actually need for Geant4</a> explains the patterns those examples rely on, and the mistakes that are easy to make when you leave them.</p>
+
+      <hr class="my-8" />
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <a href="../blogs/blogs.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline"><i class="fa-solid fa-arrow-left"></i> Back to all posts</a>
+        <a href="geant4-concepts.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline">Next: Geant4 concepts, explained <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-100 bg-white/70">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600">
+      <p>© <span id="year"></span> QED137 Blog | Designed by Janmajay</p>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/QED137" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/in/jkiit/" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cmake.min.js"></script>
+  <script>
+    // mobile menu
+    const btn = document.getElementById('menuBtn');
+    const mm = document.getElementById('mobileMenu');
+    btn && btn.addEventListener('click', () => mm.classList.toggle('hidden'));
+
+    // year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // theme toggle (persisted)
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme-toggle');
+
+      if (localStorage.theme === 'dark' ||
+          (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+
+      toggle?.addEventListener('click', () => {
+        root.classList.toggle('dark');
+        localStorage.theme = root.classList.contains('dark') ? 'dark' : 'light';
+      });
+    })();
+
+    // Back-to-top button
+    (function () {
+      const btn = document.getElementById('toTopBtn');
+      if (!btn) return;
+
+      const SHOW_AT = 300;
+      const toggle = () => {
+        if (window.scrollY > SHOW_AT) {
+          btn.classList.remove('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.add('opacity-100','translate-y-0','pointer-events-auto');
+        } else {
+          btn.classList.add('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.remove('opacity-100','translate-y-0','pointer-events-auto');
+        }
+      };
+      const toTop = () => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      window.addEventListener('scroll', toggle, { passive: true });
+      btn.addEventListener('click', toTop);
+      toggle();
+    })();
+  </script>
+</body>
+</html>

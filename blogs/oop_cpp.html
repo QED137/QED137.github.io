@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Minimum OOP C++ Requirements for GEANT4 Blog</title>
+  <title>The C++ You Actually Need for Geant4 — Janmajay Kumar</title>
+  <meta name="description" content="A practitioner's guide to the object-oriented C++ that Geant4 requires: abstract base classes, override, object ownership, units, multithreading and run-time messengers." />
   <link rel="icon" href="../images/myfavicon.png" type="image/x-icon" />
 
   <!-- Fonts & Icons -->
@@ -44,6 +45,11 @@
     .content img { border-radius: .75rem; border: 1px solid rgba(2,6,23,.06); }
     .dark .content img { border-color: rgba(255,255,255,.12); }
     pre { border-radius: .75rem; overflow: auto; }
+    .note-box { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: .75rem;
+                border: 1px solid rgba(41,165,135,.35); background: rgba(41,165,135,.06); font-size: .95rem; }
+    .note-box p { margin: .35rem 0; }
+    .note-box ul { margin: .35rem 0; }
+    .note-title { font-weight: 700; color: #1f8a72; margin-bottom: .25rem; }
     @media (max-width: 640px) { #toTopBtn { right: 1rem; bottom: 1rem; } }
   </style>
 
@@ -61,97 +67,240 @@
     <nav class="text-xs text-slate-500">
       <a class="hover:text-brand-600" href="../blogs/blogs.html">← Back to Blog</a>
     </nav>
-    <h1 class="mt-3 text-3xl sm:text-4xl font-black">Minimum Object‑Oriented Programming to Start with Geant4 (C++)</h1>
-    <p class="mt-3 text-sm text-slate-600">By <strong>Janmajay Kumar</strong> · April 2022 · C++ / Geant4</p>
+    <h1 class="mt-3 text-3xl sm:text-4xl font-black">The C++ You Actually Need for Geant4</h1>
+    <p class="mt-3 text-sm text-slate-600">By <strong>Janmajay Kumar</strong> · April 2022, updated December 2026 · C++ / Geant4 · 13 min read</p>
   </section>
 
   <!-- Content -->
   <main class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-16">
     <article class="content rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-soft leading-relaxed text-slate-800">
-      <h1 id="introduction">Introduction</h1>
-      <p>Geant4 is a powerful simulation toolkit used in high‑energy physics, medical physics, and space science. It simulates particle interactions with matter and is designed with Object‑Oriented Programming (OOP) in C++, which makes it modular and extensible. This post introduces the minimum OOP you need to feel comfortable navigating Geant4 classes and patterns.</p>
+      <p>Geant4 is not a library you call. It is a framework that calls you. You never write the loop that propagates a neutron through a tank of water; the kernel does that, and at fixed points it hands control to objects you supplied: your geometry, your particle source, your code that runs after every step. Almost all the C++ a Geant4 user needs follows from this one design decision. You need enough object-oriented C++ to hand the framework the right objects, in the right shape, and to understand what it does with them afterwards.</p>
+      <p>This post covers that minimum. It is written for physicists who can read C++ but have not written much of it, and it is based on what actually goes wrong in the first weeks of a Geant4 project. The examples follow the Geant4 11 API; the current release is 11.4.</p>
 
-      <h1 id="key-oop-concepts-in-c-used-in-geant4">Key OOP Concepts in C++ Used in Geant4</h1>
+      <div class="note-box">
+        <p class="note-title">Before you start</p>
+        <ul>
+          <li>Geant4 11.4 or newer, installed <strong>with its data files</strong> (the CMake option <code>GEANT4_INSTALL_DATA=ON</code>). Without them, the first run stops with an error about missing data sets.</li>
+          <li>A C++17 compiler and CMake 3.16 or newer.</li>
+          <li>You should be able to build and run the bundled example <code>B1</code>. If you can't yet, start with the companion post, <a href="first-geant4-simulation.html" class="text-brand-600 underline">Your First Geant4 Simulation in an Afternoon</a>, and come back here.</li>
+        </ul>
+      </div>
 
-      <h2 id="classes-and-objects">1. Classes and Objects</h2>
-      <p>A class is a blueprint for creating objects. Objects are instances of a class.</p>
+      <h1 id="the-contract">The contract: abstract base classes</h1>
+      <p>Geant4 defines what it needs from you as abstract base classes, conventionally prefixed <code>G4VUser…</code>. Three are mandatory:</p>
+      <ul>
+        <li><code>G4VUserDetectorConstruction</code>: builds the geometry and materials.</li>
+        <li><code>G4VUserPhysicsList</code>: which particles and interactions exist. In practice you almost never write one; you use a reference list such as <code>FTFP_BERT</code> or, for low-energy neutrons, <code>QGSP_BIC_HP</code>.</li>
+        <li><code>G4VUserActionInitialization</code>: creates your primary generator and optional user actions.</li>
+      </ul>
+      <p>Each declares one or more <em>pure virtual</em> functions. A class with a pure virtual function cannot be instantiated, so the only way to give Geant4 a detector is to derive from the base class and implement the missing function:</p>
 
-<pre><code class="language-cpp">class Detector {
+<pre><code class="language-cpp">// DetectorConstruction.hh
+#include "G4VUserDetectorConstruction.hh"
+
+class G4VPhysicalVolume;
+
+class DetectorConstruction : public G4VUserDetectorConstruction {
 public:
-    void Construct(); // Method to construct the detector
-};
+  DetectorConstruction() = default;
+  ~DetectorConstruction() override = default;
 
-int main() {
-    Detector myDetector;   // Create an object of Detector
-    myDetector.Construct();
-}</code></pre>
-
-      <h2 id="inheritance">2. Inheritance</h2>
-      <p>Inheritance allows a class to reuse and extend another class.</p>
-
-<pre><code class="language-cpp">class Animal { // Base class
-public:
-    void Eat() { std::cout << "Eating...\n"; }
-};
-
-class Dog : public Animal { // Derived class
-public:
-    void Bark() { std::cout << "Barking...\n"; }
-};
-
-int main() {
-    Dog d;
-    d.Eat();  // Inherited
-    d.Bark(); // Defined in Dog
-}</code></pre>
-
-      <p>In Geant4, you inherit from abstract interfaces such as <code>G4VUserDetectorConstruction</code> and implement your geometry:</p>
-
-<pre><code class="language-cpp">class MyDetectorConstruction : public G4VUserDetectorConstruction {
-public:
-    G4VPhysicalVolume* Construct() override;
+  G4VPhysicalVolume* Construct() override;   // the one function Geant4 requires
 };</code></pre>
 
-      <h2 id="polymorphism-virtual-functions">3. Polymorphism (Virtual Functions)</h2>
-      <p>Polymorphism lets you call derived overrides through base pointers while sharing a common interface.</p>
+      <p>That is inheritance and polymorphism in their only Geant4-relevant form. The run manager holds a <code>G4VUserDetectorConstruction*</code>; when it calls <code>Construct()</code> through that pointer, virtual dispatch runs your version. You do not need class hierarchies of your own, and you rarely need more than one level of inheritance.</p>
 
-<pre><code class="language-cpp">class Base {
+      <h1 id="override">Always write <code>override</code></h1>
+      <p>The optional user actions are where the most time is lost. Their base-class functions are virtual but <em>not</em> pure, with empty default implementations. If your function's signature differs from the base class by a single qualifier, the compiler does not complain: you have simply declared a new, unrelated function, and Geant4 keeps calling the empty default. The simulation runs, produces no output from your action, and nothing tells you why.</p>
+
+<pre><code class="language-cpp">class SteppingAction : public G4UserSteppingAction {
 public:
-    virtual void Show() { std::cout << "Base class\n"; }
-};
+  // Bug: the base class takes const G4Step*. This compiles, but it declares
+  // a new function that Geant4 never calls.
+  void UserSteppingAction(G4Step* step);
 
-class Derived : public Base {
-public:
-    void Show() override { std::cout << "Derived class\n"; }
-};
+  // Correct. If the signature is wrong, override turns it into a compile error.
+  void UserSteppingAction(const G4Step* step) override;
+};</code></pre>
 
-int main() {
-    Base* obj = new Derived();
-    obj->Show(); // Output: Derived class
-    delete obj;
+      <p>The keyword <code>override</code> costs nothing and converts this class of bug from a silent physics error into a compiler message. Use it on every function you intend to override, including destructors.</p>
+
+      <h1 id="ownership">Ownership: who deletes what</h1>
+      <p>Code from Geant4 examples looks alarming to anyone trained in modern C++: <code>new</code> everywhere and no matching <code>delete</code>. It is correct, because Geant4 takes ownership of most objects you create for it.</p>
+
+<pre><code class="language-cpp">G4VPhysicalVolume* DetectorConstruction::Construct()
+{
+  auto* nist  = G4NistManager::Instance();
+  auto* water = nist->FindOrBuildMaterial("G4_WATER");
+  auto* gd    = nist->FindOrBuildMaterial("G4_Gd");
+
+  // Gadolinium-doped water, 0.1 % by mass
+  auto* gdWater = new G4Material("GdWater", 1.0*g/cm3, 2);
+  gdWater->AddMaterial(water, 99.9*perCent);
+  gdWater->AddMaterial(gd,     0.1*perCent);
+
+  auto* worldSolid = new G4Box("World", 5*m, 5*m, 5*m);
+  auto* worldLV    = new G4LogicalVolume(worldSolid, gdWater, "World");
+  return new G4PVPlacement(nullptr, G4ThreeVector(), worldLV, "World",
+                           nullptr, false, 0, true);   // last argument: check overlaps
 }</code></pre>
 
-      <h2 id="constructors-initialization-lists">4. Constructors & Initialization Lists</h2>
-      <p>Constructors set up objects; initialization lists are efficient for member initialization.</p>
+      <p>Every solid, logical volume and physical volume registers itself in a global store (<code>G4SolidStore</code>, <code>G4LogicalVolumeStore</code>, <code>G4PhysicalVolumeStore</code>), and materials go into the material table. The stores delete them at the end of the job. Likewise, the run manager deletes the user initialisation and action objects you pass to it.</p>
+      <p>Two rules follow. First, do not <code>delete</code> these objects yourself, or you get a double free at exit. Second, do not wrap them in <code>std::unique_ptr</code>, for the same reason. Smart pointers are the right tool for objects <em>you</em> own, such as a helper that writes output or a messenger (below), not for objects handed to the kernel.</p>
 
-<pre><code class="language-cpp">class Detector {
-    int id;
+      <h1 id="pointers-const-units">Pointers, <code>const</code> and units</h1>
+      <p>Geant4 passes almost everything by pointer, and the objects behind those pointers belong to the kernel. A step is a typical example: you get read access to it for the duration of one function call.</p>
+
+<pre><code class="language-cpp">void SteppingAction::UserSteppingAction(const G4Step* step)
+{
+  const auto* volume = step->GetPreStepPoint()->GetTouchable()->GetVolume();
+  if (volume != fScoringVolume) return;
+
+  const G4double edep = step->GetTotalEnergyDeposit();
+  fEventAction->AddEdep(edep);
+}</code></pre>
+
+      <p>The <code>const</code> in the signature is a promise not to modify the step. Read it as documentation of who owns what: you may look, the kernel decides.</p>
+      <p>Units deserve a separate warning because they look like C++ but are a convention. Internally, Geant4 stores every quantity in a fixed system (millimetre, nanosecond, MeV). Unit symbols are plain numbers: <code>cm</code> is 10 and <code>MeV</code> is 1. So you <em>multiply</em> when you put a value in and <em>divide</em> when you take it out:</p>
+
+<pre><code class="language-cpp">G4double thickness = 2.5*cm;            // stored as 25 (mm)
+G4cout &lt;&lt; edep/keV &lt;&lt; " keV" &lt;&lt; G4endl;  // printed in keV
+G4cout &lt;&lt; G4BestUnit(edep, "Energy");    // or let Geant4 choose</code></pre>
+
+      <p>Forgetting the division is the classic way to report energies that are off by exactly a factor of a thousand.</p>
+
+      <h1 id="threads">Multithreading changes the rules for state</h1>
+      <p>Since version 10, Geant4 runs events in parallel on worker threads, and in Geant4 11 that is the default whenever the toolkit is built with multithreading. This is the point where object-oriented design stops being a formality. <code>G4VUserActionInitialization</code> has two functions, and they run in different places:</p>
+
+<pre><code class="language-cpp">void ActionInitialization::BuildForMaster() const
+{
+  SetUserAction(new RunAction);          // master thread: merges results
+}
+
+void ActionInitialization::Build() const
+{
+  // Called once per worker thread: every worker gets its own objects
+  SetUserAction(new PrimaryGeneratorAction);
+  auto* runAction = new RunAction;
+  SetUserAction(runAction);
+  auto* eventAction = new EventAction(runAction);
+  SetUserAction(eventAction);
+  SetUserAction(new SteppingAction(eventAction));
+}</code></pre>
+
+      <p>Because each worker has its own instances, member variables are safe. Global and <code>static</code> variables are not: several threads writing to the same counter is a data race, and the result is a total that is slightly wrong in a way that changes from run to run. The Geant4 answer is an accumulable, a per-thread value that the master merges at the end of the run:</p>
+
+<pre><code class="language-cpp">class RunAction : public G4UserRunAction {
 public:
-    explicit Detector(int v) : id(v) {}
+  RunAction() {
+    G4AccumulableManager::Instance()->RegisterAccumulable(fEdep);  // 11.2+: Register(fEdep)
+  }
+  void BeginOfRunAction(const G4Run*) override {
+    G4AccumulableManager::Instance()->Reset();
+  }
+  void EndOfRunAction(const G4Run*) override {
+    G4AccumulableManager::Instance()->Merge();  // sums the workers into the master
+    if (IsMaster()) G4cout &lt;&lt; "Total edep: " &lt;&lt; G4BestUnit(fEdep.GetValue(), "Energy") &lt;&lt; G4endl;
+  }
+  void AddEdep(G4double e) { fEdep += e; }
+
+private:
+  G4Accumulable&lt;G4double&gt; fEdep = 0.;
 };</code></pre>
 
-      <p>Common in Geant4 action classes:</p>
+      <p>For histograms and ntuples, <code>G4AnalysisManager</code> does the same merging, so per-thread output files are combined without extra code.</p>
 
-<pre><code class="language-cpp">class MyActionInitialization : public G4VUserActionInitialization {
-    MyDetectorConstruction* fDetector;
-public:
-    explicit MyActionInitialization(MyDetectorConstruction* det)
-      : fDetector(det) {}
-};</code></pre>
+      <h1 id="messengers">Changing parameters without recompiling</h1>
+      <p>A simulation that needs a rebuild for every parameter change slows down every study you run with it. Geant4's command system lets a macro file change parameters of a running application. The simplest route is <code>G4GenericMessenger</code>, which exposes a member function as a command:</p>
+
+<pre><code class="language-cpp">// In the DetectorConstruction constructor
+fMessenger = std::make_unique&lt;G4GenericMessenger&gt;(this, "/det/", "Detector control");
+fMessenger->DeclareMethod("setMaterial", &amp;DetectorConstruction::SetMaterial,
+                          "Material of the tank (e.g. G4_WATER)");
+
+void DetectorConstruction::SetMaterial(const G4String&amp; name)
+{
+  auto* mat = G4NistManager::Instance()->FindOrBuildMaterial(name);
+  if (!mat || !fTankLV) return;
+  fTankLV->SetMaterial(mat);
+  G4RunManager::GetRunManager()->PhysicsHasBeenModified();  // rebuild cross-section tables
+}</code></pre>
+
+      <p>In a macro, <code>/det/setMaterial G4_WATER</code> followed by <code>/run/beamOn 100000</code>, then the same with the doped material, compares two configurations in one job. The messenger is owned by your class, which is exactly the case where a smart pointer is right. This is how my own neutron-capture application for the LEGEND water veto switches between pure and gadolinium-doped water at run time.</p>
+
+      <h1 id="main">Putting it together</h1>
+      <p>The <code>main()</code> of a Geant4 application is short, because all the work lives in the classes above:</p>
+
+<pre><code class="language-cpp">int main(int argc, char** argv)
+{
+  auto* runManager = G4RunManagerFactory::CreateRunManager(G4RunManagerType::Default);
+
+  runManager->SetUserInitialization(new DetectorConstruction);
+  runManager->SetUserInitialization(new QGSP_BIC_HP);          // HP: neutrons below 20 MeV
+  runManager->SetUserInitialization(new ActionInitialization);
+
+  // Batch mode: the macro starts with /run/initialize, then sets up and runs
+  auto* ui = G4UImanager::GetUIpointer();
+  if (argc > 1) ui->ApplyCommand("/control/execute " + G4String(argv[1]));
+
+  delete runManager;   // the one delete you do write: it tears down everything else
+}</code></pre>
+
+      <h1 id="layout-and-build">Project layout and build</h1>
+      <p>Every Geant4 application uses the same layout, and keeping to it makes other people's code, including the official examples, immediately familiar:</p>
+
+<pre><code class="language-bash">gdwater/
+├── CMakeLists.txt
+├── main.cc
+├── include/          # one header per class
+│   ├── DetectorConstruction.hh
+│   ├── ActionInitialization.hh
+│   ├── PrimaryGeneratorAction.hh
+│   ├── RunAction.hh
+│   ├── EventAction.hh
+│   └── SteppingAction.hh
+├── src/              # the matching .cc files
+└── macros/
+    ├── vis.mac       # interactive session with visualisation
+    └── run.mac       # batch run</code></pre>
+
+      <p>The build file is short, because Geant4 exports a CMake configuration that does the work. <code>find_package</code> locates the installation and the requested components (here the user interfaces and visualisation drivers):</p>
+
+<pre><code class="language-cmake">cmake_minimum_required(VERSION 3.16)
+project(GdWater CXX)
+
+find_package(Geant4 REQUIRED ui_all vis_all)
+include(${Geant4_USE_FILE})
+
+file(GLOB sources ${PROJECT_SOURCE_DIR}/src/*.cc)
+add_executable(gdwater main.cc ${sources})
+target_include_directories(gdwater PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(gdwater PRIVATE ${Geant4_LIBRARIES})</code></pre>
+
+<pre><code class="language-bash">source /path/to/geant4-install/bin/geant4.sh   # sets data-set paths
+mkdir build &amp;&amp; cd build
+cmake ..        # if Geant4 is not found: cmake -DGeant4_DIR=/path/to/geant4-install/lib/cmake/Geant4 ..
+make -j4
+./gdwater ../macros/run.mac</code></pre>
+
+      <p>Build in a separate <code>build/</code> directory and keep it out of version control. Re-run <code>cmake</code> only when you add files; <code>make</code> is enough after editing existing ones.</p>
+
+      <h1 id="what-you-can-skip">What you can skip</h1>
+      <p>Templates beyond using <code>G4Accumulable&lt;T&gt;</code>, operator overloading, move semantics and most of the standard library's advanced corners are not needed to write a correct Geant4 application. Time is better spent on reading the basic examples (<code>B1</code> to <code>B5</code>) that ship with Geant4. They are short, written by the developers, and show the patterns above in their intended form.</p>
+
+      <h2 id="checklist">Checklist before trusting a result</h2>
+      <ol>
+        <li>Every overridden function is marked <code>override</code>.</li>
+        <li>No <code>delete</code> or smart pointer on volumes, materials or user actions.</li>
+        <li>Every quantity is multiplied by a unit on input and divided on output.</li>
+        <li>No global or <code>static</code> counters; accumulables or the analysis manager instead.</li>
+        <li>Geometry built with overlap checking on, and the output checked for overlap warnings.</li>
+        <li>The physics list matches the energy range: for thermal neutrons, an <code>_HP</code> list.</li>
+      </ol>
 
       <hr class="my-8" />
       <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <a href="../blogs/blogs.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline"><i class="fa-solid fa-arrow-left"></i> Back to all posts</a>
+        <a href="first-geant4-simulation.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline"><i class="fa-solid fa-arrow-left"></i> Start here: your first Geant4 simulation</a>
         <a href="statistics.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline">Next: Statistical Inference <i class="fa-solid fa-arrow-right"></i></a>
       </div>
     </article>
@@ -171,8 +320,11 @@ public:
 
   <!-- Scripts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cmake.min.js"></script>
   <script>
     // mobile menu
     const btn = document.getElementById('menuBtn');
