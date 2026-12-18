@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Price of a Broken Promise: Simulating Counterparty Risk — Janmajay Kumar</title>
+  <meta name="description" content="Counterparty credit risk (CVA) by Monte Carlo in C++: exact Hull-White simulation, swap exposure profiles (EE, PFE), a closed-form Jamshidian swaption check, netting and collateral with a margin period of risk." />
+  <link rel="icon" href="../images/myfavicon.png" type="image/x-icon" />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Tailwind -->
+  <link rel="stylesheet" href="/assets/css/site.min.css">
+
+
+  <!-- Page styles -->
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.12), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.08), transparent);
+    }
+    .dark body, .dark {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.10), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.06), transparent);
+    }
+    .content p { margin-top: .9rem; margin-bottom: .9rem; }
+    .content h1, .content h2, .content h3 { scroll-margin-top: 90px; }
+    .content h1 { font-size: 1.6rem; font-weight: 800; margin-top: 2.2rem; margin-bottom: 1rem; }
+    .content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.6rem; margin-bottom: .6rem; }
+    .content h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.1rem; margin-bottom: .4rem; }
+    .content ol { list-style: decimal; padding-left: 1.25rem; margin: .75rem 0; }
+    .content ul { list-style: disc; padding-left: 1.25rem; margin: .5rem 0; }
+    .content table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    .content table th, .content table td { border: 1px solid rgb(226 232 240); padding: .6rem .75rem; }
+    .dark .content table th, .dark .content table td { border-color: rgb(51 65 85); }
+    .content table thead th { background: rgb(248 250 252); font-weight: 700; }
+    .dark .content table thead th { background: rgb(30 41 59); }
+    .content img { border-radius: .75rem; border: 1px solid rgba(2,6,23,.06); }
+    .dark .content img { border-color: rgba(255,255,255,.12); }
+    pre { border-radius: .75rem; overflow: auto; }
+    .math-display { margin: 1.25rem 0; overflow-x: auto; text-align: center; }
+    .content figure img { width: 100%; height: auto; background: #fff; }
+    .content .table-wrap { overflow-x: auto; }
+    .content table td { vertical-align: top; }
+    .note-box { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: .75rem;
+                border: 1px solid rgba(41,165,135,.35); background: rgba(41,165,135,.06); font-size: .95rem; }
+    .note-box p { margin: .35rem 0; }
+    .note-box ul { margin: .35rem 0; }
+    .note-title { font-weight: 700; color: #1f8a72; margin-bottom: .25rem; }
+    @media (max-width: 640px) { #toTopBtn { right: 1rem; bottom: 1rem; } }
+  </style>
+
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <!-- Prism (code highlighting) - dark theme looks great in both modes -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+</head>
+<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
+
+  <!-- Header / Nav -->
+  <header id="site-header" data-active="blog"></header>
+  <script src="../scripts/header.js"></script>
+
+  <!-- Hero -->
+  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-4">
+    <nav class="text-xs text-slate-500">
+      <a class="hover:text-brand-600" href="../blogs/blogs.html">← Back to Blog</a>
+    </nav>
+    <h1 class="mt-3 text-3xl sm:text-4xl font-black">The Price of a Broken Promise</h1>
+    <p class="mt-2 text-lg text-slate-600">Simulating counterparty credit risk, with C++ · Part 3 of <a class="text-brand-600 hover:underline" href="monte-carlo-methods.html">Integration by Counting Stones</a></p>
+    <p class="mt-3 text-sm text-slate-600">By <strong>Janmajay Kumar</strong> · December 2026 · Counterparty Risk / C++ · 15 min read</p>
+  </section>
+
+  <!-- Content -->
+  <main class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-16">
+    <article class="content rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-soft leading-relaxed text-slate-800">
+      <p>An interest-rate swap is two promises that run for years. One side pays a fixed rate, the other pays a floating rate that resets every year, both on the same notional. On the day it is signed the swap is worth zero to both sides; that is how the fixed rate is chosen. Then interest rates move, and the swap becomes an asset to one side and a liability to the other. If your counterparty goes bankrupt on a day when the swap is worth something to you, you lose that value. How much should you charge today for that possibility?</p>
+      <p>To answer, you need the value of the swap in every possible future, at every date until it matures, and the probability that the counterparty defaults on each of those dates. In <a href="monte-carlo-methods.html">Part 1</a> we counted stones and in <a href="monte-carlo-finance.html">Part 2</a> we counted price paths. Here each simulated path of the economy carries a pricing problem at every date along it. Across a bank's whole derivatives book, this makes counterparty risk the largest Monte Carlo calculation that most banks run.</p>
+      <p>This post builds the calculation for one swap, in C++, from the interest-rate model up. The model is simulated exactly, the exposure is checked against a closed-form option price at every year, and the effects of netting and collateral are computed on the same paths. As in Part 2, every number comes from code written and run for the post, and the sources are linked at the end.</p>
+      <figure class="my-6">
+        <img src="../images/xva-paths.webp" alt="Left: 25 simulated paths of the short interest rate over ten years, starting at 2.5% and spreading between about minus 2% and 8%. Right: the value of a 10-year payer swap along the same paths, starting at zero, spreading to about plus and minus 20 per 100 notional and returning to zero at maturity." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">Left: possible futures of the short-term interest rate. Right: what the swap is worth along each of them. Only the part above zero is at risk if the counterparty defaults.</figcaption>
+      </figure>
+
+      <h1 id="why">Why banks learned to care</h1>
+      <p>Before 2008, large banks often treated each other as if they could not fail, and counterparty risk on derivatives was managed with limits rather than priced into every trade. The crisis changed that. Lehman Brothers defaulted in September 2008 with a large derivatives book, and many counterparties found that contracts they had booked as assets were now claims in a bankruptcy. Less visibly, banks that suffered no defaults at all still lost money: as credit spreads widened, the market value of the counterparty risk they carried rose, and they had to mark it as a loss. In the Basel III rules, the Basel Committee estimated that about two-thirds of the counterparty-risk losses of the crisis came from these mark-to-market losses, the CVA losses, and only about one-third from actual defaults.</p>
+      <p>The response came on several fronts. Basel III added a capital charge for CVA risk: the risk of losses when a counterparty's creditworthiness deteriorates, even if it never defaults. Accounting standards (IFRS 13) require derivatives to be reported at a fair value that includes the counterparty's credit risk. Standardised derivatives were moved to central clearing houses, and most bilateral trades between large financial firms must now be collateralised daily. Banks set up dedicated xVA desks that price these adjustments into every new trade and hedge them. Much of the quantitative work on those desks is Monte Carlo simulation, and it is one of the places where banks hire physicists.</p>
+
+      <h1 id="cva">From a broken promise to a formula</h1>
+      <p>Let <em>V</em>(<em>t</em>) be the value of the swap to us at time <em>t</em>, and τ the time at which the counterparty defaults. If it defaults while <em>V</em>(τ) &gt; 0, we lose that value, apart from a fraction <em>R</em> recovered in bankruptcy. If <em>V</em>(τ) &lt; 0 we still owe the full amount to the bankrupt estate, so we gain nothing. The loss is therefore \((1-R)\,\max(V(\tau), 0)\), and the credit valuation adjustment is its discounted expectation:</p>
+      <div class="math-display">\[ \begin{aligned} \mathrm{CVA} = (1-R)\;\mathbb{E}\Big[\,&amp;D(0,\tau)\,\max\big(V(\tau),0\big) \\ &amp;\times \mathbf 1[\tau \le T]\Big] , \end{aligned} \]</div>
+      <p>where <em>D</em>(0, <em>t</em>) is the discount factor from <em>t</em> back to today and <em>T</em> the maturity. If the default time is independent of interest rates, conditioning on τ and cutting time into small intervals gives</p>
+      <div class="math-display">\[ \begin{aligned} \mathrm{CVA} &amp;\approx (1-R)\sum_{k} \mathrm{EE}^*(t_k)\,\big[S(t_{k-1}) - S(t_k)\big], \\ \mathrm{EE}^*(t) &amp;= \mathbb{E}\big[D(0,t)\,V(t)^+\big] , \end{aligned} \]</div>
+      <p>with <em>S</em>(<em>t</em>) the probability that the counterparty survives to <em>t</em>, which is read off its credit spreads. The function EE*(<em>t</em>) is the discounted expected exposure. Its partner in risk management is the potential future exposure, PFE(<em>t</em>), a high quantile (here 97.5%) of <em>V</em>(<em>t</em>)<sup>+</sup>, which banks use to set credit limits.</p>
+      <p>The credit part of the formula is simple. The hard part is EE*(<em>t</em>): it needs the distribution of the swap's future value at every date, under a model of how interest rates evolve. That is the simulation.</p>
+
+      <h1 id="hull-white">A model for interest rates</h1>
+      <p>The simplest model that is used in practice is the one-factor Hull–White model (1990). The short-term interest rate <em>r</em> follows</p>
+      <div class="math-display">\[ dr = \big(\theta(t) - a\,r\big)\,dt + \sigma\,dW . \]</div>
+      <p>Physicists will recognise an Ornstein–Uhlenbeck process: a particle in a harmonic potential, kicked by noise. The rate is pulled back towards a level at speed <em>a</em> and diffuses with volatility σ, here 1% a year in absolute terms ("100 basis points"). The time-dependent drift θ(<em>t</em>) is chosen so that the model reproduces today's yield curve exactly. Without that, the model would misprice even a plain bond, and no trading desk would accept it.</p>
+      <p>Two properties make the model convenient. Bond prices are known in closed form: the price at time <em>t</em> of a zero-coupon bond paying 1 at <em>T</em> is \(P(t,T) = A(t,T)\,e^{-B(t,T)\,r(t)}\) with \(B = (1 - e^{-a(T-t)})/a\) and <em>A</em> fixed by the initial curve. So once we know <em>r</em>(<em>t</em>) on a path, every bond, and therefore every swap, can be priced instantly. And the model can be simulated exactly. Writing <em>r</em>(<em>t</em>) = <em>x</em>(<em>t</em>) + α(<em>t</em>), where α is deterministic and <em>x</em> is an Ornstein–Uhlenbeck process starting at zero, the pair formed by <em>x</em> and its time integral is Gaussian over any time step Δ:</p>
+      <div class="math-display">\[ \begin{aligned} x_{t+\Delta} &amp;= x_t\,e^{-a\Delta} + \varepsilon_1, \\ \textstyle\int_t^{t+\Delta} x\,ds &amp;= x_t\,\frac{1-e^{-a\Delta}}{a} + \varepsilon_2 , \end{aligned} \]</div>
+      <p>where (ε<sub>1</sub>, ε<sub>2</sub>) are correlated normal variables with known variances and covariance. The discount factor along the path, \(D(0,t) = \exp(-\!\int_0^t r\,ds)\), therefore comes out exactly too, with no time-stepping error. This matters: in Part 2 the Heston model needed 128 steps a year to bring its discretisation bias below the statistical noise, while here monthly steps are exact.</p>
+<pre><code class="language-cpp">// exact joint step of x and I = integral of x over dt
+Step step(double dt) const {
+    const double e = std::exp(-a * dt), e2 = e * e;
+    const double v1 = sig * sig * (1 - e2) / (2 * a);
+    const double v2 = sig * sig / (a * a)
+        * (dt - 2 * (1 - e) / a + (1 - e2) / (2 * a));
+    const double c = sig * sig / (2 * a * a)
+                   * (1 - e) * (1 - e);
+    const double s1 = std::sqrt(v1);
+    // Cholesky factor of the 2x2 covariance matrix
+    return {e, (1 - e) / a, s1, c / s1,
+            std::sqrt(std::max(v2 - c * c / v1, 0.0))};
+}
+
+// on the path: two normals per step
+const double z1 = N01(g), z2 = N01(g);
+const double xn = x * st.ex + st.s1 * z1;
+I += x * st.bx + st.c21 * z1 + st.c22 * z2;
+x = xn;</code></pre>
+      <p>The first check is that the simulated discount factors reproduce the yield curve, since the model was built to do so. The curve used here has zero rates rising from 2.5% to about 3.5%; the model has <em>a</em> = 5% and σ = 1%. With 50,000 paths:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Maturity</th><th>Monte Carlo E[D(0,T)]</th><th>Curve P(0,T)</th></tr></thead>
+        <tbody>
+          <tr><td>1 year</td><td>0.972558 ± 0.000025</td><td>0.972549</td></tr>
+          <tr><td>5 years</td><td>0.84745 ± 0.00022</td><td>0.847422</td></tr>
+          <tr><td>10 years</td><td>0.70723 ± 0.00049</td><td>0.707206</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h1 id="swap">Valuing the swap on every path</h1>
+      <p>The trade is a 10-year swap on a notional of 100, in which we pay the fixed rate and receive the floating rate. For clarity both legs pay annually and the floating rate is the one-year rate set at the start of each period; real swaps have different conventions on the two legs and use several curves, which changes the bookkeeping but not the method. The fixed rate that makes the swap worth zero today is 3.5038%.</p>
+      <p>At a future time <em>s</em> on a path, the swap's value is the value of its remaining payments. A floating coupon whose rate has already been fixed is a known amount; one that has not yet been fixed is worth exactly the difference of two bond prices, because a floating-rate payment can be replicated by borrowing and lending. The path therefore has to remember the floating rates fixed along it:</p>
+<pre><code class="language-cpp">// value at time s of payments j >= first, per 100 notional,
+// to the payer of the fixed rate K.
+// L[j]: floating rate fixed at T_{j-1}
+double value(const HullWhite&amp; hw, double s, double x,
+             int first, const double* L) const {
+    double v = 0;
+    for (int j = first; j &lt;= n; ++j) {
+        const double Pj = hw.P(s, j, x);
+        const double flt = (j - 1 &lt;= s + 1e-12)
+            ? L[j] * Pj                     // already fixed
+            : hw.P(s, j - 1, x) - Pj;       // not yet fixed
+        v += N * (flt - K * Pj);
+    }
+    return v;
+}</code></pre>
+      <p>Each path is advanced month by month for ten years, and at each of the 120 dates the swap is valued, discounted and added to the running sums for the exposure profile and the CVA. 50,000 paths take 9.3 seconds on one core, including the extra valuations for the collateral calculation below.</p>
+
+      <h1 id="profile">The exposure profile</h1>
+      <figure class="my-6">
+        <img src="../images/xva-profile.webp" alt="Exposure profile of a 10-year payer swap. The 97.5% potential future exposure rises to about 19.6 per 100 notional near year 4 and falls in steps to zero at year 10. The discounted expected exposure rises to about 4 near year 4 and falls to zero. Circles at years 1 to 9 show closed-form swaption prices lying on the expected-exposure curve." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">50,000 paths, monthly dates. Circles: Jamshidian's closed-form swaption prices, which the expected exposure must equal at each payment date.</figcaption>
+      </figure>
+      <p>The shape is typical of a swap, and both features have a simple explanation. The hump comes from two competing effects. The uncertainty in rates grows with time, roughly as the square root of the horizon, which increases the possible value of the swap; but the number of remaining payments shrinks, which decreases it. The product peaks after about 40% of the swap's life: here the expected exposure peaks at 3.98 per 100 notional and the 97.5% PFE at 19.6, both near year 4.</p>
+      <p>The sawtooth comes from the payments. At each payment date one net payment leaves the swap, and the exposure jumps. In the first year the floating rate was fixed at 2.78% while we pay 3.50%, so we make a net payment and the swap is worth more to us afterwards: the exposure jumps up at year 1. Later the expected floating rates exceed the fixed rate, net payments come to us, and the exposure drops at each date.</p>
+
+      <h2 id="jamshidian">A closed-form check: exposure is an option</h2>
+      <p>Is the profile right? There is a sharp test. Just after a payment date <em>T</em><sub><em>m</em></sub>, the positive part of the swap's value is exactly the payoff of a payer swaption: an option, expiring at <em>T</em><sub><em>m</em></sub>, to enter the remaining swap at the same fixed rate. The discounted expected exposure at <em>T</em><sub><em>m</em></sub> is therefore the price today of that swaption.</p>
+      <p>In a one-factor model that price is known in closed form, thanks to an observation by Farshid Jamshidian (1989). A payer swaption is a put option on a coupon bond with strike 1. In general an option on a sum is not a sum of options. But in a one-factor model every bond price is a decreasing function of the same single variable <em>x</em>. Find the value <em>x</em>* at which the coupon bond equals the strike; then the coupon bond is below the strike exactly when each zero-coupon bond is below its own value at <em>x</em>*. The option on the sum splits into a sum of options on zero-coupon bonds, each of which has a Black-type formula:</p>
+      <div class="math-display">\[ \begin{aligned} \mathrm{Swaption} &amp;= \sum_{j=m+1}^{n} c_j\,\mathrm{ZBP}\big(T_m, T_j, X_j\big), \\ X_j &amp;= P(T_m, T_j; x^*) , \end{aligned} \]</div>
+      <p>with <em>c</em><sub><em>j</em></sub> the fixed coupons (plus the notional at maturity). The circles in the figure are these closed-form prices:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date (years)</th><th>Monte Carlo EE*</th><th>Jamshidian swaption</th><th>Difference / error</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>2.774 ± 0.016</td><td>2.762</td><td>+0.7</td></tr>
+          <tr><td>3</td><td>3.607 ± 0.020</td><td>3.611</td><td>−0.2</td></tr>
+          <tr><td>5</td><td>3.134 ± 0.017</td><td>3.127</td><td>+0.4</td></tr>
+          <tr><td>7</td><td>2.093 ± 0.011</td><td>2.089</td><td>+0.3</td></tr>
+          <tr><td>9</td><td>0.750 ± 0.004</td><td>0.750</td><td>+0.1</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>All nine dates agree within one standard error (the remaining four are similar). The deviations are mostly positive because the same paths are used at every date, so they are correlated with each other; they are not independent tests. The check is valuable because it tests everything at once: the exact simulation, the discounting, the stored fixings and the swap valuation. A production xVA system is validated the same way, against simpler products that have closed forms.</p>
+
+      <h1 id="result">The CVA</h1>
+      <p>Take a counterparty whose credit spread is 1% a year and whose recovery rate is 40%. A standard approximation turns these into a constant default intensity λ = 1%/(1 − 0.4) ≈ 1.67% a year, so the survival probability is <em>S</em>(<em>t</em>) = <em>e</em><sup>−λ<em>t</em></sup>. Accumulating the CVA path by path, rather than only from the averaged profile, gives a standard error as well:</p>
+<pre><code class="language-cpp">// inside the path loop, at each date t_k (k >= 1)
+const double e1 = df * std::max(v1, 0.0);   // discounted
+const double dpd = std::exp(-lam * (tk - dt))
+                 - std::exp(-lam * tk); // P(default here)
+c1 += e1 * dpd;
+// after the path
+cva.add((1 - R) * c1);</code></pre>
+      <p>The result is CVA = 0.2423 ± 0.0011 per 100 notional. On a notional of 100 million that is about 242,000 to be charged at inception, or about 2.9 basis points a year on the fixed rate when spread over the life of the swap. That number is what the xVA desk adds to the price quoted to this counterparty, and what it must hedge afterwards, mainly with credit default swaps on the counterparty and interest-rate trades.</p>
+
+      <h1 id="mitigation">Netting and collateral</h1>
+      <p>Banks rarely face a counterparty with a single trade, and the legal agreements between them change the exposure in two important ways.</p>
+      <p><strong>Netting.</strong> Under a standard master agreement, if the counterparty defaults all trades with it are closed out together, and only the net value is owed. Suppose that alongside the 10-year payer swap we also hold a 5-year swap with the same counterparty in which we receive the fixed rate. When rates rise, the first gains and the second loses, so their values partly offset. Computed separately, the two trades have CVAs that add up to 0.286. Computed on the netted value, path by path, the CVA is 0.181, 37% less. The netting benefit is the reason CVA must be computed per netting set, with all trades valued on the same paths, and never trade by trade.</p>
+      <p><strong>Collateral.</strong> Under a collateral agreement, the side that owes money posts collateral every day equal to the current value of the trades. That would remove the exposure entirely, except for timing. When a counterparty defaults, it stops posting, and it takes time to notice, dispute, and close out the position. During this margin period of risk, regulators assume 10 business days for bilateral trades, the value keeps moving while the collateral does not. The exposure at time <em>t</em> is then the change in value since collateral was last received:</p>
+      <div class="math-display">\[ E_{\text{coll}}(t) = \max\big(V(t) - V(t - \delta),\,0\big) , \]</div>
+      <p>with δ = 10 business days. Simulating this requires valuing the swap at both <em>t</em> − δ and <em>t</em> on every path, which is why the simulation steps first to <em>t</em> − δ and then to <em>t</em> at every date.</p>
+      <figure class="my-6">
+        <img src="../images/xva-mitigation.webp" alt="Discounted expected exposure against time for three cases: the 10-year payer swap alone, peaking near 4; netted with a 5-year receiver swap, much lower in the first five years and identical afterwards; and the 10-year swap collateralised with a 10-day margin period of risk, below 0.5 throughout." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">After year 5 the receiver swap has matured, and the netted curve coincides with the single swap.</figcaption>
+      </figure>
+      <p>Collateralisation reduces the CVA to 0.0233, ten times smaller, and the remaining exposure is nearly flat in time, because ten days of rate moves matter about equally at any date. This is a simplified model of collateral: it ignores thresholds and minimum transfer amounts, and payments falling inside the margin period of risk, which produce well-known spikes in real exposure profiles. But it shows why regulators made daily collateral compulsory for most bilateral trades between large firms.</p>
+
+      <h1 id="in-practice">What the full calculation looks like in a bank</h1>
+      <p>The structure of a production xVA engine is the one in this post, scaled up in every direction.</p>
+      <ul>
+        <li><strong>Many risk factors.</strong> Interest rates in every currency, each with several curves; exchange rates; inflation; equity prices; commodity prices; credit spreads. All are simulated jointly, with correlations, and each model is calibrated so that it reprices the market instruments of its asset class.</li>
+        <li><strong>Every trade on every path.</strong> Tens of thousands of netting sets and millions of trades, valued at perhaps a hundred dates on thousands of paths. Simple products have closed-form valuations, as our swap did. Exotic products do not, and pricing them by a nested simulation on every path would be far too slow. Instead banks use the regression idea of Longstaff and Schwartz from <a href="monte-carlo-finance.html#american">Part 2</a>, now called American Monte Carlo, to approximate each trade's future value as a function of the simulated state.</li>
+        <li><strong>The xVA family.</strong> Besides CVA there is DVA (the same adjustment for our own default, seen by the counterparty), FVA for the cost of funding uncollateralised positions, MVA for the cost of posting initial margin, and KVA for the cost of holding regulatory capital. All are expectations over the same simulated exposures.</li>
+        <li><strong>Wrong-way risk.</strong> We assumed that defaults are independent of interest rates. When they are not, for example a counterparty whose business suffers when rates rise, the exposure and the default probability rise together, and the CVA is larger. Modelling this dependence is an active area of research and regulation.</li>
+        <li><strong>Sensitivities.</strong> To hedge CVA and to compute its regulatory capital, the desk needs the sensitivity of CVA to hundreds or thousands of market inputs. Bumping each input and rerunning the simulation is out of the question at this scale. Adjoint algorithmic differentiation, mentioned in Part 2, computes them all in one backward pass.</li>
+        <li><strong>Hardware.</strong> These runs use large CPU grids or GPUs overnight, and incremental calculations during the day to price a new trade's marginal CVA against the existing netting set within seconds.</li>
+      </ul>
+      <p>The core ideas, however, are the ones above: simulate the risk factors exactly or with controlled bias, value the trades consistently on every path, check against closed forms, and accumulate expectations with honest error bars.</p>
+
+      <h1 id="checklist">A checklist for an exposure engine</h1>
+      <ol>
+        <li>The simulated discount factors must reproduce today's curve, and simulated prices of calibration instruments must reproduce their market prices.</li>
+        <li>Check exposures against closed forms where they exist: European swaptions for swaps, options for forwards.</li>
+        <li>Compute exposures per netting set, with all trades on the same paths, and include collateral with a realistic margin period of risk.</li>
+        <li>Report Monte Carlo errors on CVA and on PFE quantiles; quantiles converge more slowly than means.</li>
+        <li>Store fixings and other path-dependent state on the path; a swap's value depends on rates already set, not only on the current state.</li>
+        <li>State the assumptions that matter most: independence of default and exposure, the interest-rate model and its calibration, collateral terms.</li>
+      </ol>
+      <p>The C++ source, with the figure script, is in <a href="monte-carlo-xva-code.zip">monte-carlo-xva-code.zip</a>. It needs only a C++17 compiler.</p>
+
+      <h1 id="references">References and further reading</h1>
+      <ul>
+        <li>J. Hull and A. White, "Pricing interest-rate-derivative securities", <em>Review of Financial Studies</em> 3 (1990) 573.</li>
+        <li>F. Jamshidian, "An exact bond option formula", <em>Journal of Finance</em> 44 (1989) 205.</li>
+        <li>D. Brigo and F. Mercurio, <em>Interest Rate Models: Theory and Practice</em>, 2nd ed., Springer (2006). Chapter 3 has the Hull–White formulas used here.</li>
+        <li>Basel Committee on Banking Supervision, <em>Basel III: A global regulatory framework for more resilient banks and banking systems</em>, December 2010, revised June 2011.</li>
+        <li>M. Pykhtin and S. Zhu, "A guide to modelling counterparty credit risk", <em>GARP Risk Review</em> (July/August 2007) 16.</li>
+        <li>G. Cesari, J. Aquilina, N. Charpillon, Z. Filipović, G. Lee and I. Manda, <em>Modelling, Pricing, and Hedging Counterparty Credit Exposure: A Technical Guide</em>, Springer (2009).</li>
+        <li>A. Green, <em>XVA: Credit, Funding and Capital Valuation Adjustments</em>, Wiley (2015).</li>
+        <li>J. Gregory, <em>The xVA Challenge: Counterparty Risk, Funding, Collateral, Capital and Initial Margin</em>, 4th ed., Wiley (2020).</li>
+        <li>P. Glasserman, <em>Monte Carlo Methods in Financial Engineering</em>, Springer (2003). Section 3.3 covers exact simulation of Gaussian short-rate models.</li>
+      </ul>
+
+      <hr class="my-8" />
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <a href="../blogs/blogs.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline"><i class="fa-solid fa-arrow-left"></i> Back to all posts</a>
+        <a href="monte-carlo-finance.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline">Part 2: Pricing by Counting Paths <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-100 bg-white/70">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600">
+      <p>© <span id="year"></span> QED137 Blog | Designed by Janmajay</p>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/QED137" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/in/jkiit/" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cmake.min.js"></script>
+  <script>
+    // mobile menu
+    const btn = document.getElementById('menuBtn');
+    const mm = document.getElementById('mobileMenu');
+    btn && btn.addEventListener('click', () => mm.classList.toggle('hidden'));
+
+    // year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // theme toggle (persisted)
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme-toggle');
+
+      if (localStorage.theme === 'dark' ||
+          (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+
+      toggle?.addEventListener('click', () => {
+        root.classList.toggle('dark');
+        localStorage.theme = root.classList.contains('dark') ? 'dark' : 'light';
+      });
+    })();
+
+    // Back-to-top button
+    (function () {
+      const btn = document.getElementById('toTopBtn');
+      if (!btn) return;
+
+      const SHOW_AT = 300;
+      const toggle = () => {
+        if (window.scrollY > SHOW_AT) {
+          btn.classList.remove('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.add('opacity-100','translate-y-0','pointer-events-auto');
+        } else {
+          btn.classList.add('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.remove('opacity-100','translate-y-0','pointer-events-auto');
+        }
+      };
+      const toTop = () => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      window.addEventListener('scroll', toggle, { passive: true });
+      btn.addEventListener('click', toTop);
+      toggle();
+    })();
+  </script>
+</body>
+</html>

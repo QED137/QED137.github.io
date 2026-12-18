@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Integration by Counting Stones: The Monte Carlo Method — Janmajay Kumar</title>
+  <meta name="description" content="The Monte Carlo method built up from the problem it was invented for, neutron multiplication in a sphere: the 1/√N law, dimension, importance sampling for shielding, Metropolis and the Ising model, diffusion Monte Carlo, lattice QCD, particle-physics simulation and Bayesian inference." />
+  <link rel="icon" href="../images/myfavicon.png" type="image/x-icon" />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Tailwind -->
+  <link rel="stylesheet" href="/assets/css/site.min.css">
+
+
+  <!-- Page styles -->
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.12), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.08), transparent);
+    }
+    .dark body, .dark {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.10), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.06), transparent);
+    }
+    .content p { margin-top: .9rem; margin-bottom: .9rem; }
+    .content h1, .content h2, .content h3 { scroll-margin-top: 90px; }
+    .content h1 { font-size: 1.6rem; font-weight: 800; margin-top: 2.2rem; margin-bottom: 1rem; }
+    .content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.6rem; margin-bottom: .6rem; }
+    .content h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.1rem; margin-bottom: .4rem; }
+    .content ol { list-style: decimal; padding-left: 1.25rem; margin: .75rem 0; }
+    .content ul { list-style: disc; padding-left: 1.25rem; margin: .5rem 0; }
+    .content table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    .content table th, .content table td { border: 1px solid rgb(226 232 240); padding: .6rem .75rem; }
+    .dark .content table th, .dark .content table td { border-color: rgb(51 65 85); }
+    .content table thead th { background: rgb(248 250 252); font-weight: 700; }
+    .dark .content table thead th { background: rgb(30 41 59); }
+    .content img { border-radius: .75rem; border: 1px solid rgba(2,6,23,.06); }
+    .dark .content img { border-color: rgba(255,255,255,.12); }
+    pre { border-radius: .75rem; overflow: auto; }
+    .math-display { margin: 1.25rem 0; overflow-x: auto; text-align: center; }
+    .content figure img { width: 100%; height: auto; background: #fff; }
+    .content .table-wrap { overflow-x: auto; }
+    .content table td { vertical-align: top; }
+    .note-box { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: .75rem;
+                border: 1px solid rgba(41,165,135,.35); background: rgba(41,165,135,.06); font-size: .95rem; }
+    .note-box p { margin: .35rem 0; }
+    .note-box ul { margin: .35rem 0; }
+    .note-title { font-weight: 700; color: #1f8a72; margin-bottom: .25rem; }
+    @media (max-width: 640px) { #toTopBtn { right: 1rem; bottom: 1rem; } }
+  </style>
+
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <!-- Prism (code highlighting) - dark theme looks great in both modes -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+</head>
+<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
+
+  <!-- Header / Nav -->
+  <header id="site-header" data-active="blog"></header>
+  <script src="../scripts/header.js"></script>
+
+  <!-- Hero -->
+  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-4">
+    <nav class="text-xs text-slate-500">
+      <a class="hover:text-brand-600" href="../blogs/blogs.html">← Back to Blog</a>
+    </nav>
+    <h1 class="mt-3 text-3xl sm:text-4xl font-black">Integration by Counting Stones</h1>
+    <p class="mt-2 text-lg text-slate-600">The Monte Carlo method, from neutrons in a sphere to quantum fields and data</p>
+    <p class="mt-3 text-sm text-slate-600">By <strong>Janmajay Kumar</strong> · December 2026 · Statistics / Simulation · 38 min read</p>
+  </section>
+
+  <!-- Content -->
+  <main class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-16">
+    <article class="content rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-soft leading-relaxed text-slate-800">
+      <p>How can one perform an integration by counting stones? It sounds like a riddle, but it is a perfectly good way to compute, and an enjoyable one. Let us first see how it works, and only then ask where it came from and why physicists, statisticians and engineers now depend on it.</p>
+      <p>Every number and figure in this post comes from code written for it, mostly in Python with NumPy; the essential parts are shown and the full scripts are linked at the end. Your numbers will differ from mine within the quoted errors.</p>
+
+      <h1 id="stones">Throwing stones at a pond</h1>
+      <p>Imagine a pond with an irregular shore in the middle of a field that measures 10 m by 10 m, so the field has an area of 100 m². There is no formula for the area of the pond. Its shore wanders in and out, and surveying it would take a day. Instead, stand at the edge of the field, close your eyes, and throw stones so that each one is equally likely to land anywhere in the field. Some splash and some land in the grass. Count them. If 230 of 1,000 stones splash, the pond covers about 230/1000 of the field, that is, about 23 m².</p>
+      <figure class="my-6" style="max-width: 30rem; margin-left: auto; margin-right: auto;">
+        <img src="../images/mc-pond.webp" alt="A square field of 100 square metres with an irregular pond in the middle. 1,000 random stones: 230 inside the pond shown as teal dots, 770 on the grass shown as orange dots, giving a pond area of about 23 plus or minus 1.3 square metres." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">A simulated throw of 1,000 stones. 230 land in the pond, so its area is about 23 m². The true area of this pond, computed from its outline, is 23.0 m².</figcaption>
+      </figure>
+      <p>How good is this answer? Each stone is an independent trial that splashes with probability <em>p</em> = (area of pond)/(100 m²). The number of splashes therefore follows a binomial distribution, with standard deviation \(\sqrt{Np(1-p)}\). For <em>N</em> = 1,000 and <em>p</em> = 0.23 this is about 13. So the area is 23 ± 1.3 m². The error falls as \(1/\sqrt{N}\): to halve it we need four times as many stones, and 100,000 stones bring it down to about 0.13 m².</p>
+      <p>Two features of this little experiment are worth noticing, because everything later depends on them. First, the shape of the shore does not matter. A pond with a hundred inlets costs no more than a round one, because each throw asks only one question: did it splash? Second, we have computed an integral. The area of the pond is the integral over the field of a function that equals 1 inside the pond and 0 outside, and we have estimated it by averaging that function over random points. That is integration by counting stones.</p>
+
+      <h2 id="pi">Calculating π by throwing stones</h2>
+      <p>To convince ourselves that the method works, we need a pond whose area we already know. Make the field the unit square and the pond a quarter of a circle of radius 1. Its area is π/4, so a uniformly thrown stone splashes with probability π/4, and counting splashes measures π:</p>
+      <div class="math-display">\[ \begin{aligned} \frac{\pi}{4} &amp;= \int_0^1\!\!\int_0^1 \mathbf{1}\!\left[x^2+y^2 \le 1\right]dx\,dy \\ &amp;= \mathbb{E}\big[\,\mathbf{1}[X^2+Y^2\le 1]\,\big] . \end{aligned} \]</div>
+      <figure class="my-6" style="max-width: 26rem; margin-left: auto; margin-right: auto;">
+        <img src="../images/mc-circle.webp" alt="1000 random points in the unit square: 772 inside the quarter circle, coloured teal, and 228 outside, coloured orange, giving pi approximately 3.088." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">1,000 points. The estimate 3.088 is one standard error (0.053) below π.</figcaption>
+      </figure>
+<pre><code class="language-python">import numpy as np
+rng = np.random.default_rng(20261205)
+
+def pi_estimate(n):
+    xy = rng.random((n, 2))
+    p = ((xy**2).sum(axis=1) &lt;= 1.0).mean()
+    return 4*p, 4*np.sqrt(p*(1 - p)/n)   # estimate, error</code></pre>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>N</th><th>Estimate</th><th>Standard error</th><th>Actual error</th></tr></thead>
+        <tbody>
+          <tr><td>10<sup>2</sup></td><td>3.1200</td><td>0.166</td><td>−0.022</td></tr>
+          <tr><td>10<sup>4</sup></td><td>3.1096</td><td>0.017</td><td>−0.032</td></tr>
+          <tr><td>10<sup>6</sup></td><td>3.1431</td><td>0.0016</td><td>+0.0015</td></tr>
+          <tr><td>10<sup>7</sup></td><td>3.1410</td><td>0.0005</td><td>−0.0006</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The actual errors are of the size the standard errors predict. At 10<sup>4</sup> the estimate is two standard errors low, which should happen in about one run in twenty, and it did. Repeating the whole calculation many times at each <em>N</em> shows the 1/√<em>N</em> law directly:</p>
+      <figure class="my-6">
+        <img src="../images/mc-convergence.webp" alt="Log-log plot: RMS error of the Monte Carlo estimate of pi against number of samples, falling on a line of slope minus one half." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">RMS error over repeated runs. The fitted slope is −0.4998; the theory says −1/2.</figcaption>
+      </figure>
+      <p>As a way to compute π this is poor: four more digits cost a hundred million times more points. As a way to compute the volume of a complicated region it is excellent, and it is how the volume of an irregular detector or the geometric acceptance of a spectrometer is computed in practice.</p>
+
+      <h2 id="expectation">What we have actually done</h2>
+      <p>Let us say this in general, since the same structure will appear in every problem that follows. Let <em>X</em> be a random variable with density <em>p</em> (the landing point of a stone; later, the whole sequence of random numbers that makes up the history of a particle) and <em>f</em> a function of it (1 for a splash, 0 otherwise; later, any quantity we score). The quantity we want is an expectation,</p>
+      <div class="math-display">\[ I = \mathbb{E}_p[f(X)] = \int f(x)\,p(x)\,dx , \]</div>
+      <p>and the estimate from <em>N</em> independent samples \(x_i \sim p\) is the sample mean</p>
+      <div class="math-display">\[ \hat I_N = \frac{1}{N}\sum_{i=1}^{N} f(x_i) . \]</div>
+      <p>Two properties follow at once. By linearity of expectation, \(\mathbb{E}[\hat I_N] = I\) for every <em>N</em>; the estimator is unbiased. Because the samples are independent, their variances add:</p>
+      <div class="math-display">\[ \begin{aligned} \mathrm{Var}(\hat I_N) &amp;= \frac{1}{N^2}\sum_{i=1}^{N}\mathrm{Var}\,f(x_i) = \frac{\sigma^2}{N}, \\ \sigma^2 &amp;= \mathrm{Var}_p[f(X)] . \end{aligned} \]</div>
+      <p>If σ² is finite, the central limit theorem says that \(\hat I_N\) is approximately Gaussian about <em>I</em>, and \(\hat I_N \pm s/\sqrt{N}\), with <em>s</em> the sample standard deviation of the \(f(x_i)\), is a 68% confidence interval. The calculation provides its own error bar, from the same samples, at no extra cost. Notice the condition: σ² must be finite. We will meet a case where it is not.</p>
+
+
+      <h1 id="neutron-problem">The real origin: a neutron in a sphere</h1>
+      <p>This method is widely known as Monte Carlo simulation. Estimating the areas of ponds, however, is not how it came about. The real story of its development is far more fascinating. The method was invented in the 1940s to answer a question about neutrons that the best physicists of the time could not answer with equations, and almost every idea in the rest of this post grew out of that question or out of physical problems like it: shielding, the equation of state of a liquid, the ground state of a quantum system, the vacuum of quantum chromodynamics. Let us follow the story from the beginning, with the physics and the mathematics together, and then see how the same ideas came to run detector simulations at CERN, Bayesian inference in data science, and much else.</p>
+
+      <p>In 1946 a group of physicists at Los Alamos needed to know how neutrons multiply in a sphere of fissile material. They knew the equation that governs the neutrons, and they knew the cross-sections, at least roughly. What they could not do was solve the equation for any geometry that mattered. The way out, proposed by Stanisław Ulam and worked out by John von Neumann, was to stop trying to solve the equation and instead imitate the neutrons: follow one neutron at a time, let random numbers decide what happens to it at each step, and count the outcomes. That procedure became the Monte Carlo method.</p>
+      <p>A neutron in a block of uranium travels in a straight line until it hits a nucleus. Then one of three things happens: it scatters and flies off in a new direction, it is captured, or it causes a fission that releases two or three new neutrons. Whether a sphere of the material sustains a chain reaction depends on a competition between fission, which adds neutrons, and capture and escape through the surface, which remove them. Escape depends on geometry: in a small sphere a neutron reaches the surface after a few flights, in a large one it usually collides first. Hence there is a critical size.</p>
+      <p>The neutron population obeys a linear Boltzmann transport equation. Its unknown is the neutron density as a function of position, direction and energy, and it is an integro-differential equation, because neutrons scattered into a direction at one point come from all other directions at that point. For a uniform infinite medium it can be solved. For a finite sphere it can be solved only approximately. The usual approximation, diffusion theory, replaces the transport equation by a diffusion equation, which is accurate when neutrons collide many times before they reach a boundary and the flux is nearly the same in all directions. An assembly a few mean free paths across violates both conditions, so diffusion theory was least reliable where the answers were most needed.</p>
+      <p>Ulam came to the idea from a different direction. Recovering from an illness in 1946, he played solitaire and tried to calculate the chance that a game would come out. The combinatorics were hopeless; laying out a hundred games and counting the successes was easy. He saw that the same approach would work for neutrons, and with the new electronic computers it could be done on a large scale. He described the idea to von Neumann, and in March 1947 von Neumann sent Robert Richtmyer, the head of the Theoretical Division, a detailed plan. It considered a spherical core of fissile material inside a shell of reflecting material and followed each neutron through flights and collisions, with random numbers making every decision. Each neutron was to be represented by a punched card carrying its position, direction, velocity and time. The question was the multiplication rate: how many neutrons are present some time after a given number have started? The first such calculations ran on ENIAC in 1948, programmed in large part by Klara von Neumann. Nicholas Metropolis suggested the name, after the casino in Monaco, and the first paper under that title, by Metropolis and Ulam, appeared in 1949.</p>
+      <p>Statistical sampling was not new. Buffon's needle problem of 1777 is a sampling estimate of π, and in the 1930s Enrico Fermi, in Rome, worked out neutron-moderation problems by sampling, without publishing the method. At Los Alamos he built a small mechanical device, later called the FERMIAC, that traced neutron paths on a scale drawing of a reactor, with the random choices set by hand. What changed in 1947 was the scale: a computer could follow thousands of histories, and that turned a curiosity into a method.</p>
+
+      <h1 id="one-neutron">Following one neutron</h1>
+      <p>To imitate a neutron we must know three probability distributions: how far it flies, in which direction, and what happens at the collision. The first comes from a simple argument. Let the probability of a collision within a short distance <em>ds</em> be <em>ds</em>/λ, where λ is the mean free path, independent of how far the neutron has already travelled. If <em>P</em>(<em>s</em>) is the probability of travelling a distance <em>s</em> without a collision, then</p>
+      <div class="math-display">\[ \begin{aligned} P(s + ds) &amp;= P(s)\Big(1 - \frac{ds}{\lambda}\Big) \\ \Longrightarrow\quad \frac{dP}{ds} &amp;= -\frac{P}{\lambda}, \quad P(s) = e^{-s/\lambda} . \end{aligned} \]</div>
+      <p>The free path is exponentially distributed, with density \(e^{-s/\lambda}/\lambda\). The same law holds for any particle whose interactions are independent events: photons in a shield, muons in rock, light in a cloud. For 1 MeV photons in water the attenuation coefficient is 0.0707 cm²/g (NIST XCOM), so λ = 14.14 cm.</p>
+      <p>A computer produces random numbers <em>u</em> uniformly distributed between 0 and 1. How do we turn them into exponentially distributed distances? Von Neumann's letter answered this in general. If <em>F</em> is a distribution function and <em>U</em> is uniform, then \(X = F^{-1}(U)\) has distribution <em>F</em>, because</p>
+      <div class="math-display">\[ P\big(F^{-1}(U) \le x\big) = P\big(U \le F(x)\big) = F(x) . \]</div>
+      <p>For the free path, \(F(s) = 1 - e^{-s/\lambda}\), and solving \(F(s) = u\) gives</p>
+      <div class="math-display">\[ s = -\lambda \ln(1 - u) . \]</div>
+      <p>This one line is in every transport code ever written. In Geant4, each physics process draws its "number of interaction lengths left" as −ln <em>u</em> when a particle is created, and the particle moves until that budget is used up in whatever materials it crosses. A quick check with the photon numbers:</p>
+<pre><code class="language-python">lam = 1/0.07072        # cm: 1 MeV photons in water
+s = -lam*np.log(1.0 - rng.random(10**6))
+print(s.mean(), (s &gt; 10.0).mean())
+# 14.13 cm, 0.4925   (exact: 14.14 cm, 0.4930)</code></pre>
+      <p>The fraction that crosses 10 cm without interacting, 0.4925, agrees with \(e^{-10/14.14} = 0.4930\) within its statistical error of 0.0005.</p>
+      <p>The direction after an isotropic collision needs a little care. Isotropic means that equal areas on the unit sphere are equally likely. The area element is \(d\Omega = \sin\theta\, d\theta\, d\phi = d(\cos\theta)\,d\phi\), so it is μ = cos θ, not θ, that is uniform between −1 and 1, while φ is uniform between 0 and 2π. Sampling θ uniformly would put too many directions near the poles. It is a common error in home-made transport codes, and it does not cause a crash; it only gives wrong answers.</p>
+      <p>The collision itself is a choice among discrete outcomes with known probabilities, made with one more uniform number. For the rest of this section we use the simplest version of von Neumann's problem, the one-speed model found in reactor physics textbooks: a bare sphere of a single material, with all lengths in mean free paths. At each collision the neutron scatters isotropically with probability 0.70, causes a fission with probability 0.20, releasing 2 or 3 neutrons (mean ν = 2.5), and is captured with probability 0.10. These are illustrative model parameters, not data for any real material; a production code such as MCNP, the direct descendant of the Los Alamos work, uses energy-dependent cross-sections from evaluated nuclear data. One history is then:</p>
+<pre><code class="language-python">def isotropic(rng):
+    mu = 2*rng.random() - 1          # cos(theta)
+    phi = 2*np.pi*rng.random()
+    st = np.sqrt(1 - mu**2)
+    return np.array([st*np.cos(phi), st*np.sin(phi), mu])
+
+def history(x, R, rng):
+    """Follow one neutron from position x until it ends."""
+    while True:
+        x = x - np.log(1 - rng.random()) * isotropic(rng)
+        if x @ x &gt; R*R:
+            return "leak", 0
+        u = rng.random()
+        if u &lt; 0.70:
+            continue                 # scattered
+        if u &lt; 0.90:
+            nu = 2 + (rng.random() &lt; 0.5)
+            return "fission", nu      # nu new neutrons at x
+        return "capture", 0</code></pre>
+      <figure class="my-6" style="max-width: 28rem; margin-left: auto; margin-right: auto;">
+        <img src="../images/mc-neutron-tracks.webp" alt="Twelve simulated neutron paths inside a sphere of radius 3 mean free paths, projected onto a plane. Each path is a zigzag of straight flights; four end in fission, one in capture and seven leave the sphere." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">Twelve histories in a sphere of radius 3 mean free paths, projected onto a plane (so some neutrons that leave the sphere appear to end inside the circle). Seven escape, four cause a fission and one is captured.</figcaption>
+      </figure>
+      <p>A word on the random numbers themselves. Von Neumann generated them on ENIAC by the middle-square method: square a ten-digit number and take the middle ten digits as the next one. He knew that a deterministic rule cannot produce truly random numbers and wrote a much-quoted remark to that effect; what matters is that the sequence passes the statistical tests the calculation is sensitive to. The middle-square method soon falls into short cycles, and the linear congruential generators that replaced it have correlations that have produced wrong published results. Modern generators such as PCG64 (NumPy's default), the Mersenne Twister, or the counter-based Philox are adequate for almost any physics application. Determinism is useful: a run can be repeated exactly from its seed. For parallel runs each worker needs its own independent stream (NumPy's <code>SeedSequence.spawn</code>, or Geant4's per-event seeding).</p>
+
+      <h1 id="counting">Counting neutrons</h1>
+      <p>A single history tells us nothing; the information is in the fractions, exactly as with the stones. Take the simplest question we can check exactly: what is the probability that a neutron born at a random point in the sphere escapes before its first collision? For each neutron, record 1 if it escapes and 0 if not. The fraction of ones is our estimate. For this question there is a closed-form answer (with <em>R</em> in mean free paths),</p>
+      <div class="math-display">\[ P_{\text{esc}}(R) = \frac{3}{8R^3}\Big[\,2R^2 - 1 + (1+2R)\,e^{-2R}\Big] , \]</div>
+      <p>and with 2 × 10<sup>6</sup> neutrons for each radius:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>R (mfp)</th><th>Monte Carlo</th><th>Exact</th></tr></thead>
+        <tbody>
+          <tr><td>0.5</td><td>0.70749 ± 0.00032</td><td>0.70728</td></tr>
+          <tr><td>1</td><td>0.52687 ± 0.00035</td><td>0.52725</td></tr>
+          <tr><td>2</td><td>0.33224 ± 0.00033</td><td>0.33242</td></tr>
+          <tr><td>4</td><td>0.18171 ± 0.00027</td><td>0.18166</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The agreement tests the sampling of positions, directions and path lengths together; any of the errors mentioned above would show up here. Always check a Monte Carlo code against a case with a known answer before trusting it with an unknown one. Notice also that an escaping neutron is a splash. Each history is a stone thrown into the space of all possible histories, and the error bars follow from the same binomial law as before.</p>
+
+      <h1 id="critical">The critical size</h1>
+      <p>Now we can answer the question von Neumann asked. Define the multiplication factor <em>k</em> as the number of fission neutrons produced in one generation per neutron of the previous generation. If <em>k</em> &lt; 1 the chain dies out, if <em>k</em> &gt; 1 it grows exponentially, and <em>k</em> = 1 defines the critical radius.</p>
+      <p>There is a subtlety. <em>k</em> depends on where the neutrons start, because a neutron born near the surface is more likely to escape, and the right starting distribution is itself unknown: it is the distribution of fission sites in a self-sustaining chain. The solution is to let the physics find it. Start with neutrons spread uniformly, follow one generation, use the fission sites as the birthplaces of the next generation, and repeat. This is the power method for the largest eigenvalue of an operator, carried out by sampling: after a few generations the fission source settles into the fundamental mode and each generation gives an estimate of <em>k</em>, the eigenvalue. Production criticality codes work this way. With 20,000 neutrons per generation, 20 discarded generations and 80 averaged ones:</p>
+<pre><code class="language-python">src = uniform_in_sphere(20_000, R, rng)
+ks = []
+for g in range(100):
+    # fission sites, one entry per new neutron
+    sites, _ = generation(src, R, rng)
+    if g &gt;= 20:
+        ks.append(len(sites) / len(src))
+    src = sites[rng.integers(0, len(sites), 20_000)]</code></pre>
+      <figure class="my-6">
+        <img src="../images/mc-neutron-k.webp" alt="Multiplication factor k against sphere radius. Monte Carlo points rise from 0.56 at 1.5 mean free paths to 1.46 at 8, crossing 1 at 3.17. The diffusion theory curve lies below the Monte Carlo points for small radii and crosses 1 at 3.35." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">Transport by Monte Carlo against diffusion theory. Statistical errors (about 0.001) are smaller than the markers.</figcaption>
+      </figure>
+      <p>A weighted linear fit to runs at <em>R</em> = 3.1, 3.2 and 3.3 gives a critical radius of 3.170 ± 0.002 mean free paths. (The error treats successive generations as independent. They are weakly correlated through the fission source, and production codes check this by grouping generations into batches.)</p>
+      <p>Diffusion theory gives a formula to compare with. In mean-free-path units the diffusion coefficient is <em>D</em> = 1/3 and the absorption probability per collision is 0.3, so the diffusion length is given by \(L^2 = D/\Sigma_a = 10/9\). The multiplication factor of an infinite medium is \(k_\infty = 0.5/0.3 = 5/3\): 0.2 fissions per collision times 2.5 neutrons, divided by 0.3 absorptions per collision. For a bare sphere</p>
+      <div class="math-display">\[ \begin{aligned} k &amp;= \frac{k_\infty}{1 + L^2 B^2}, \\ B &amp;= \frac{\pi}{R + 0.71} , \end{aligned} \]</div>
+      <p>where 0.71 mean free paths is the extrapolation distance at a free surface. Setting <em>k</em> = 1 gives <em>R</em> = 3.35, about 6% larger than the transport result. For large spheres the two agree, because most neutrons collide many times before they reach the surface. For small spheres diffusion theory underestimates <em>k</em>. Closing this gap for realistic assemblies was the purpose of the 1947 calculations.</p>
+
+      <h1 id="dimension">Why the number of dimensions does not matter</h1>
+      <p>Why did sampling succeed where numerical solution of the transport equation was impractical? Write the neutron density as a sum over the number of collisions: neutrons that have not collided, plus those that have collided once, twice, and so on. This is the Neumann series of the integral form of the transport equation. Each collision brings three new variables (the flight distance and two angles in the one-speed model, more with energy), so the term with <em>n</em> collisions is a 3<em>n</em>-dimensional integral. A neutron that collides ten times before it is absorbed or escapes contributes to a 30-dimensional integral. A Monte Carlo history samples the whole series at once, one term per history, and as we have seen, its error is σ/√<em>N</em> whatever the dimension.</p>
+      <p>A grid cannot do this. The midpoint rule with spacing <em>h</em> has error of order <em>h</em>² for a smooth integrand. With <em>N</em> points in <em>d</em> dimensions, \(h \propto N^{-1/d}\), so</p>
+      <div class="math-display">\[ \varepsilon_{\text{grid}} \propto N^{-2/d}, \qquad \varepsilon_{\text{MC}} = \frac{\sigma}{\sqrt N} . \]</div>
+      <p>A rule of order <em>k</em> gives \(N^{-k/d}\): better rules move the crossover to higher dimensions but do not remove it. A test, integrating \(\exp(-\lVert x\rVert^2)\) over the unit hypercube with 10<sup>6</sup> function evaluations for each method:</p>
+      <figure class="my-6">
+        <img src="../images/mc-dimension.webp" alt="Relative error against dimension for a grid method and Monte Carlo at one million evaluations; grid error rises steeply from 1e-7 at d=2 to 3e-2 at d=10, Monte Carlo stays near 1e-3." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">At d = 2 the grid is more accurate by more than three orders of magnitude; at d = 10 it has 4 points per axis and its error is about 25 times the Monte Carlo standard error. (At d = 1 the grid error is below double-precision rounding and is not shown.)</figcaption>
+      </figure>
+      <p>Look closely and the Monte Carlo error is not quite flat: it grows slowly with <em>d</em>. "Independent of dimension" refers to the rate, not the constant σ, and σ can depend on <em>d</em>. For a product integrand \(f = \prod_k g(x_k)\) the relative variance is</p>
+      <div class="math-display">\[ \frac{\sigma^2}{I^2} = \left(\frac{\mathbb{E}[g^2]}{\mathbb{E}[g]^2}\right)^{\!d} - 1 , \]</div>
+      <p>which grows exponentially with <em>d</em>. Here the ratio is 1.0724 per dimension, which predicts a relative standard error at 10<sup>6</sup> samples of 3.9 × 10<sup>−4</sup> at <em>d</em> = 2 and 1.0 × 10<sup>−3</sup> at <em>d</em> = 10, exactly what the simulation gives. Here the growth is mild. For integrands concentrated in a tiny part of a high-dimensional space it is not, and the rest of this post is largely about that problem. Monte Carlo does not abolish the curse of dimensionality; it moves it from the convergence rate into the variance, where a better choice of sampling distribution can reduce it.</p>
+      <p>For smooth integrands in moderate dimensions, one can do better than random points. Quasi-Monte Carlo methods use deterministic low-discrepancy sequences (Halton, Sobol) that fill space more evenly; for integrands of bounded variation the Koksma–Hlawka inequality bounds their error by roughly \((\log N)^d/N\). They are standard in finance and computer graphics. Randomised versions, averaged over random shifts, recover an error estimate.</p>
+
+      <h1 id="exact-parts">Doing part of the work exactly</h1>
+      <p>The estimator for a given quantity is not unique, and different estimators have different variances. Counting the neutrons that cross the surface is one way to estimate leakage. Another is, at every collision, to add the probability that the next flight would leave the sphere, which can be computed from the distances to the surface. The second estimator averages over the randomness of the flight analytically, and it has lower variance. Transport codes offer several such estimators (collision, track-length, next-event), and choosing among them matters as much as the number of histories.</p>
+      <p>The π example shows the effect cleanly. Integrating over <em>y</em> exactly turns the two-dimensional indicator into a one-dimensional function:</p>
+      <div class="math-display">\[ \begin{aligned} \frac{\pi}{4} &amp;= \int_0^1 \sqrt{1-x^2}\,dx \\ &amp;= \mathbb{E}\big[\sqrt{1-U^2}\,\big], \quad U \sim U(0,1) . \end{aligned} \]</div>
+      <p>Using \(\mathbb{E}[1-U^2] = 2/3\), the variances per sample of the two estimators of π are</p>
+      <div class="math-display">\[ \begin{aligned} \mathrm{Var}_{\text{hit-or-miss}} &amp;= 16\,\frac{\pi}{4}\Big(1-\frac{\pi}{4}\Big) \approx 2.697, \\ \mathrm{Var}_{\text{mean}} &amp;= \frac{32}{3}-\pi^2 \approx 0.797 . \end{aligned} \]</div>
+<pre><code class="language-python">u = rng.random(10**6)
+f = 4*np.sqrt(1 - u**2)
+print(f.mean(), f.std()/np.sqrt(len(f)))
+# 3.14262, standard error 0.00089</code></pre>
+      <p>With 10<sup>6</sup> samples each, hit-or-miss gives 3.14161 ± 0.00164 and the integrated version 3.14262 ± 0.00089: the same accuracy for 3.4 times fewer samples. The general statement is the Rao–Blackwell theorem: replacing an estimator by its conditional expectation given part of the randomness never increases the variance. In practice: integrate analytically whatever can be integrated, and sample only the rest.</p>
+
+      <h1 id="shielding">Rare events: shielding and importance sampling</h1>
+      <p>The next problem from the early years was shielding. How many neutrons or gamma rays get through a thick wall of concrete or water? The answer may be one in a billion, and that one matters. If we follow particles as nature does, almost every history ends deep inside the shield, and we learn nothing about the few that cross.</p>
+      <p>Here is a model problem. Particles enter a slab perpendicularly. At each collision a particle scatters isotropically with probability 0.5 and is absorbed otherwise; lengths are in mean free paths. Following the physics as it is, the "analog" simulation, with 10<sup>7</sup> particles per thickness:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Thickness (mfp)</th><th>Analog, 10<sup>7</sup> particles</th><th>Biased, 10<sup>6</sup> particles</th></tr></thead>
+        <tbody>
+          <tr><td>5</td><td>(1.2907 ± 0.0036) × 10<sup>−2</sup></td><td>(1.2923 ± 0.0015) × 10<sup>−2</sup></td></tr>
+          <tr><td>10</td><td>(1.276 ± 0.036) × 10<sup>−4</sup></td><td>(1.2767 ± 0.0033) × 10<sup>−4</sup></td></tr>
+          <tr><td>20</td><td>0 transmitted</td><td>(1.019 ± 0.050) × 10<sup>−8</sup></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>At 20 mean free paths, none of ten million analog particles gets through. Reaching 5% precision would take about 4 × 10<sup>10</sup> of them. The right-hand column comes from changing the game and correcting the score.</p>
+      <p>The general principle is importance sampling. If samples are drawn from a density <em>q</em> instead of the physical <em>p</em>, each sample must carry a weight \(w = p/q\) to keep the average unchanged:</p>
+      <div class="math-display">\[ \begin{aligned} I &amp;= \int f\,p\,dx = \mathbb{E}_q\!\left[f(X)\,w(X)\right], \\ \hat I_N &amp;= \frac{1}{N}\sum_{i=1}^{N} f(x_i)\,w(x_i), \quad x_i \sim q . \end{aligned} \]</div>
+      <p>This is unbiased for any <em>q</em> that is positive wherever \(f p \ne 0\). The variance per sample is</p>
+      <div class="math-display">\[ \mathrm{Var}_q = \int \frac{f(x)^2\,p(x)^2}{q(x)}\,dx \;-\; I^2 , \]</div>
+      <p>and by the Cauchy–Schwarz inequality it is smallest for \(q^* \propto |f|\,p\). For \(f \ge 0\) this choice makes every weighted sample equal to <em>I</em>: zero variance. Of course, normalising \(q^*\) requires knowing <em>I</em>, which is what we wanted to compute. The result is still the right guide: sample where \(|f|p\) is large, in proportion to its size, and make sure <em>q</em> has tails at least as heavy as \(|f|p\).</p>
+      <p>For the shield, the biased simulation does two things. First, it stretches flights that point into the shield and shortens those that point back: the flight distance is drawn with an artificial cross-section \(\Sigma^* = 1 - b\mu\), where μ is the cosine of the angle to the slab normal, and each flight multiplies the weight by the ratio of the true to the biased probability of that flight. This is the exponential transform. Second, it never lets a particle be absorbed; instead it multiplies the weight by the survival probability 0.5 at each collision (implicit capture). Particles whose weight has become negligible are removed by Russian roulette: they are killed with probability 0.9 and otherwise continue with ten times their weight, which leaves the expected score unchanged. The converse operation, splitting a particle into several copies of lower weight as it enters an important region, is the other standard tool. Both were developed at Los Alamos and described by Kahn and Harris in 1951; MCNP, FLUKA and Geant4 all provide them.</p>
+      <p>The strength of the bias matters, as the variance formula predicts. With 2 × 10<sup>5</sup> particles through 20 mean free paths, <em>b</em> = 0.5 gives a relative error of 28%, <em>b</em> = 0.85 gives 7%, and <em>b</em> = 0.95 gives 14% again. Too little bias and transmitted particles are still rare; too much, and the weights become wildly different from one history to the next, which inflates the variance. Pushed further, the variance of the weights can become infinite, which brings us to a warning.</p>
+
+      <h2 id="infinite-variance">When the error bar lies</h2>
+      <p>The error bar \(s/\sqrt{N}\) assumes a finite variance. A finite mean does not guarantee it. Consider</p>
+      <div class="math-display">\[ \begin{aligned} I &amp;= \int_0^1 x^{-3/4}\,dx = 4, \\ \mathbb{E}\big[f(U)^2\big] &amp;= \int_0^1 x^{-3/2}\,dx = \infty . \end{aligned} \]</div>
+      <p>The estimator is unbiased and converges, by the law of large numbers. But the values of <em>f</em> have a power-law tail, \(P(f &gt; t) = t^{-4/3}\), and the central limit theorem does not apply. For a tail exponent α between 1 and 2 the generalised central limit theorem gives an error falling as \(N^{-(1-1/\alpha)}\), here \(N^{-1/4}\). Worse, the sample standard deviation is dominated by the largest value seen so far, so the reported error bar is systematically too small. Repeating the calculation many times at each <em>N</em>:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>N</th><th>Median |error|</th><th>Median reported error</th><th>Within ±2 reported errors</th></tr></thead>
+        <tbody>
+          <tr><td>10<sup>3</sup></td><td>0.55</td><td>0.34</td><td>65%</td></tr>
+          <tr><td>10<sup>5</sup></td><td>0.17</td><td>0.11</td><td>67%</td></tr>
+          <tr><td>10<sup>7</sup></td><td>0.064</td><td>0.030</td><td>55%</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The median error falls with slope −0.249, against the predicted −1/4, and the nominal 95% intervals contain the true value only 55–73% of the time across all <em>N</em> from 10<sup>2</sup> to 10<sup>7</sup>. Nothing in a single run announces the problem, except that the running estimate of σ jumps whenever an unusually small <em>u</em> is drawn. The cure is to remove the singularity before sampling. Substituting \(x = u^4\) turns the integral into \(\int_0^1 4u^3 \cdot u^{-3}\,du = \int_0^1 4\,du\): every sample returns exactly 4, and the variance is zero. This is importance sampling with the optimal <em>q</em>, found by hand. Integrable singularities are common in physics (Coulomb potentials, \(1/\sqrt{E}\) thresholds, propagators near poles), and they should be handled analytically or absorbed into the sampling density. In a weighted simulation, a useful symptom to watch is the share of the total weight carried by the single largest weight; if it does not shrink as <em>N</em> grows, suspect infinite variance.</p>
+
+      <h2 id="rejection">When the inverse cannot be written down</h2>
+      <p>Inverse-transform sampling needs \(F^{-1}\), and most distributions in physics do not have one in closed form. Von Neumann's letter already described the alternative. Choose a density <em>q</em> that is easy to sample and a constant <em>M</em> with \(p(x) \le M q(x)\) everywhere. Draw <em>x</em> from <em>q</em> and accept it with probability \(p(x)/(Mq(x))\); otherwise draw again. The density of accepted points is proportional to \(q(x) \cdot p(x)/(Mq(x)) = p(x)/M\), which is <em>p</em> after normalisation, and a fraction 1/<em>M</em> of the proposals is accepted. The method is exact and simple, but its efficiency depends on how closely <em>Mq</em> follows <em>p</em>, and in many dimensions the acceptance rate collapses. Geant4 samples the energy of a Compton-scattered photon from the Klein–Nishina cross-section by a combination of the two methods: split the distribution into pieces that can be inverted, pick a piece, and correct with a rejection step.</p>
+
+      <h1 id="statmech">From particles to states: statistical mechanics</h1>
+      <p>In 1953 Metropolis, Arianna and Marshall Rosenbluth, and Augusta and Edward Teller turned the method to a different kind of problem: the equation of state of a dense fluid, modelled as a system of hard disks in two dimensions. Here nothing travels. The question is an equilibrium average over configurations,</p>
+      <div class="math-display">\[ \begin{aligned} \langle A \rangle &amp;= \frac{1}{Z}\sum_{x} A(x)\, e^{-\beta E(x)}, \\ Z &amp;= \sum_x e^{-\beta E(x)} , \end{aligned} \]</div>
+      <p>over all positions of all particles. Sampling configurations uniformly and weighting them by the Boltzmann factor fails completely: almost all random configurations have overlapping particles or enormous energies, and their weight is zero for practical purposes. We want to sample directly from \(e^{-\beta E}/Z\), but <em>Z</em> is a sum over exponentially many states that nobody can compute.</p>
+      <p>The solution in the 1953 paper is to construct a random walk through configuration space whose long-run distribution is the Boltzmann distribution, and which only ever needs ratios of probabilities, in which <em>Z</em> cancels. Let \(T(x \to x')\) be the probability that the walk moves from <em>x</em> to <em>x</em>′. A distribution π is stationary if one step leaves it unchanged, \(\sum_x \pi(x)\,T(x \to x') = \pi(x')\). A sufficient condition is detailed balance,</p>
+      <div class="math-display">\[ \pi(x)\,T(x \to x') = \pi(x')\,T(x' \to x) , \]</div>
+      <p>since summing both sides over <em>x</em> and using \(\sum_x T(x' \to x) = 1\) gives stationarity. Physically, detailed balance says that in equilibrium every process is balanced by its reverse, the same condition that holds for real molecular collisions. If in addition the walk can reach every state (irreducibility) and does not cycle (aperiodicity), averages along the walk converge to averages over π from any starting point.</p>
+      <p>The Metropolis algorithm, generalised by Hastings in 1970, proposes a move from a distribution \(q(x' \mid x)\) and accepts it with probability</p>
+      <div class="math-display">\[ A(x \to x') = \min\!\left(1, \frac{\pi(x')\,q(x \mid x')}{\pi(x)\,q(x' \mid x)}\right) . \]</div>
+      <p>To see that it satisfies detailed balance for a symmetric proposal, suppose \(\pi(x') \le \pi(x)\). The flow from <em>x</em> to <em>x</em>′ is \(\pi(x)\,q\,\pi(x')/\pi(x) = \pi(x')\,q\). The reverse move is always accepted, so the flow back is \(\pi(x')\,q\) too. For the Boltzmann distribution the rule is \(A = \min(1, e^{-\beta\,\Delta E})\): moves that lower the energy are always accepted, and moves that raise it by Δ<em>E</em> are accepted with probability \(e^{-\beta\Delta E}\). That is how thermal fluctuations look from the point of view of one degree of freedom.</p>
+
+      <h2 id="ising">The Ising model</h2>
+      <p>The standard test is the two-dimensional Ising model: spins \(s_i = \pm1\) on a square lattice with energy \(E = -J\sum_{\langle ij\rangle} s_i s_j\). It orders below \(T_c = 2/\ln(1+\sqrt2) \approx 2.269\,J/k_B\), and Onsager's exact solution gives the spontaneous magnetisation, so every result can be checked. A spin's acceptance probability depends only on its four neighbours, so all spins of one colour on a checkerboard can be updated at once without violating detailed balance:</p>
+<pre><code class="language-python">def metropolis_sweep(spins, beta, rng):
+    L = spins.shape[0]
+    ii, jj = np.indices((L, L))
+    for colour in (0, 1):        # checkerboard sublattices
+        mask = (ii + jj) % 2 == colour
+        nb = (np.roll(spins, 1, 0) + np.roll(spins, -1, 0) +
+              np.roll(spins, 1, 1) + np.roll(spins, -1, 1))
+        dE = 2*spins*nb          # cost of a flip, J = 1
+        p_acc = np.exp(-beta*np.clip(dE, 0, None))
+        accept = rng.random((L, L)) &lt; p_acc
+        spins[accept &amp; mask] *= -1</code></pre>
+      <figure class="my-6">
+        <img src="../images/mc-ising.webp" alt="Top: average absolute magnetisation of a 48 by 48 Ising lattice against temperature, matching the Onsager exact curve below Tc and rounded near Tc. Bottom: integrated autocorrelation time on a log scale, peaking at over 100 sweeps near Tc." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">48 × 48 lattice, 1,500 equilibration and 4,000 measurement sweeps per temperature. Top: simulation against the exact infinite-lattice result. Bottom: integrated autocorrelation time of |m|.</figcaption>
+      </figure>
+      <p>Below <em>T</em><sub>c</sub> the simulation agrees with Onsager's result to about one part in a thousand; at <em>T</em> = 2.0 it gives 0.9104 ± 0.0007 against 0.9113. Near <em>T</em><sub>c</sub> it deviates, and the deviation contains physics. A finite lattice cannot have a diverging correlation length, so at <em>T</em><sub>c</sub> the magnetisation does not vanish but decreases with lattice size as \(\langle|m|\rangle \propto L^{-\beta/\nu}\), with β/ν = 1/8 for the 2D Ising model. At <em>T</em><sub>c</sub>, with 40,000 measurement sweeps for each size:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>L</th><th>⟨|m|⟩ at T<sub>c</sub></th><th>τ<sub>int</sub> (sweeps)</th></tr></thead>
+        <tbody>
+          <tr><td>8</td><td>0.7760 ± 0.0026</td><td>3.2</td></tr>
+          <tr><td>16</td><td>0.7169 ± 0.0043</td><td>10.4</td></tr>
+          <tr><td>32</td><td>0.6642 ± 0.0076</td><td>40.5</td></tr>
+          <tr><td>64</td><td>0.6108 ± 0.0113</td><td>123</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>A weighted fit of \(\ln\langle|m|\rangle\) against \(\ln L\) gives β/ν = 0.114 ± 0.006, within two standard errors of the exact 0.125; the remaining difference is consistent with corrections to scaling, which are largest for the smallest lattices. This finite-size scaling is how critical exponents are measured for models nobody can solve exactly. The finite size of the simulation is used as a measurement variable rather than treated as a nuisance.</p>
+      <p>The last column shows the price of a Markov chain. Successive configurations are correlated, and the variance of a mean over <em>N</em> correlated measurements is</p>
+      <div class="math-display">\[ \begin{aligned} \mathrm{Var}(\bar m) &amp;= \frac{\sigma_m^2}{N}\Big[1 + 2\sum_{k=1}^{N-1}\Big(1-\frac{k}{N}\Big)\rho_k\Big] \\ &amp;\approx \frac{2\,\tau_{\text{int}}}{N}\,\sigma_m^2 , \end{aligned} \]</div>
+      <p>with \(\rho_k\) the autocorrelation at lag <em>k</em> and \(\tau_{\text{int}} = \tfrac12 + \sum_{k\ge1}\rho_k\). The chain is worth \(N/(2\tau_{\text{int}})\) independent samples. On the 64 × 64 lattice, 40,000 sweeps are worth about 160 independent measurements, and treating them as independent would understate the error by a factor of 16. Near <em>T</em><sub>c</sub>, τ grows as \(L^z\); these small lattices give an effective <em>z</em> ≈ 1.8, approaching the asymptotic value of about 2.17 for local updates. Near the critical point the system consists of large correlated domains, and flipping one spin at a time changes them very slowly. The remedy lies in the algorithm, since the physics fixes only the equilibrium distribution and not how we move through it. Cluster algorithms (Swendsen and Wang, 1987; Wolff, 1989) build clusters of aligned spins with a probability chosen to satisfy detailed balance and flip whole clusters at once, which reduces <em>z</em> to well below 1.</p>
+
+      <h1 id="quantum">Quantum mechanics as a branching random walk</h1>
+      <p>The Metropolis–Ulam paper of 1949 records an observation of Fermi's that connects the neutron problem to quantum mechanics. Write the Schrödinger equation in imaginary time, τ = <em>it</em>/ħ, and shift the energy by a constant <em>E</em><sub>T</sub>:</p>
+      <div class="math-display">\[ \frac{\partial \psi}{\partial \tau} = \frac{\hbar^2}{2m}\nabla^2 \psi - \big(V(x) - E_T\big)\,\psi . \]</div>
+      <p>The first term is a diffusion equation. The second term makes ψ grow where \(V &lt; E_T\) and decay where \(V &gt; E_T\). Read ψ as the density of a population of walkers. Each walker takes Gaussian random steps, and in each short time step it is copied or removed with probability set by \(V - E_T\): a branching random walk, just like the neutron chain, with the potential playing the role of fission and capture. Expanding ψ in eigenstates, each component evolves as \(e^{-(E_n - E_T)\tau}\). At long times only the ground state survives, and the population is stable only when \(E_T = E_0\). Finding the ground-state energy is therefore the same problem as finding a critical reactor: adjust a parameter until the population neither grows nor dies.</p>
+<pre><code class="language-python"># harmonic oscillator, hbar = m = omega = 1, V = x^2/2
+x, ET = rng.normal(0, 1, 4000), 0.5
+for step in range(12_000):
+    x = x + np.sqrt(dt) * rng.standard_normal(len(x))
+    w = np.exp(-(0.5*x**2 - ET) * dt)   # branching weight
+    copies = (w + rng.random(len(x))).astype(int)
+    x = np.repeat(x, copies)          # 0, 1, 2 ... copies
+    # steer E_T to keep the population near 4000
+    ET += 0.1 * np.log(4000 / len(x))</code></pre>
+      <p>With time step 0.01, averaging <em>E</em><sub>T</sub> after equilibration gives \(E_0 = 0.4990 \pm 0.0015\), against the exact 1/2. The walkers are distributed as ψ<sub>0</sub> itself, not as |ψ<sub>0</sub>|²: their variance comes out at 0.98, close to the value 1 for a density proportional to \(e^{-x^2/2}\), where |ψ<sub>0</sub>|² would give 1/2.</p>
+      <p>Anderson turned this into a practical method in 1975, and in 1980 Ceperley and Alder used it to compute the energy of the homogeneous electron gas with an accuracy no other method could match. Their numbers are built into the exchange–correlation functionals of density functional theory, so a large part of computational chemistry and materials science rests on that Monte Carlo calculation. For more than one electron, a fundamental difficulty appears: a fermion wave function changes sign, and a negative density cannot be represented by walkers. Sampling with the absolute value and carrying the sign as a weight is possible, but the average sign falls exponentially with the number of particles and the inverse temperature, and the statistical error grows correspondingly. This fermion sign problem is one of the central unsolved problems of computational physics. In practice it is controlled by approximations such as fixing the nodes of the wave function.</p>
+
+      <h2 id="lattice">Path integrals and the strong force</h2>
+      <p>Feynman's path integral gives quantum mechanics a sum over histories, weighted by \(e^{iS/\hbar}\). The oscillating phase makes it impossible to sample. In imaginary time the weight becomes \(e^{-S_E/\hbar}\), with \(S_E\) the Euclidean action, which is positive: a quantum field theory in imaginary time is mathematically a statistical-mechanics system in one more dimension, and Metropolis sampling applies. Wilson formulated quantum chromodynamics on a space-time lattice in 1974, and in 1980 Creutz used Monte Carlo simulations of a lattice gauge theory to give the first numerical evidence for confinement. Quark fields complicate the picture, because integrating them out leaves a determinant that couples every point of the lattice to every other. Hybrid Monte Carlo (Duane, Kennedy, Pendleton and Roweth, 1987) handles this. It introduces fictitious momenta, moves the whole field configuration along a trajectory of Hamiltonian dynamics, and corrects the integration error with a single Metropolis accept/reject step at the end. Lattice QCD now computes hadron masses at the percent level and the hadronic contributions to the muon's anomalous magnetic moment.</p>
+
+      <h1 id="particle-physics">Particle physics: the same histories at higher energy</h1>
+      <p>Particle physics came to Monte Carlo later and now depends on it completely. A simulated LHC collision begins with the hard scattering, sampled from matrix elements and parton distribution functions. The outgoing quarks and gluons then radiate further partons in a parton shower. The probability that a parton evolves from one scale to a lower one without emitting is the Sudakov factor, \(\Delta = \exp\!\big(-\!\int \text{(emission rate)}\big)\). It is the same survival law as the free path of a neutron, and the next emission scale is drawn the same way, by solving Δ = <em>u</em>. When the emission rate cannot be integrated in closed form, event generators such as Pythia, Herwig and Sherpa use the veto algorithm, which is rejection sampling applied to this survival process. Hadronisation models then turn partons into hadrons.</p>
+      <p>The generated particles then pass through a simulated detector. Detector simulation began with EGS at SLAC and GEANT at CERN, whose first version was written in 1974, and continues in Geant4. A Geant4 simulation is von Neumann's neutron history with many particle types and many physical processes. Each particle is tracked step by step; at each step every process proposes a distance to its next interaction, sampled from the exponential law; the shortest proposal, or the boundary of the current volume if it is closer, sets the step; the interaction produces secondary particles, which are tracked in turn. Running the full chain of event generator, detector simulation and reconstruction on simulated events is how experiments learn their efficiencies, resolutions and backgrounds.</p>
+      <p>Statistics in particle physics uses Monte Carlo in another way. When the distribution of a test statistic is not known analytically, it is generated by simulating the experiment many times under the background-only hypothesis. These pseudo-experiments give discovery significances and look-elsewhere corrections, and they are how Feldman–Cousins confidence intervals are constructed.</p>
+
+      <h1 id="statistics">Statistics and data science</h1>
+      <p>The algorithms built for physics turned out to be what statistics needed. In Bayesian inference the posterior distribution is the likelihood times the prior divided by the evidence, an integral as intractable as a partition function. The Metropolis algorithm needs only ratios of posterior densities, in which the evidence cancels. Consider fifty muon decay times generated with the true lifetime τ = 2.197 µs. With a flat prior on τ &gt; 0, the log-posterior is \(-n\ln\tau - \sum_i t_i/\tau\) up to a constant:</p>
+<pre><code class="language-python"># t: array of the 50 decay times (µs)
+def log_post(tau):
+    if tau &lt;= 0:
+        return -np.inf
+    return -len(t)*np.log(tau) - t.sum()/tau
+
+chain, cur = [], 2.0
+for _ in range(60_000):
+    prop = cur + 0.6*rng.standard_normal()
+    if np.log(rng.random()) &lt; log_post(prop) - log_post(cur):
+        cur = prop
+    chain.append(cur)
+posterior = np.array(chain[5_000:])     # drop burn-in</code></pre>
+      <p>The chain accepts 49% of proposals and has \(\tau_{\text{int}} \approx 2.5\), so its 55,000 retained samples are worth about 11,000 independent draws. It gives a posterior mean of 2.08 µs and a 68% credible interval of [1.78, 2.37] µs. Here the exact posterior is known (τ follows an inverse-gamma distribution with shape <em>n</em> − 1), and its 68% interval is also [1.78, 2.37] µs. The true lifetime lies inside; the maximum-likelihood estimate from these fifty decays, 1.99 µs, is 0.7 standard deviations low.</p>
+      <p>The proposal width of 0.6 µs was chosen to be comparable to the posterior width. Much smaller steps are almost always accepted but explore slowly; much larger ones are almost always rejected. In <em>d</em> dimensions the optimal step of a random-walk Metropolis sampler shrinks as \(d^{-1/2}\), and the number of steps needed grows accordingly, so the method becomes impractical for models with hundreds of parameters. Hybrid Monte Carlo, renamed Hamiltonian Monte Carlo, crossed over from lattice QCD to solve exactly this problem: it uses the gradient of the log-posterior to make long moves that are still accepted with high probability. It is the engine of Stan and PyMC. Whatever the sampler, run several chains from dispersed starting points, compare their within-chain and between-chain variances (the Gelman–Rubin statistic \(\hat R\)), and report effective sample sizes.</p>
+
+      <h2 id="bootstrap">The bootstrap</h2>
+      <p>Frequentist statistics has its own Monte Carlo method. The sampling distribution of a statistic, a median for example, depends on the unknown population distribution <em>F</em>. Efron's bootstrap (1979) replaces <em>F</em> by the empirical distribution of the data, which puts mass 1/<em>n</em> on each observation, and computes the sampling distribution under that substitute by simulation. Sampling from the empirical distribution simply means drawing <em>n</em> points from the data with replacement:</p>
+<pre><code class="language-python">idx = rng.integers(0, len(data), size=(10_000, len(data)))
+medians = np.median(data[idx], axis=1)
+ci95 = np.percentile(medians, [2.5, 97.5])</code></pre>
+      <p>For 40 observations from a log-normal distribution this gives a median of 3.49 with a 95% interval of [2.82, 4.62]. The interval misses the true median, <em>e</em> ≈ 2.72, because this sample came out high. Is that bad luck or a bad method? That is again a Monte Carlo question. Repeating the whole procedure on 1,000 independent data sets, the 95% intervals contained the true median 93.9% of the time (± 0.7%) and the 68% intervals 66.3% of the time (± 1.5%). The slight under-coverage at small <em>n</em> is a known property of the simple percentile interval, which bias-corrected (BCa) intervals reduce. The bootstrap works for smooth statistics such as means, medians and correlation coefficients. It fails for statistics that depend on the extremes of the sample, such as the maximum, because the empirical distribution says nothing about what lies beyond the largest observation.</p>
+
+      <h2 id="ml">Further afield</h2>
+      <p>The same ideas appear throughout computing. Simulated annealing (Kirkpatrick, Gelatt and Vecchi, 1983) runs the Metropolis algorithm on a cost function while lowering the temperature slowly, borrowing the physics of annealing metals for combinatorial optimisation. Stochastic gradient descent, the workhorse of machine learning, estimates the gradient of an average loss from a random mini-batch: a Monte Carlo estimate with σ/√<em>N</em> error, where the noise is tolerable and even useful. Variational inference and diffusion-based generative models are trained on Monte Carlo estimates of expectations. Uncertainty propagation in engineering and climate models samples the uncertain inputs and runs the model on each sample. And photorealistic rendering in film solves the light-transport equation by tracing random light paths, with importance sampling of reflections: the mathematics of a neutron history, applied to photons in a scene.</p>
+
+      <h1 id="checklist">Rules that hold everywhere</h1>
+      <ol>
+        <li>Report a statistical error with every result, computed from the samples.</li>
+        <li>Check that the error falls as \(1/\sqrt{N}\) when <em>N</em> increases. A slower decrease, a sample variance that jumps, or a single weight that dominates the total all point to heavy tails or infinite variance.</li>
+        <li>For correlated samples (Markov chains, criticality generations), measure \(\tau_{\text{int}}\) and use the effective sample size.</li>
+        <li>Validate the code on a case with a known answer (a limit, an exact solution, a simpler model) before trusting the general case.</li>
+        <li>Keep statistical and systematic uncertainties separate. More samples reduce the first and do nothing for a wrong cross-section, model or prior.</li>
+        <li>Record seeds, generator, software versions and sample sizes, and give parallel workers independent random streams.</li>
+      </ol>
+      <p>The scripts that produced every number and figure in this post are in <a href="monte-carlo-code.zip">monte-carlo-code.zip</a>.</p>
+      <p>Part 2, <a href="monte-carlo-finance.html">Pricing by Counting Paths</a>, follows the method into quantitative finance, with C++ examples: option pricing, quasi-Monte Carlo, Greeks, stochastic volatility, early exercise and risk.</p>
+
+      <h1 id="references">References and further reading</h1>
+      <ul>
+        <li>N. Metropolis and S. Ulam, "The Monte Carlo method", <em>Journal of the American Statistical Association</em> 44 (1949) 335.</li>
+        <li>N. Metropolis, "The beginning of the Monte Carlo method", <em>Los Alamos Science</em> 15 (1987) 125; R. Eckhardt, "Stan Ulam, John von Neumann, and the Monte Carlo method", <em>ibid.</em> 131. The second reproduces von Neumann's 1947 letter to Richtmyer.</li>
+        <li>J. von Neumann, "Various techniques used in connection with random digits", and H. Kahn and T. E. Harris, "Estimation of particle transmission by random sampling", both in <em>Monte Carlo Method</em>, National Bureau of Standards Applied Mathematics Series 12 (1951).</li>
+        <li>N. Metropolis, A. W. Rosenbluth, M. N. Rosenbluth, A. H. Teller and E. Teller, "Equation of state calculations by fast computing machines", <em>Journal of Chemical Physics</em> 21 (1953) 1087.</li>
+        <li>W. K. Hastings, "Monte Carlo sampling methods using Markov chains and their applications", <em>Biometrika</em> 57 (1970) 97.</li>
+        <li>L. Onsager, "Crystal statistics. I.", <em>Physical Review</em> 65 (1944) 117.</li>
+        <li>R. H. Swendsen and J.-S. Wang, <em>Physical Review Letters</em> 58 (1987) 86; U. Wolff, <em>Physical Review Letters</em> 62 (1989) 361.</li>
+        <li>J. B. Anderson, "A random-walk simulation of the Schrödinger equation: H<sub>3</sub><sup>+</sup>", <em>Journal of Chemical Physics</em> 63 (1975) 1499; D. M. Ceperley and B. J. Alder, "Ground state of the electron gas by a stochastic method", <em>Physical Review Letters</em> 45 (1980) 566.</li>
+        <li>M. Creutz, "Monte Carlo study of quantized SU(2) gauge theory", <em>Physical Review D</em> 21 (1980) 2308.</li>
+        <li>S. Duane, A. D. Kennedy, B. J. Pendleton and D. Roweth, "Hybrid Monte Carlo", <em>Physics Letters B</em> 195 (1987) 216.</li>
+        <li>B. Efron, "Bootstrap methods: another look at the jackknife", <em>Annals of Statistics</em> 7 (1979) 1.</li>
+        <li>M. E. J. Newman and G. T. Barkema, <em>Monte Carlo Methods in Statistical Physics</em>, Oxford University Press (1999).</li>
+        <li>I. Lux and L. Koblinger, <em>Monte Carlo Particle Transport Methods: Neutron and Photon Calculations</em>, CRC Press (1991).</li>
+        <li>A. B. Owen, <em>Monte Carlo Theory, Methods and Examples</em> (2013), freely available online.</li>
+      </ul>
+
+      <hr class="my-8" />
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <a href="../blogs/blogs.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline"><i class="fa-solid fa-arrow-left"></i> Back to all posts</a>
+        <a href="monte-carlo-finance.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline">Part 2: Pricing by Counting Paths <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-100 bg-white/70">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600">
+      <p>© <span id="year"></span> QED137 Blog | Designed by Janmajay</p>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/QED137" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/in/jkiit/" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cmake.min.js"></script>
+  <script>
+    // mobile menu
+    const btn = document.getElementById('menuBtn');
+    const mm = document.getElementById('mobileMenu');
+    btn && btn.addEventListener('click', () => mm.classList.toggle('hidden'));
+
+    // year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // theme toggle (persisted)
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme-toggle');
+
+      if (localStorage.theme === 'dark' ||
+          (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+
+      toggle?.addEventListener('click', () => {
+        root.classList.toggle('dark');
+        localStorage.theme = root.classList.contains('dark') ? 'dark' : 'light';
+      });
+    })();
+
+    // Back-to-top button
+    (function () {
+      const btn = document.getElementById('toTopBtn');
+      if (!btn) return;
+
+      const SHOW_AT = 300;
+      const toggle = () => {
+        if (window.scrollY > SHOW_AT) {
+          btn.classList.remove('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.add('opacity-100','translate-y-0','pointer-events-auto');
+        } else {
+          btn.classList.add('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.remove('opacity-100','translate-y-0','pointer-events-auto');
+        }
+      };
+      const toTop = () => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      window.addEventListener('scroll', toggle, { passive: true });
+      btn.addEventListener('click', toTop);
+      toggle();
+    })();
+  </script>
+</body>
+</html>

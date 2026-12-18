@@ -55,6 +55,62 @@
       color: #fff;
     }
 
+
+    /* ---- compact overview layout ---- */
+    .posts-wrap { position: relative; z-index: 1; }
+    .panel {
+      border: 1px solid #e2e8f0; border-radius: 1.1rem; padding: 1.1rem 1.2rem 1.2rem;
+      background: rgba(255,255,255,.88); box-shadow: 0 10px 30px rgba(2,6,23,.05);
+    }
+    .dark .panel { border-color: #1e293b; background: rgba(15,23,42,.85); }
+    .panel-featured {
+      border-color: rgba(31,138,114,.35);
+      background: linear-gradient(180deg, rgba(41,165,135,.09), rgba(255,255,255,.9));
+    }
+    .dark .panel-featured { background: linear-gradient(180deg, rgba(41,165,135,.12), rgba(15,23,42,.9)); }
+    .panel-grid { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+    @media (min-width: 900px) { .panel-grid { grid-template-columns: 1fr 1fr; } }
+    .panel-kicker { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #1f8a72; }
+    .dark .panel-kicker { color: #5fd3b6; }
+    .panel-title { margin-top: .15rem; font-size: 1.2rem; font-weight: 800; line-height: 1.3; }
+    .panel-desc { margin-top: .2rem; font-size: .88rem; color: #475569; }
+    .dark .panel-desc { color: #94a3b8; }
+    .post-list { margin-top: .8rem; display: grid; gap: .35rem; }
+    .panel-featured .post-list { gap: .75rem; }
+    @media (min-width: 900px) { .panel-featured .post-list { grid-template-columns: repeat(3, 1fr); } }
+
+    .post {
+      display: flex; gap: .85rem; align-items: center; padding: .55rem; border-radius: .8rem;
+      color: inherit; text-decoration: none; border: 1px solid transparent;
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+    .post:hover { background: rgba(41,165,135,.07); border-color: rgba(31,138,114,.25); transform: translateY(-1px); }
+    .panel-featured .post { background: rgba(255,255,255,.75); border-color: #e2e8f0; align-items: flex-start; }
+    .dark .panel-featured .post { background: rgba(30,41,59,.6); border-color: #334155; }
+    .post-thumb {
+      flex: 0 0 auto; width: 68px; height: 68px; border-radius: .65rem; overflow: hidden;
+      display: grid; place-items: center; border: 1px solid #e2e8f0;
+      background: linear-gradient(135deg, #ecfdf5, #f0f9ff); color: #1f8a72; font-size: 1.35rem;
+    }
+    .dark .post-thumb { border-color: #334155; background: linear-gradient(135deg, #0f2a25, #0f172a); color: #5fd3b6; }
+    .post-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .post-big .post-thumb { width: 84px; height: 84px; }
+    .post-body { display: flex; flex-direction: column; min-width: 0; }
+    .post-title { font-weight: 650; font-size: .95rem; line-height: 1.3; }
+    .post:hover .post-title { color: #1f8a72; }
+    .post-desc {
+      margin-top: .15rem; font-size: .8rem; line-height: 1.35; color: #64748b;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .dark .post-desc { color: #94a3b8; }
+    .post-badges { margin-top: .35rem; display: flex; flex-wrap: wrap; gap: .3rem; }
+    .badge {
+      display: inline-block; font-size: .68rem; line-height: 1; padding: .25rem .5rem;
+      border-radius: 9999px; border: 1px solid #e2e8f0; color: #475569; background: #f8fafc;
+    }
+    .dark .badge { border-color: #334155; color: #cbd5e1; background: #0f172a; }
+    .no-results { display: none; margin-top: 2rem; text-align: center; color: #64748b; }
+
     /* mobile button positions */
     @media (max-width: 640px) {
       #backBtn { bottom: 1rem; left: 1rem; }
@@ -79,25 +135,18 @@
   <script src="../scripts/header.js"></script>
 
   <!-- Hero -->
-  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 text-center">
+  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-6 text-center">
     <!-- <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">Writing</p> -->
     <h1 class="mt-2 text-4xl font-black">
       <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-500 to-teal-500">Blogs</span>
     </h1>
-    <p class="mt-4 max-w-2xl mx-auto text-sm text-slate-600 dark:text-slate-400 italic font-bold">"Write the first sentence so that the reader will want to read the second sentence" -William Faulkner</p>
+    <p class="mt-3 max-w-2xl mx-auto text-slate-600 dark:text-slate-300">I am a physicist who builds software. I write about simulation, from particle physics to quantitative finance, backend engineering, and machine learning, usually with the code.</p>
+    <p class="mt-2 max-w-2xl mx-auto text-sm text-slate-600 dark:text-slate-400 italic font-bold">"Write the first sentence so that the reader will want to read the second sentence" -William Faulkner</p>
 
     <!-- Filter + Search -->
-    <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
-      <div id="tagBar" class="flex flex-wrap justify-center gap-2">
-        <button data-tag="all"     class="tag-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">All</button>
-        <button data-tag="ml"      class="tag-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">ML</button>
-        <button data-tag="physics" class="tag-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">Physics</button>
-        <button data-tag="devops"  class="tag-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">DevOps</button>
-        <button data-tag="cpp"     class="tag-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">C++</button>
-        <button data-tag="stats"   class="tag-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">Statistics</button>
-        <button data-tag="backend" class="tag-chip rounded-full border border-slate-200 dark:border-slate-700 px-4 py-2 text-sm bg-white dark:bg-slate-800">Backend</button>
-      </div>
-      <div class="sm:ml-4">
+    <div class="mt-5 flex justify-center">
+
+      <div>
         <label class="relative block">
           <span class="sr-only">Search</span>
           <input id="searchInput" type="text" placeholder="Search posts…"
@@ -108,121 +157,151 @@
     </div>
   </section>
 
-  <!-- Blog Grid -->
-  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-16">
-    <div id="blogGrid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      <!-- Nature and least action -->
-      <a href="is-nature-inherently-intelligent.html" class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft block" data-tags="physics">
-        <div class="aspect-[16/10] overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700 bg-gradient-to-br from-cyan-100 via-white to-emerald-100 dark:from-slate-700 dark:via-slate-800 dark:to-emerald-950 flex items-center justify-center">
-          <div class="px-5 text-center">
-            <div class="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-700 dark:text-emerald-300">Physics &amp; Philosophy</div>
-            <div class="mt-3 text-2xl font-black text-slate-900 dark:text-slate-100">Nature &amp; Least Action</div>
-          </div>
+  <!-- Posts grouped by focus area -->
+  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-16 posts-wrap">
+    <div id="blogSections">
+      <section id="featured" class="panel panel-featured">
+        <p class="panel-kicker">Featured series</p>
+        <h2 class="panel-title">Monte Carlo simulation, from physics to finance</h2>
+        <p class="panel-desc">Three parts with runnable code: the method from first principles, option pricing and risk in C++, and counterparty credit risk (CVA). Every result is checked against an exact answer.</p>
+        <div class="post-list">
+          <a href="monte-carlo-methods.html" class="post post-big">
+            <span class="post-thumb"><img src="../images/mc-pond.webp" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-file-lines'}))" /></span>
+            <span class="post-body">
+              <span class="post-title">Integration by Counting Stones</span>
+              <span class="post-desc">Part 1: the Monte Carlo method, from neutron transport to quantum fields and data.</span>
+              <span class="post-badges"><span class="badge">Part 1</span><span class="badge">Python</span><span class="badge">Code</span></span>
+            </span>
+          </a>
+          <a href="monte-carlo-finance.html" class="post post-big">
+            <span class="post-thumb"><img src="../images/fin-paths.webp" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-file-lines'}))" /></span>
+            <span class="post-body">
+              <span class="post-title">Pricing by Counting Paths</span>
+              <span class="post-desc">Part 2: option pricing, risk, and quantitative finance with Monte Carlo and C++.</span>
+              <span class="post-badges"><span class="badge">Part 2</span><span class="badge">C++17</span><span class="badge">Code</span></span>
+            </span>
+          </a>
+          <a href="monte-carlo-xva.html" class="post post-big">
+            <span class="post-thumb"><img src="../images/xva-paths.webp" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-file-lines'}))" /></span>
+            <span class="post-body">
+              <span class="post-title">The Price of a Broken Promise</span>
+              <span class="post-desc">Part 3: simulate swap exposures, counterparty credit risk, and CVA with C++.</span>
+              <span class="post-badges"><span class="badge">Part 3</span><span class="badge">C++17</span><span class="badge">Code</span></span>
+            </span>
+          </a>
         </div>
-        <h3 class="mt-4 text-lg font-semibold">Is Nature Inherently Intelligent?</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Least action, optimisation, and the idea that nature behaves as if it were intelligent.</p>
-        <div class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand-600"><i class="fa-solid fa-arrow-right"></i> Explore</div>
-      </a>
-
-      <!-- 1 Statistics & Data Science -->
-      <a href="statistics.html" class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft block" data-tags="stats,ml">
-        <div class="aspect-[16/10] overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/statistics.jpg" alt="Statistics" class="h-full w-full object-cover" loading="lazy" />
+      </section>
+      <div class="panel-grid">
+      <section id="research" class="panel ">
+        <p class="panel-kicker">Research &amp; scientific computing</p>
+        <h2 class="panel-title">Particle-physics simulation</h2>
+        <p class="panel-desc">Geant4 particle transport in C++: the concepts behind a simulation and a first working one, plus notes on quantum field theory.</p>
+        <div class="post-list">
+          <a href="geant4_concept.html" class="post">
+            <span class="post-thumb"><img src="../images/geant4-concepts.webp" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-file-lines'}))" /></span>
+            <span class="post-body">
+              <span class="post-title">Geant4 Concepts, Explained</span>
+              <span class="post-desc">Run, event, track, step, production cut and every other core term: what each means, and the mistake its misunderstanding causes.</span>
+              <span class="post-badges"><span class="badge">Geant4</span><span class="badge">C++</span></span>
+            </span>
+          </a>
+          <a href="first-geant-smulation.html" class="post">
+            <span class="post-thumb"><img src="../images/first-geant4-simulation.webp" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-file-lines'}))" /></span>
+            <span class="post-body">
+              <span class="post-title">Your First Geant4 Simulation in an Afternoon</span>
+              <span class="post-desc">Install Geant4, run example B1, change the beam and geometry, and plot your first energy spectrum in Python.</span>
+              <span class="post-badges"><span class="badge">Geant4</span><span class="badge">Python</span></span>
+            </span>
+          </a>
+          <a href="peskin_ch12_notes.html" class="post">
+            <span class="post-thumb"><img src="peskinTwo.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-atom'}))" /></span>
+            <span class="post-body">
+              <span class="post-title">Renormalization Group: Chapter 12 Study Notes</span>
+              <span class="post-desc">A visual and mathematical walkthrough of locality, quantum fluctuations, virtual particles, and Wilsonian RG.</span>
+              <span class="post-badges"><span class="badge">QFT</span></span>
+            </span>
+          </a>
         </div>
-        <h3 class="mt-4 text-lg font-semibold">Statistics & Data Science</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Mastering probability, inference, and the practical stats every engineer uses.</p>
-        <div class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand-600"><i class="fa-solid fa-arrow-right"></i> Explore</div>
-      </a>
-
-      <!-- 2 Real-Time Data Pipelines -->
-      <a href="realtimepipe.html" class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft block" data-tags="devops,ml">
-        <div class="aspect-[16/10] overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/datapipe.png" alt="Real-Time Pipelines" class="h-full w-full object-cover" loading="lazy" />
+      </section>
+      <section id="backend" class="panel ">
+        <p class="panel-kicker">Backend &amp; software engineering</p>
+        <h2 class="panel-title">Production code</h2>
+        <p class="panel-desc">APIs, data pipelines that run unattended, and object-oriented design in C++.</p>
+        <div class="post-list">
+          <a href="backend-new.html" class="post">
+            <span class="post-thumb"><img src="../images/backend-pic.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-server'}))" /></span>
+            <span class="post-body">
+              <span class="post-title">Building a Production-Ready Backend API</span>
+              <span class="post-desc">A complete guide to FastAPI, REST APIs, system design, and deployment best practices.</span>
+              <span class="post-badges"><span class="badge">FastAPI</span><span class="badge">REST</span><span class="badge">Deployment</span></span>
+            </span>
+          </a>
+          <a href="realtimepipe.html" class="post">
+            <span class="post-thumb"><img src="../images/datapipe.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-diagram-project'}))" /></span>
+            <span class="post-body">
+              <span class="post-title">Real-Time Data Pipelines</span>
+              <span class="post-desc">Weather + Flight APIs with Python & MySQL, automation patterns, and lessons learned.</span>
+              <span class="post-badges"><span class="badge">Python</span><span class="badge">MySQL</span><span class="badge">APIs</span></span>
+            </span>
+          </a>
+          <a href="oop_cpp.html" class="post">
+            <span class="post-thumb"><img src="../images/cppoop2.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-code'}))" /></span>
+            <span class="post-body">
+              <span class="post-title">Object Programming in C++</span>
+              <span class="post-desc">How OOP underpins Geant4 simulations and extensible scientific software.</span>
+              <span class="post-badges"><span class="badge">C++</span><span class="badge">Software design</span></span>
+            </span>
+          </a>
         </div>
-        <h3 class="mt-4 text-lg font-semibold">Real-Time Data Pipelines</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Weather + Flight APIs with Python & MySQL, automation patterns, and lessons learned.</p>
-        <div class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand-600"><i class="fa-solid fa-arrow-right"></i> Explore</div>
-      </a>
-
-      <!-- 3 OOP in C++ -->
-      <a href="oop_cpp.html" class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft block" data-tags="cpp,physics">
-        <div class="aspect-[16/10] overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/cppoop2.png" alt="OOP C++" class="h-full w-full object-cover" loading="lazy" />
+      </section>
+      <section id="ml" class="panel ">
+        <p class="panel-kicker">Machine learning &amp; data</p>
+        <h2 class="panel-title">Statistics and learning</h2>
+        <p class="panel-desc">Probability and statistical inference, and a roadmap from probability to deep learning.</p>
+        <div class="post-list">
+          <a href="statistics.html" class="post">
+            <span class="post-thumb"><img src="../images/statistics.jpg" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-chart-column'}))" /></span>
+            <span class="post-body">
+              <span class="post-title">Statistics & Data Science</span>
+              <span class="post-desc">Mastering probability, inference, and the practical stats every engineer uses.</span>
+              <span class="post-badges"><span class="badge">Probability</span><span class="badge">Inference</span></span>
+            </span>
+          </a>
+          <a href="machineLearningRoadmap.html" class="post">
+            <span class="post-thumb"><i class="fa-solid fa-route"></i></span>
+            <span class="post-body">
+              <span class="post-title">From Probability to Deep Learning: A Self-Study Roadmap</span>
+              <span class="post-desc">My personal journey into AI — not a unique roadmap, but a useful compass.</span>
+              <span class="post-badges"><span class="badge">ML</span><span class="badge">Deep learning</span></span>
+            </span>
+          </a>
         </div>
-        <h3 class="mt-4 text-lg font-semibold">Object Programming in C++</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">How OOP underpins Geant4 simulations and extensible scientific software.</p>
-        <div class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand-600"><i class="fa-solid fa-arrow-right"></i> Explore</div>
-      </a>
-
-      <!-- Geant4 Concepts -->
-      <a href="geant4_concept.html" class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft block" data-tags="physics,cpp">
-        <div class="aspect-[16/10] overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/geant4-concepts.webp" alt="A simulated particle shower in a layered detector, showing tracks and step points" class="h-full w-full object-cover" loading="lazy" />
+      </section>
+      <section id="essays" class="panel ">
+        <p class="panel-kicker">Essays</p>
+        <h2 class="panel-title">Ideas</h2>
+        <p class="panel-desc">Longer pieces on physics and on work.</p>
+        <div class="post-list">
+          <a href="is-nature-inherently-intelligent.html" class="post">
+            <span class="post-thumb"><i class="fa-solid fa-leaf"></i></span>
+            <span class="post-body">
+              <span class="post-title">Is Nature Inherently Intelligent?</span>
+              <span class="post-desc">Least action, optimisation, and the idea that nature behaves as if it were intelligent.</span>
+              <span class="post-badges"><span class="badge">Essay</span></span>
+            </span>
+          </a>
+          <a href="../blogs/workethics.html" class="post">
+            <span class="post-thumb"><img src="Richard_Feynman_Nobel.jpg" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fa-solid fa-pen-nib'}))" /></span>
+            <span class="post-body">
+              <span class="post-title">Work Ethics</span>
+              <span class="post-desc">A practical approach to work ethics in tech.</span>
+              <span class="post-badges"><span class="badge">Essay</span></span>
+            </span>
+          </a>
         </div>
-        <h3 class="mt-4 text-lg font-semibold">Geant4 Concepts, Explained</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Run, event, track, step, production cut and every other core term: what each means, and the mistake its misunderstanding causes.</p>
-        <div class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand-600"><i class="fa-solid fa-arrow-right"></i> Explore</div>
-      </a>
-
-      <!-- First Geant4 Simulation -->
-      <a href="first-geant-smulation.html" class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft block" data-tags="physics,cpp">
-        <div class="aspect-[16/10] overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/first-geant4-simulation.webp" alt="Terminal, Geant4 event display and an energy histogram: the workflow from build to first plot" class="h-full w-full object-cover" loading="lazy" />
-        </div>
-        <h3 class="mt-4 text-lg font-semibold">Your First Geant4 Simulation in an Afternoon</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Install Geant4, run example B1, change the beam and geometry, and plot your first energy spectrum in Python.</p>
-        <div class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand-600"><i class="fa-solid fa-arrow-right"></i> Explore</div>
-      </a>
-
-      <!-- 4 Roadmap Article -->
-      <a href="machineLearningRoadmap.html" class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft block" data-tags="ml">
-        <div class="aspect-[16/10] overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="myfavicon.png" alt="ML Roadmap" class="h-full w-full object-cover" loading="lazy" />
-        </div>
-        <h3 class="mt-4 text-lg font-semibold">From Probability to Deep Learning: A Self-Study Roadmap</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">My personal journey into AI — not a unique roadmap, but a useful compass.</p>
-        <div class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand-600"><i class="fa-solid fa-arrow-right"></i> Explore</div>
-      </a>
-
-      <!-- 5 Backend Development Tutorial -->
-      <a href="backend-new.html" class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft block" data-tags="backend,devops">
-        <div class="aspect-[16/10] overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="../images/backend-pic.png" alt="Backend Development" class="h-full w-full object-cover" loading="lazy" />
-        </div>
-        <h3 class="mt-4 text-lg font-semibold">Building a Production-Ready Backend API</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">A complete guide to FastAPI, REST APIs, system design, and deployment best practices.</p>
-        <div class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand-600"><i class="fa-solid fa-arrow-right"></i> Explore</div>
-      </a>
-
-      <!-- 6 Work Ethics -->
-      <a href="../blogs/workethics.html" class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft block" data-tags="physics">
-        <div class="aspect-[16/10] overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700">
-          <img src="Richard_Feynman_Nobel.jpg" alt="Work Ethics" class="h-full w-full object-cover" loading="lazy" />
-        </div>
-        <h3 class="mt-4 text-lg font-semibold">Work Ethics</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">A practical approach to work ethics in tech.</p>
-        <div class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand-600"><i class="fa-solid fa-arrow-right"></i> Explore</div>
-      </a>
-
-      <!-- 7 Peskin Chapter 12 Notes -->
-      <a href="peskin_ch12_notes.html" class="card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 p-5 shadow-soft block" data-tags="physics">
-        <div class="aspect-[16/10] overflow-hidden rounded-xl border border-slate-100 dark:border-slate-700 bg-gradient-to-br from-emerald-50 via-white to-amber-50 dark:from-slate-800 dark:via-slate-800 dark:to-slate-700 flex items-center justify-center">
-          <img src="peskinTwo.png" alt="Quantum FIeld Theory" class="h-full w-full object-cover" loading="lazy" />
-          <div class="text-center px-4">
-            <div class="text-xs font-semibold uppercase tracking-[0.3em] text-emerald-700 dark:text-emerald-300">Physics Notes</div>
-            <div class="mt-2 text-lg font-black text-slate-900 dark:text-slate-100">Peskin &amp; Schroeder</div>
-            <div class="mt-1 text-sm text-slate-600 dark:text-slate-300">Chapter 12</div>
-          </div>
-        </div>
-        <h3 class="mt-4 text-lg font-semibold">Renormalization Group: Chapter 12 Study Notes</h3>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">A visual and mathematical walkthrough of locality, quantum fluctuations, virtual particles, and Wilsonian RG.</p>
-        <div class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand-600"><i class="fa-solid fa-arrow-right"></i> Explore</div>
-      </a>
-    </div>
-
-    <!-- Load More -->
-    <div class="mt-10 flex justify-center">
-      <button id="loadMoreBtn" class="rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-5 py-3 text-sm hover:border-slate-300 dark:hover:border-slate-600">Load more</button>
+      </section>
+      </div>
+      <p id="noResults" class="no-results">No posts match your search.</p>
     </div>
   </section>
 
@@ -244,82 +323,26 @@
     btn && btn.addEventListener('click', () => mm.classList.toggle('hidden'));
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    // --- Client-side filtering + search + pagination ---
-    const chips = document.querySelectorAll('.tag-chip');
+    // --- Search: hide non-matching posts and empty panels ---
     const searchInput = document.getElementById('searchInput');
-    const grid = document.getElementById('blogGrid');
-    const cards = Array.from(grid.querySelectorAll('.card'));
-    const loadMoreBtn = document.getElementById('loadMoreBtn');
-
-    let activeTag = 'all';
-    let query = '';
-    const PAGE_SIZE = 6;
-    let shown = 0;
-
-    function matches(card) {
-      const tags = (card.getAttribute('data-tags') || '').toLowerCase();
-      const text = (card.textContent || '').toLowerCase();
-      const tagOk = activeTag === 'all' || tags.split(',').map(t=>t.trim()).includes(activeTag);
-      const queryOk = !query || text.includes(query);
-      return tagOk && queryOk;
-    }
-
-    function applyFilters() {
-      cards.forEach(c => c.classList.add('blog-card-hidden'));
-      shown = 0;
-      for (const c of cards) {
-        if (matches(c)) {
-          if (shown < PAGE_SIZE) {
-            c.classList.remove('blog-card-hidden');
-            shown++;
-          }
-        }
-      }
-      updateLoadMoreVisibility();
-    }
-
-    function showMore() {
-      let added = 0;
-      for (const c of cards) {
-        if (matches(c) && c.classList.contains('blog-card-hidden')) {
-          if (added < PAGE_SIZE) {
-            c.classList.remove('blog-card-hidden');
-            added++;
-            shown++;
-          } else break;
-        }
-      }
-      updateLoadMoreVisibility();
-    }
-
-    function updateLoadMoreVisibility() {
-      const remaining = cards.some(c => matches(c) && c.classList.contains('blog-card-hidden'));
-      loadMoreBtn.style.display = remaining ? 'inline-flex' : 'none';
-    }
-
-    function setActiveChip(target) {
-      chips.forEach(ch => {
-        ch.classList.remove('is-active');
+    const panels = Array.from(document.querySelectorAll('.panel'));
+    const noResults = document.getElementById('noResults');
+    function applySearch() {
+      const q = searchInput.value.trim().toLowerCase();
+      let total = 0;
+      panels.forEach(p => {
+        let n = 0;
+        p.querySelectorAll('.post').forEach(a => {
+          const ok = !q || a.textContent.toLowerCase().includes(q);
+          a.classList.toggle('blog-card-hidden', !ok);
+          if (ok) n++;
+        });
+        p.classList.toggle('blog-card-hidden', n === 0);
+        total += n;
       });
-      target.classList.add('is-active');
+      noResults.style.display = total ? 'none' : 'block';
     }
-
-    chips.forEach(ch => ch.addEventListener('click', e => {
-      activeTag = e.currentTarget.getAttribute('data-tag');
-      setActiveChip(e.currentTarget);
-      applyFilters();
-    }));
-
-    searchInput.addEventListener('input', e => {
-      query = e.target.value.trim().toLowerCase();
-      applyFilters();
-    });
-
-    loadMoreBtn.addEventListener('click', showMore);
-
-    // init
-    setActiveChip(document.querySelector('[data-tag="all"]'));
-    applyFilters();
+    searchInput.addEventListener('input', applySearch);
 
     // --- Theme toggle (persisted) ---
     (function () {

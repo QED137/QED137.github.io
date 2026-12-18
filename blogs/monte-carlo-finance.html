@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pricing by Counting Paths: Monte Carlo in Quantitative Finance — Janmajay Kumar</title>
+  <meta name="description" content="Monte Carlo option pricing and risk in C++17: Black-Scholes checks, variance reduction, Sobol quasi-Monte Carlo with Brownian bridge, barrier options, Greeks, Heston, Longstaff-Schwartz, VaR and Expected Shortfall, reproducible parallel simulation." />
+  <link rel="icon" href="../images/myfavicon.png" type="image/x-icon" />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Tailwind -->
+  <link rel="stylesheet" href="/assets/css/site.min.css">
+
+
+  <!-- Page styles -->
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.12), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.08), transparent);
+    }
+    .dark body, .dark {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.10), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.06), transparent);
+    }
+    .content p { margin-top: .9rem; margin-bottom: .9rem; }
+    .content h1, .content h2, .content h3 { scroll-margin-top: 90px; }
+    .content h1 { font-size: 1.6rem; font-weight: 800; margin-top: 2.2rem; margin-bottom: 1rem; }
+    .content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.6rem; margin-bottom: .6rem; }
+    .content h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.1rem; margin-bottom: .4rem; }
+    .content ol { list-style: decimal; padding-left: 1.25rem; margin: .75rem 0; }
+    .content ul { list-style: disc; padding-left: 1.25rem; margin: .5rem 0; }
+    .content table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    .content table th, .content table td { border: 1px solid rgb(226 232 240); padding: .6rem .75rem; }
+    .dark .content table th, .dark .content table td { border-color: rgb(51 65 85); }
+    .content table thead th { background: rgb(248 250 252); font-weight: 700; }
+    .dark .content table thead th { background: rgb(30 41 59); }
+    .content img { border-radius: .75rem; border: 1px solid rgba(2,6,23,.06); }
+    .dark .content img { border-color: rgba(255,255,255,.12); }
+    pre { border-radius: .75rem; overflow: auto; }
+    .math-display { margin: 1.25rem 0; overflow-x: auto; text-align: center; }
+    .content figure img { width: 100%; height: auto; background: #fff; }
+    .content .table-wrap { overflow-x: auto; }
+    .content table td { vertical-align: top; }
+    .note-box { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: .75rem;
+                border: 1px solid rgba(41,165,135,.35); background: rgba(41,165,135,.06); font-size: .95rem; }
+    .note-box p { margin: .35rem 0; }
+    .note-box ul { margin: .35rem 0; }
+    .note-title { font-weight: 700; color: #1f8a72; margin-bottom: .25rem; }
+    @media (max-width: 640px) { #toTopBtn { right: 1rem; bottom: 1rem; } }
+  </style>
+
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <!-- Prism (code highlighting) - dark theme looks great in both modes -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+</head>
+<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
+
+  <!-- Header / Nav -->
+  <header id="site-header" data-active="blog"></header>
+  <script src="../scripts/header.js"></script>
+
+  <!-- Hero -->
+  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-4">
+    <nav class="text-xs text-slate-500">
+      <a class="hover:text-brand-600" href="../blogs/blogs.html">← Back to Blog</a>
+    </nav>
+    <h1 class="mt-3 text-3xl sm:text-4xl font-black">Pricing by Counting Paths</h1>
+    <p class="mt-2 text-lg text-slate-600">Monte Carlo in quantitative finance, with C++ · Part 2 of <a class="text-brand-600 hover:underline" href="monte-carlo-methods.html">Integration by Counting Stones</a></p>
+    <p class="mt-3 text-sm text-slate-600">By <strong>Janmajay Kumar</strong> · December 2026 · Quantitative Finance / C++ · 23 min read</p>
+  </section>
+
+  <!-- Content -->
+  <main class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-16">
+    <article class="content rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-soft leading-relaxed text-slate-800">
+      <p>A call option is a promise. It gives its holder the right, but not the obligation, to buy a share at a fixed price <em>K</em> on a fixed future date. If the share then trades above <em>K</em>, the holder buys at <em>K</em> and gains the difference; if not, the option expires worthless. What is such a promise worth today, when nobody knows where the share will be?</p>
+      <p>In <a href="monte-carlo-methods.html">Part 1</a> we measured the area of a pond by throwing stones and counting splashes. Here the stones are possible futures of the share price. Simulate many of them, compute what the option pays in each, average, and discount back to today. The average is the price. That is the whole idea, and it is the same idea that von Neumann used for neutrons. The rest of this post is about doing it well enough that a bank can trust the number: fast, accurate, with honest error bars, and for contracts whose payoff depends on the whole path of the price, on several assets, or on decisions taken along the way.</p>
+      <p>All examples are in C++17 and were compiled and run for this post (GCC 13, <code>-O2</code>, one core of a 2.3 GHz Xeon unless stated otherwise). Every Monte Carlo number is checked against an exact or independent result. The complete sources are linked at the end.</p>
+      <figure class="my-6">
+        <img src="../images/fin-paths.webp" alt="Forty simulated stock price paths over one year starting at 100, coloured teal if they end above the strike of 100 and grey otherwise, with the log-normal distribution of the final price drawn on the right and the part above the strike shaded." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">Possible futures of a share price. The option pays only on the paths that finish above the strike; its price is the discounted average of those payoffs over all paths.</figcaption>
+      </figure>
+
+      <h1 id="first-price">A price is an average over futures</h1>
+      <p>The standard model for a share price is geometric Brownian motion: over a short time <em>dt</em> the logarithm of the price changes by a deterministic drift plus a Gaussian random term with variance σ²<em>dt</em>, where σ is the volatility. For pricing, the drift is not the expected return of the share but the risk-free interest rate <em>r</em>; the reason is a hedging argument we come to in the next section. The terminal price can then be sampled exactly, in one step:</p>
+      <div class="math-display">\[ \begin{aligned} S_T &amp;= S_0 \exp\!\Big[\Big(r - \tfrac12\sigma^2\Big)T + \sigma\sqrt{T}\,Z\Big], \\ Z &amp;\sim \mathcal N(0,1) , \end{aligned} \]</div>
+      <p>and the price of the call is the discounted expectation of its payoff,</p>
+      <div class="math-display">\[ C = e^{-rT}\,\mathbb{E}\big[\max(S_T - K,\,0)\big] . \]</div>
+      <p>This is an expectation, so the method of Part 1 applies directly:</p>
+<pre><code class="language-cpp">double price_call(long n, double S0, double K, double r,
+                  double sig, double T, std::mt19937_64&amp; g)
+{
+    std::normal_distribution&lt;double&gt; N01;
+    const double a = (r - 0.5 * sig * sig) * T;
+    const double b = sig * std::sqrt(T);
+    double sum = 0;
+    for (long i = 0; i &lt; n; ++i) {
+        const double ST = S0 * std::exp(a + b * N01(g));
+        sum += std::max(ST - K, 0.0);
+    }
+    return std::exp(-r * T) * sum / n;
+}</code></pre>
+      <p>For this simple contract an exact answer exists, the Black–Scholes formula, so we can check. With <em>S</em><sub>0</sub> = <em>K</em> = 100, <em>r</em> = 5%, σ = 20% and one year to expiry, Black–Scholes gives 10.4506. Ten million paths give 10.4541 ± 0.0047, in 0.26 seconds. The error bar is computed from the same samples, exactly as for the stones, and it shrinks as \(1/\sqrt{N}\).</p>
+      <p>Why bother with simulation when a formula exists? Because the formula exists only for the simplest contracts. Change the payoff to depend on the average price over the year, or on whether the price ever touched a barrier, or on five shares at once, or let the volatility itself be random, and the formula is gone. The simulation barely changes: generate the path, evaluate the payoff, average.</p>
+
+      <h1 id="origin">Where this came from</h1>
+      <p>The connection between finance and physics is older than either Monte Carlo or modern finance. In 1900, five years before Einstein's paper on Brownian motion, Louis Bachelier modelled prices on the Paris bourse as a random walk in his doctoral thesis and derived what we now call the diffusion equation for their probability distribution. His work was largely ignored for half a century.</p>
+      <p>In 1973 Fischer Black, Myron Scholes and Robert Merton showed how to price an option exactly. Their argument is a hedging argument: by continuously holding the right number of shares against the option, one can remove all risk from the combined position, so it must earn the risk-free rate. This gives a partial differential equation for the option price <em>V</em>(<em>S</em>, <em>t</em>),</p>
+      <div class="math-display">\[ \frac{\partial V}{\partial t} + \tfrac12\sigma^2 S^2 \frac{\partial^2 V}{\partial S^2} + rS\frac{\partial V}{\partial S} - rV = 0 , \]</div>
+      <p>which, after the substitution <em>x</em> = ln <em>S</em> and a change of time variable, is the heat equation. The expected return of the share does not appear anywhere, which is why the simulation above uses <em>r</em> as the drift.</p>
+      <p>The bridge to simulation is the Feynman–Kac formula. Mark Kac, after hearing Feynman explain his path integral at Cornell in the late 1940s, proved that the solution of a parabolic equation of this kind can be written as an expectation over the paths of a diffusion process. Applied to the Black–Scholes equation, it says that the option price is the discounted expected payoff over price paths that drift at the risk-free rate, which is precisely the formula we simulated. Solving the PDE on a grid and averaging over random paths are two ways of computing the same number, and Part 1 tells us which wins when the number of dimensions grows.</p>
+      <p>Phelim Boyle made that step in 1977, in a paper titled "Options: a Monte Carlo approach". Through the 1980s and 1990s, as contracts became more complex, simulation became the general-purpose pricing method of the industry. Two developments were decisive. In 1995 Spassimir Paskov and Joseph Traub priced a mortgage-backed security whose cash flows depend on 360 monthly interest rates, a 360-dimensional integral, and showed that quasi-random Sobol points beat pseudo-random numbers by a wide margin. In 2001 Francis Longstaff and Eduardo Schwartz showed how to handle early exercise, the last major obstacle, with a regression inside the simulation. Today Monte Carlo runs bank-wide: for pricing exotic derivatives, for computing the sensitivities that traders hedge with, for counterparty-risk adjustments over portfolios of thousands of trades, and for the risk numbers that regulators require.</p>
+
+      <h1 id="variance">Making every path count</h1>
+      <p>The statistical error is \(\sigma_{\text{payoff}}/\sqrt{N}\). Halving it costs four times the computing time, so reducing the variance of the payoff is worth as much as a faster computer. Two methods are standard on every trading desk.</p>
+      <p><strong>Antithetic variates.</strong> For every normal draw <em>Z</em>, also use −<em>Z</em>. The two paths are mirror images, their payoffs are negatively correlated, and the average of the pair has lower variance than two independent paths. It costs nothing to implement and saves half the random-number generation.</p>
+      <p><strong>Control variates.</strong> Find a quantity <em>X</em> that is computed on the same paths, is correlated with the payoff <em>Y</em>, and has a known expectation. Then</p>
+      <div class="math-display">\[ \begin{aligned} \hat C_{\text{cv}} &amp;= \bar Y - \beta\,\big(\bar X - \mathbb{E}[X]\big), \\ \beta &amp;= \frac{\mathrm{Cov}(X,Y)}{\mathrm{Var}(X)} , \end{aligned} \]</div>
+      <p>is still unbiased (up to the small effect of estimating β from the same sample), and its variance is reduced by the factor \(1 - \rho_{XY}^2\). For a call, the discounted share price itself is a natural control: its expectation is exactly <em>S</em><sub>0</sub>, a consequence of risk-neutral pricing.</p>
+<pre><code class="language-cpp">// terminal(): the one-step formula for S_T above
+// one pass: accumulate sums for payoff y and control x
+for (long i = 0; i &lt; n; ++i) {
+    const double ST = terminal(S0, r, sig, T, N01(g));
+    const double y = df * std::max(ST - K, 0.0);
+    const double x = df * ST;            // E[x] = S0 exactly
+    sy += y; sx += x; sxx += x * x; sxy += x * y;
+}
+const double my = sy / n, mx = sx / n;
+const double beta = (sxy / n - mx * my) / (sxx / n - mx * mx);
+const double price = my - beta * (mx - S0);</code></pre>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method (10<sup>7</sup> draws)</th><th>Price</th><th>Variance per draw</th><th>Time (s)</th><th>Efficiency gain</th></tr></thead>
+        <tbody>
+          <tr><td>Plain</td><td>10.4541 ± 0.0047</td><td>216.6</td><td>0.262</td><td>1</td></tr>
+          <tr><td>Antithetic</td><td>10.4533 ± 0.0033</td><td>108.3</td><td>0.176</td><td>3.0</td></tr>
+          <tr><td>Control variate</td><td>10.4499 ± 0.0018</td><td>31.5</td><td>0.279</td><td>6.5</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The efficiency gain compares variance × time, the quantity that matters in practice: the control variate gives the same accuracy as plain Monte Carlo 6.5 times faster. All three results agree with Black–Scholes (10.4506) within their errors. Repeating each method 200 times at each <em>N</em> shows that the rate stays \(1/\sqrt{N}\); what changes is the constant in front:</p>
+      <figure class="my-6">
+        <img src="../images/fin-variance.webp" alt="Log-log plot of RMS pricing error against number of paths for plain Monte Carlo, antithetic variates and control variate: three parallel lines of slope minus one half, with the control variate lowest." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">RMS error over 200 repetitions. The lines are parallel: variance reduction improves the constant, not the rate.</figcaption>
+      </figure>
+
+      <h2 id="importance">Importance sampling for unlikely payoffs</h2>
+      <p>A call struck at 200 when the share trades at 100 pays only if the price doubles within a year, which for σ = 20% happens on about one path in two thousand. Most simulated paths contribute zero. As with the shielding problem of Part 1, the remedy is to sample where the payoff is and correct with a weight. Shift the mean of <em>Z</em> by μ, chosen so that the median simulated price lands on the strike, and multiply each payoff by the likelihood ratio of the two normal densities:</p>
+      <div class="math-display">\[ \begin{aligned} Z &amp;\sim \mathcal N(\mu, 1), \\ w(Z) &amp;= \frac{\varphi(Z)}{\varphi(Z-\mu)} = e^{-\mu Z + \mu^2/2} . \end{aligned} \]</div>
+<pre><code class="language-cpp">const double mu = (std::log(K / S0) - (r - 0.5 * sig * sig) * T)
+                  / (sig * std::sqrt(T));
+for (long i = 0; i &lt; n; ++i) {
+    const double z = mu + N01(g);
+    const double w = std::exp(-mu * z + 0.5 * mu * mu);
+    const double ST = terminal(S0, r, sig, T, z);
+    s.add(df * std::max(ST - K, 0.0) * w);
+}</code></pre>
+      <p>With 10<sup>6</sup> paths, plain Monte Carlo gives (5.38 ± 0.37) × 10<sup>−3</sup>, a 7% error. Importance sampling gives (4.7945 ± 0.0064) × 10<sup>−3</sup>, a 0.13% error, against the exact 4.7988 × 10<sup>−3</sup>. The variance is 3,300 times smaller. The same technique is used for deep out-of-the-money options, for credit portfolios where defaults are rare, and for the tails of loss distributions in risk management.</p>
+
+      <h1 id="asian">Options with memory: Asian options and quasi-Monte Carlo</h1>
+      <p>An Asian call pays the excess of the average share price over the strike, with the average taken over fixed dates. Averaging makes the option cheaper and harder to manipulate near expiry, which is why such contracts are common in commodity and currency markets. With 50 averaging dates, one path needs 50 normal numbers, so the price is a 50-dimensional integral, and for the arithmetic average no closed form exists.</p>
+      <p>For the geometric average, however, there is one: the product of log-normal variables is log-normal. The geometric and arithmetic averages of the same path are almost identical, so the geometric option is an excellent control variate for the arithmetic one (Kemna and Vorst, 1990). With 10<sup>6</sup> paths:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Estimator</th><th>Price</th><th>Standard error</th></tr></thead>
+        <tbody>
+          <tr><td>Plain Monte Carlo</td><td>5.8553</td><td>0.0081</td></tr>
+          <tr><td>Geometric control variate</td><td>5.8577</td><td>0.00022</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The correlation between the two payoffs is 0.99962 and the variance falls by a factor of 1,320. A control variate with a known answer, from a nearby problem that can be solved exactly, is often the best tool there is.</p>
+      <p>A different improvement attacks the convergence rate itself. Random points cluster and leave gaps; quasi-random sequences such as Sobol's are constructed to fill the unit cube evenly. For smooth integrands their error falls almost as 1/<em>N</em> instead of \(1/\sqrt{N}\). The catch is that the uniformity of Sobol points is excellent in the first few coordinates and weaker in later ones, so it matters which random numbers drive which features of the path.</p>
+      <p>The step-by-step construction uses the 50 coordinates for the 50 successive increments, all equally important. The Brownian bridge construction reorders them: the first coordinate fixes the end point of the path, the second the midpoint, the next two the quarter points, and so on. Most of the variance of the payoff is then carried by the first few coordinates, where Sobol points are best. The problem keeps its nominal 50 dimensions, but its effective dimension becomes small.</p>
+<pre><code class="language-cpp">// W[0..n]: Brownian path on n equal steps, from normals z[]
+void bridge(const double* z, double* W, int n, double T)
+{
+    const double dt = T / n;
+    W[0] = 0;
+    W[n] = std::sqrt(T) * z[0];        // end point first
+    int k = 1;
+    std::vector&lt;std::pair&lt;int, int&gt;&gt; todo{{0, n}};
+    for (std::size_t q = 0; q &lt; todo.size(); ++q) {
+        auto [l, r] = todo[q];
+        if (r - l &lt; 2) continue;
+        const int m = (l + r) / 2;     // fill the midpoint
+        const double a = (m - l) * dt, b = (r - m) * dt;
+        W[m] = (b * W[l] + a * W[r]) / (a + b)
+             + std::sqrt(a * b / (a + b)) * z[k++];
+        todo.push_back({l, m});
+        todo.push_back({m, r});
+    }
+}</code></pre>
+      <p>The Sobol points come from Boost (<code>boost::random::sobol</code>). A deterministic sequence has no error bar, so each run applies a random shift modulo 1 to all points; 32 independent shifts give an honest RMS error:</p>
+      <figure class="my-6">
+        <img src="../images/fin-qmc.webp" alt="Log-log plot of RMS error against number of paths for the Asian option. Pseudo-random points fall with slope minus 0.51, Sobol with step-by-step construction with slope minus 0.67, and Sobol with Brownian bridge with slope minus 0.87, reaching about 0.0009 at 65,536 paths." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">Same option, same number of paths, three ways of choosing them. Fitted slopes in the legend.</figcaption>
+      </figure>
+      <p>At 65,536 paths the error is 0.027 with pseudo-random numbers, 0.0042 with Sobol points in the step-by-step construction, and 0.0009 with Sobol points and the Brownian bridge. Matching the last figure with pseudo-random numbers would take roughly 900 times as many paths. (The reference value itself carries an uncertainty of 0.0002, which sets a floor under the smallest errors in the plot.) This is the effect Paskov and Traub found in 1995, and it is why quasi-Monte Carlo with a bridge or a principal-component construction is the default for path-dependent pricing in many banks.</p>
+
+      <h1 id="barrier">Barriers and what happens between dates</h1>
+      <p>An up-and-out call is an ordinary call that dies if the share price ever touches a barrier <em>B</em> above the current price. It is cheaper than a vanilla call, because the paths with the largest payoffs are exactly those most likely to hit the barrier. For <em>S</em><sub>0</sub> = <em>K</em> = 100 and <em>B</em> = 130, the continuously monitored option is worth 3.333, against 10.451 for the vanilla call.</p>
+      <p>A simulation, however, only sees the path at its time steps. A path can cross the barrier and come back between two steps, and the simulation will miss it. Checking the barrier only at the steps therefore overprices the option, and the error decreases slowly, as the square root of the step size. The orange points in the figure show this: even with 1,000 steps a year the price is 3.6% too high.</p>
+      <p>The cure comes from the physics of Brownian motion. Given the values of the log-price at the two ends of a step, the path in between is a Brownian bridge, and the probability that a Brownian bridge from <em>x</em><sub>1</sub> to <em>x</em><sub>2</sub> (both below the barrier level <em>b</em> = ln <em>B</em>) stays below the barrier is known exactly, by the reflection principle:</p>
+      <div class="math-display">\[ P_{\text{survive}} = 1 - \exp\!\left[-\frac{2\,(b - x_1)(b - x_2)}{\sigma^2\,\Delta t}\right] . \]</div>
+      <p>Multiply the payoff by the product of these probabilities over all steps, and the simulation prices the continuously monitored option with no discretisation error at all, whatever the step size:</p>
+<pre><code class="language-cpp">for (int k = 0; k &lt; m &amp;&amp; alive; ++k) {
+    const double xn = x + drift + vol * N01(g);
+    if (xn &gt;= lnB) alive = false;            // seen to cross
+    else survive *= 1.0 - std::exp(-2.0 * (lnB - x) * (lnB - xn)
+                                   / (sig * sig * dt));
+    x = xn;
+}
+pay = alive ? df * std::max(std::exp(x) - K, 0.0) : 0.0;
+pay *= survive;                  // bridge correction</code></pre>
+      <figure class="my-6">
+        <img src="../images/fin-barrier.webp" alt="Up-and-out call price against monitoring steps per year. Checking the barrier only at monitoring dates gives prices from 4.76 at 4 steps down to 3.45 at 1000 steps, all above the exact continuous price of 3.333. With the Brownian-bridge correction, all step counts give 3.33 to 3.34. Crosses show the Broadie-Glasserman-Kou correction." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">10<sup>6</sup> paths per point, error bars ±2σ (smaller than the markers). With the bridge, four steps a year are as good as a thousand.</figcaption>
+      </figure>
+      <p>With four steps a year the bridge estimate is 3.329 ± 0.005, against the exact 3.333. The same idea works in reverse. Many real contracts are monitored only once a day, and their price lies above the continuous one: here 3.564 ± 0.006 for daily monitoring, 7% above the continuous price. Broadie, Glasserman and Kou (1997) showed that a discretely monitored barrier option is priced, to a good approximation, by the continuous formula with the barrier moved away by a factor \(e^{0.5826\,\sigma\sqrt{\Delta t}}\); the constant comes from the Riemann zeta function. For daily monitoring the corrected formula gives 3.567, in agreement with the simulation. For coarse monitoring (4 or 12 dates) the approximation is poor, as the crosses show, and simulation is the reliable method.</p>
+
+      <h1 id="greeks">Greeks: sensitivities without noise</h1>
+      <p>A price alone is not enough. A trader hedging an option needs its sensitivities to the inputs: delta (to the share price), gamma (the change of delta), vega (to volatility). These Greeks are computed many times a day for every position, so their Monte Carlo errors matter as much as the price's.</p>
+      <p>The obvious method is to reprice with a bumped input and take a finite difference. Done naively, with independent random numbers for the two prices, the difference of two noisy numbers is divided by a small bump and the noise explodes. Using the same random numbers for both prices (common random numbers) cancels most of the noise, because both prices then see the same paths. Better still are estimators that differentiate analytically:</p>
+      <ul>
+        <li><strong>Pathwise:</strong> differentiate the payoff along each path. For a call, \(\partial S_T/\partial S_0 = S_T/S_0\), so the delta estimator is \(e^{-rT}\,\mathbf 1[S_T &gt; K]\,S_T/S_0\). It needs a payoff that is continuous in the parameter.</li>
+        <li><strong>Likelihood ratio:</strong> leave the payoff alone and differentiate the probability density of the path. For delta this multiplies the payoff by \(Z/(S_0\sigma\sqrt T)\). It works for any payoff, including discontinuous ones, at the cost of higher variance.</li>
+      </ul>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Greek and estimator (10<sup>6</sup> paths)</th><th>Monte Carlo</th><th>Exact</th></tr></thead>
+        <tbody>
+          <tr><td>Delta, bump, independent numbers</td><td>0.6366 ± 0.0104</td><td>0.63683</td></tr>
+          <tr><td>Delta, bump, common random numbers</td><td>0.63733 ± 0.00057</td><td>0.63683</td></tr>
+          <tr><td>Delta, pathwise</td><td>0.63731 ± 0.00058</td><td>0.63683</td></tr>
+          <tr><td>Delta, likelihood ratio</td><td>0.6388 ± 0.0015</td><td>0.63683</td></tr>
+          <tr><td>Vega, pathwise</td><td>37.63 ± 0.08</td><td>37.52</td></tr>
+          <tr><td>Gamma, bump, common random numbers</td><td>0.01868 ± 0.00011</td><td>0.01876</td></tr>
+          <tr><td>Gamma, likelihood ratio</td><td>0.01892 ± 0.00014</td><td>0.01876</td></tr>
+          <tr><td>Digital delta, pathwise</td><td>0 (wrong)</td><td>0.01876</td></tr>
+          <tr><td>Digital delta, likelihood ratio</td><td>0.018801 ± 0.000028</td><td>0.01876</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Common random numbers reduce the variance of the bumped delta by a factor of about 330 at no cost. The last two rows show why both analytic methods are needed. A digital option pays a fixed amount if <em>S</em><sub>T</sub> &gt; <em>K</em>; its payoff is a step, whose derivative along a path is zero almost everywhere, so the pathwise estimator returns exactly zero. The likelihood-ratio estimator gets it right. (At the money with these parameters the digital delta happens to equal the call's gamma.)</p>
+      <p>Banks with large books go one step further. Adjoint algorithmic differentiation applies the pathwise method to the entire pricing code, propagating derivatives backwards through every operation, and returns all sensitivities, often hundreds of them, for a small constant multiple of the cost of one price (Giles and Glasserman, 2006). It is the same reverse-mode differentiation that trains neural networks.</p>
+
+      <h1 id="heston">When volatility moves: the Heston model</h1>
+      <p>Black–Scholes assumes a constant volatility, and markets disagree: options with different strikes imply different volatilities, the volatility smile. The Heston model (1993) lets the variance <em>v</em> follow its own mean-reverting random process, correlated with the share price:</p>
+      <div class="math-display">\[ \begin{aligned} dS &amp;= rS\,dt + \sqrt{v}\,S\,dW_1, \\ dv &amp;= \kappa(\theta - v)\,dt + \xi\sqrt{v}\,dW_2, \\ dW_1\,dW_2 &amp;= \rho\,dt . \end{aligned} \]</div>
+      <p>The variance is pulled towards θ at rate κ, fluctuates with volatility of volatility ξ, and a negative ρ makes volatility rise when prices fall, as it does in equity markets. For European options Heston found a semi-analytic price through the characteristic function of ln <em>S</em><sub>T</sub>, which leaves a single numerical integral. That gives us a reference. Our C++ integration gives 10.05548 for <em>v</em><sub>0</sub> = θ = 0.04, κ = 1.5, ξ = 0.5, ρ = −0.7, and an independent Python implementation agrees to all digits.</p>
+      <p>Unlike geometric Brownian motion, the Heston process cannot be sampled exactly in one step with elementary functions, so the simulation must take time steps, and each step introduces a discretisation error. A naive Euler step can also make the variance negative. These parameters violate the Feller condition (2κθ/ξ² = 0.48 &lt; 1), so the true variance process reaches zero, and the discrete one overshoots below it often. The full-truncation scheme of Lord, Koekkoek and van Dijk (2010) uses max(<em>v</em>, 0) wherever <em>v</em> enters the dynamics:</p>
+<pre><code class="language-cpp">for (int k = 0; k &lt; m; ++k) {
+    // correlated normals; rr = sqrt(1 - rho^2)
+    const double z1 = N01(g);
+    const double z2 = rho * z1 + rr * N01(g);
+    const double vp = std::max(v, 0.0), sv = std::sqrt(vp);
+    x += (r - 0.5 * vp) * dt + sv * sdt * z1;      // log price
+    v += kappa * (theta - vp) * dt + xi * sv * sdt * z2;
+}</code></pre>
+      <figure class="my-6">
+        <img src="../images/fin-heston.webp" alt="Heston call price from Monte Carlo against time steps per year: 10.85 at 2 steps, 10.52 at 4, 10.23 at 8, 10.12 at 16, 10.09 at 32, 10.08 at 64 and 10.06 at 128, approaching the semi-analytic value 10.0555." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">10<sup>6</sup> paths per point, error bars ±2σ. The bias falls roughly in proportion to the step size.</figcaption>
+      </figure>
+      <p>Two errors now compete: the statistical error, which falls as \(1/\sqrt{N}\), and the bias, which falls with the step size. With 16 steps a year, roughly monthly, the bias (0.068) is six times the statistical error; it disappears into the noise only at about 128 steps a year, at 4.3 seconds per million paths. The rule is general: spend the budget so that bias and statistical error are of similar size, and never report a statistical error bar without stating the discretisation bias. Better schemes reduce the bias at the same cost, notably Andersen's quadratic-exponential scheme (2008), which samples the variance from a distribution matched to its exact first two moments.</p>
+
+      <h1 id="american">Early exercise: Longstaff–Schwartz</h1>
+      <p>An American put can be exercised at any time before expiry. Its holder must decide, at each date, whether to exercise now or wait, and the right decision depends on the expected value of waiting, the continuation value. Simulation runs forward in time, while this decision is naturally found backwards, from expiry. For years this was thought to make Monte Carlo unsuitable for American options.</p>
+      <p>Longstaff and Schwartz resolved it with a regression. Simulate all paths first. Then go backwards through the exercise dates. At each date, take the paths on which immediate exercise would pay something, and regress the discounted cash flows that those paths actually realise later on simple functions of the current share price. The fitted function estimates the continuation value; exercise wherever the immediate payoff exceeds it. Applying the resulting exercise rule to a fresh set of paths gives an estimate that is biased low, since no rule estimated from data is better than the optimal one. The core of the backward pass, condensed (the full version solves the normal equations explicitly):</p>
+<pre><code class="language-cpp">for (int k = M - 1; k &gt;= 1; --k) {
+    // regress discounted future cash flow on 1, x, x^2, ...
+    // using in-the-money paths only (x = S / K)
+    for (long i = 0; i &lt; n; ++i) {
+        cash[i] *= df;
+        const double ex = K - P[i][k];
+        if (ex &gt; 0) add_to_regression(P[i][k] / K, cash[i]);
+    }
+    beta[k] = solve_regression();
+    for (long i = 0; i &lt; n; ++i) {
+        const double ex = K - P[i][k];
+        const double x = P[i][k] / K;
+        if (ex &gt; 0 &amp;&amp; ex &gt; cont(beta[k], x)) cash[i] = ex;
+    }
+}</code></pre>
+      <p>The test case is the first one in the original paper: <em>S</em><sub>0</sub> = 36, <em>K</em> = 40, <em>r</em> = 6%, σ = 20%, one year, 50 exercise dates. The regression uses 10<sup>5</sup> paths and the price is estimated on 10<sup>6</sup> independent paths. A binomial tree restricted to the same 50 exercise dates gives the reference:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>Price</th></tr></thead>
+        <tbody>
+          <tr><td>European put (Black–Scholes)</td><td>3.8443</td></tr>
+          <tr><td>LSM, basis 1, x</td><td>4.4206 ± 0.0031</td></tr>
+          <tr><td>LSM, basis 1, x, x²</td><td>4.4663 ± 0.0029</td></tr>
+          <tr><td>LSM, basis up to x³</td><td>4.4756 ± 0.0029</td></tr>
+          <tr><td>LSM, basis up to x⁴</td><td>4.4769 ± 0.0029</td></tr>
+          <tr><td>Binomial tree, 50 exercise dates</td><td>4.4779</td></tr>
+          <tr><td>Binomial tree, exercise at any time</td><td>4.4867</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The early-exercise right is worth about 0.63. With a richer regression basis the estimate rises towards the tree value, as it should for a lower bound, and with four powers it agrees within its error. The method's real strength is that nothing in it depends on the dimension: the same code, with a basis in several variables, prices callable bonds, swaptions with many exercise dates and options on several assets, where trees and PDE grids are impossible.</p>
+
+      <h1 id="risk">Risk: Value at Risk and Expected Shortfall</h1>
+      <p>Pricing asks for an expectation. Risk management asks for a quantile: how much can this portfolio lose over ten days with 1% probability? That is the 99% Value at Risk. Its complement, Expected Shortfall, is the average loss beyond a quantile; since the Basel Committee's Fundamental Review of the Trading Book, the 97.5% Expected Shortfall is the regulatory measure for banks' market-risk capital.</p>
+      <p>The example is a small option book on three correlated shares: a short straddle on the first, long puts on the second, short calls on the third, with each share's delta hedged by holding stock, as a trading desk would. Correlated scenarios come from independent normals multiplied by the Cholesky factor of the correlation matrix. In each of 10<sup>6</sup> scenarios the book is fully revalued with Black–Scholes, which takes 0.2 seconds in total. Two shortcuts are compared with full revaluation. The delta-normal method treats the P&amp;L as linear in the share prices; the delta-gamma method adds the quadratic term.</p>
+<pre><code class="language-cpp">for (long n = 0; n &lt; N; ++n) {
+    double z[A], e[A] = {}, s1[A];
+    for (double&amp; x : z) x = N01(g);
+    for (int i = 0; i &lt; A; ++i)          // correlate: e = L z
+        for (int k = 0; k &lt;= i; ++k) e[i] += L[i][k] * z[k];
+    for (int i = 0; i &lt; A; ++i)
+        s1[i] = S[i] * std::exp(-0.5 * vol[i] * vol[i] * H
+                                + vol[i] * std::sqrt(H) * e[i]);
+    pnl[n] = value(s1, H) - v0;          // full revaluation
+}</code></pre>
+      <figure class="my-6">
+        <img src="../images/fin-var.webp" alt="Histogram of 10-day profit and loss of a delta-hedged option book from full revaluation, peaked near zero with a long left tail and a longer right tail; the delta-gamma approximation overlays it closely. The 99% VaR line is at minus 269; the delta-normal VaR is zero." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">10-day P&amp;L in 10<sup>6</sup> scenarios. The delta-normal method sees no risk at all in a delta-hedged book.</figcaption>
+      </figure>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Method</th><th>99% VaR</th><th>97.5% ES</th></tr></thead>
+        <tbody>
+          <tr><td>Full revaluation</td><td>269</td><td>275</td></tr>
+          <tr><td>Delta-gamma</td><td>273</td><td>282</td></tr>
+          <tr><td>Delta-normal</td><td>0</td><td>0</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>A delta-hedged book has, by construction, no linear exposure, so the delta-normal method reports no risk. The real risk is entirely in the curvature, which the delta-gamma method captures well here and full revaluation captures exactly. For books with barriers or digitals, whose value changes abruptly, quadratic approximations fail as well, and full revaluation by simulation is the only reliable method. Notice also that the 97.5% ES and the 99% VaR are close; the regulator chose the ES level so that the two coincide for a normal distribution, while ES responds to the shape of the tail beyond the quantile.</p>
+      <p>The largest simulations in banks combine both tasks. Counterparty credit adjustments (CVA, and the wider family of xVA) require the value of every trade with a counterparty at many future dates on every scenario: a simulation of market scenarios, with a pricing problem at every node. These calculations run on large CPU grids and GPUs, and they are where most of the engineering effort in production Monte Carlo goes.</p>
+
+      <h1 id="engineering">Engineering: speed and reproducibility</h1>
+      <p>Monte Carlo parallelises naturally, since paths are independent, but two details separate a production pricer from a student exercise. Each thread needs its own random-number stream, with streams that do not overlap. And the result should not depend on how many threads ran it: a risk number that changes when the job moves to a different machine is a problem for audits and debugging. The code below cuts the work into fixed chunks, gives each chunk its own stream derived from its index, and adds the chunk results in a fixed order:</p>
+<pre><code class="language-cpp">std::vector&lt;Sum&gt; part(chunks);
+#pragma omp parallel for schedule(dynamic)
+for (long c = 0; c &lt; chunks; ++c)
+    part[c] = chunk(per_chunk, /*stream=*/c);  // own engine
+
+double s = 0, s2 = 0;               // fixed-order reduction
+for (const Sum&amp; p : part) { s += p.s; s2 += p.s2; }</code></pre>
+      <p>With 10<sup>8</sup> paths in 200 chunks, one thread takes 2.55 s (39 million paths per second) and two threads take 1.25 s (80 million per second). Both runs return 10.454710571083 ± 0.0015, identical to all twelve printed digits. That value is 2.8 standard errors above Black–Scholes. Rather than trust or discard it, I reran with eight other seeds: their deviations lie between −1.9 and +1.0 standard errors, as they should, so the first seed was an unlucky draw. A deviation of this size occurs about once in 200 runs, and with independent checks it is easy to tell apart from a bias.</p>
+      <p>At larger scale the same structure carries over to GPUs, where thousands of paths run in lockstep, counter-based generators (Philox, used in cuRAND and in Random123) provide independent streams without storing state, and single precision is used where the error budget allows.</p>
+
+      <h1 id="checklist">A checklist for a production pricer</h1>
+      <ol>
+        <li>Validate against closed forms: Black–Scholes, geometric Asian, continuous barrier, Heston's semi-analytic formula, a tree for early exercise. A pricer that cannot reproduce these is not ready for anything else.</li>
+        <li>Report the statistical error with every price, and state the discretisation bias separately.</li>
+        <li>Choose the variance-reduction method that fits the product: control variates from nearby solvable products, importance sampling for rare payoffs, quasi-Monte Carlo with a Brownian bridge for smooth path-dependent payoffs.</li>
+        <li>Compute Greeks with common random numbers at least, pathwise or adjoint where possible, likelihood ratio for discontinuous payoffs.</li>
+        <li>For early exercise, remember that LSM is biased low; check its sensitivity to the regression basis, and use dual methods for an upper bound when it matters.</li>
+        <li>Make runs reproducible: fixed chunking, independent streams, recorded seeds and versions.</li>
+        <li>Remember what simulation cannot fix. A precise answer from a mis-specified model, or from badly calibrated parameters, is still wrong. Model risk is usually larger than Monte Carlo error.</li>
+      </ol>
+      <p>The C++ sources of every example, with the Python script for the figures, are in <a href="monte-carlo-finance-code.zip">monte-carlo-finance-code.zip</a>. They need a C++17 compiler, Boost (header-only part, for the Sobol generator) and OpenMP.</p>
+      <p>Part 3, <a href="monte-carlo-xva.html">The Price of a Broken Promise</a>, uses the same tools for counterparty credit risk: exposure simulation and CVA for an interest-rate swap.</p>
+
+      <h1 id="references">References and further reading</h1>
+      <ul>
+        <li>L. Bachelier, <em>Théorie de la spéculation</em>, Annales scientifiques de l'École normale supérieure 17 (1900) 21.</li>
+        <li>F. Black and M. Scholes, "The pricing of options and corporate liabilities", <em>Journal of Political Economy</em> 81 (1973) 637; R. C. Merton, "Theory of rational option pricing", <em>Bell Journal of Economics and Management Science</em> 4 (1973) 141.</li>
+        <li>M. Kac, "On distributions of certain Wiener functionals", <em>Transactions of the American Mathematical Society</em> 65 (1949) 1.</li>
+        <li>P. P. Boyle, "Options: a Monte Carlo approach", <em>Journal of Financial Economics</em> 4 (1977) 323.</li>
+        <li>A. G. Z. Kemna and A. C. F. Vorst, "A pricing method for options based on average asset values", <em>Journal of Banking and Finance</em> 14 (1990) 113.</li>
+        <li>S. L. Heston, "A closed-form solution for options with stochastic volatility with applications to bond and currency options", <em>Review of Financial Studies</em> 6 (1993) 327.</li>
+        <li>S. H. Paskov and J. F. Traub, "Faster valuation of financial derivatives", <em>Journal of Portfolio Management</em> 22 (1995) 113.</li>
+        <li>M. Broadie, P. Glasserman and S. Kou, "A continuity correction for discrete barrier options", <em>Mathematical Finance</em> 7 (1997) 325.</li>
+        <li>F. A. Longstaff and E. S. Schwartz, "Valuing American options by simulation: a simple least-squares approach", <em>Review of Financial Studies</em> 14 (2001) 113.</li>
+        <li>M. Giles and P. Glasserman, "Smoking adjoints: fast Monte Carlo Greeks", <em>Risk</em> (January 2006) 88.</li>
+        <li>L. Andersen, "Simple and efficient simulation of the Heston stochastic volatility model", <em>Journal of Computational Finance</em> 11 (2008) 1.</li>
+        <li>R. Lord, R. Koekkoek and D. van Dijk, "A comparison of biased simulation schemes for stochastic volatility models", <em>Quantitative Finance</em> 10 (2010) 177.</li>
+        <li>P. Glasserman, <em>Monte Carlo Methods in Financial Engineering</em>, Springer (2003). The standard reference.</li>
+        <li>P. Jäckel, <em>Monte Carlo Methods in Finance</em>, Wiley (2002).</li>
+      </ul>
+
+      <hr class="my-8" />
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <a href="../blogs/blogs.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline"><i class="fa-solid fa-arrow-left"></i> Back to all posts</a>
+        <a href="monte-carlo-xva.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline">Part 3: The Price of a Broken Promise <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-100 bg-white/70">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600">
+      <p>© <span id="year"></span> QED137 Blog | Designed by Janmajay</p>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/QED137" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/in/jkiit/" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cmake.min.js"></script>
+  <script>
+    // mobile menu
+    const btn = document.getElementById('menuBtn');
+    const mm = document.getElementById('mobileMenu');
+    btn && btn.addEventListener('click', () => mm.classList.toggle('hidden'));
+
+    // year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // theme toggle (persisted)
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme-toggle');
+
+      if (localStorage.theme === 'dark' ||
+          (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+
+      toggle?.addEventListener('click', () => {
+        root.classList.toggle('dark');
+        localStorage.theme = root.classList.contains('dark') ? 'dark' : 'light';
+      });
+    })();
+
+    // Back-to-top button
+    (function () {
+      const btn = document.getElementById('toTopBtn');
+      if (!btn) return;
+
+      const SHOW_AT = 300;
+      const toggle = () => {
+        if (window.scrollY > SHOW_AT) {
+          btn.classList.remove('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.add('opacity-100','translate-y-0','pointer-events-auto');
+        } else {
+          btn.classList.add('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.remove('opacity-100','translate-y-0','pointer-events-auto');
+        }
+      };
+      const toTop = () => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      window.addEventListener('scroll', toggle, { passive: true });
+      btn.addEventListener('click', toTop);
+      toggle();
+    })();
+  </script>
+</body>
+</html>
