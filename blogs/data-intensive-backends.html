@@ -161,6 +161,25 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .codehilite .vm { color: #000 } /* Name.Variable.Magic */
 .codehilite .il { color: #1C01CE } /* Literal.Number.Integer.Long */
 
+    .content details { scroll-margin-top: 90px; }
+    .content table th { text-align: left; }
+
+    /* title and article share the same left edge */
+    body > section, body > main { max-width: 48rem !important; }
+
+    /* large screens: contents list on the left, always visible */
+    @media (min-width: 1200px) {
+      body > section, body > main { max-width: 70rem !important; }
+      body > main > .content { padding-left: 19rem !important; }
+      .content .toc {
+        float: left; position: sticky; top: 90px;
+        width: 15rem; margin: 0 2rem 0 -17rem; padding: .9rem 1rem;
+        max-height: calc(100vh - 120px); overflow-y: auto;
+      }
+      .content .toc ol { columns: 1; font-size: .85rem; line-height: 1.4; }
+      .content .toc li { margin: .4rem 0; }
+    }
+
   </style>
 </head>
 <body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
@@ -977,6 +996,14 @@ docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </spa
     </div>
   </footer>
 
+  <!-- Back-to-top button -->
+  <button id="toTopBtn"
+    class="fixed right-6 bottom-6 z-[9999] grid h-12 w-12 place-items-center rounded-full bg-brand-600 text-white shadow-[0_10px_24px_rgba(0,0,0,.18)]
+           transition duration-200 ease-out opacity-0 translate-y-2 pointer-events-none
+           hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-white/80"
+    aria-label="Back to top" title="Back to top">
+    <i class="fa-solid fa-arrow-up text-base"></i>
+  </button>
 
   <!-- Scripts -->
   <script>

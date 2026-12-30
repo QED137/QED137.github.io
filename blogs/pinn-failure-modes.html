@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your PINN’s Loss Went Down. The Answer Is Still Wrong. — Janmajay Kumar</title>
+  <meta name="description" content="Three failure modes of physics-informed neural networks (stiffness, convection, loss imbalance), reproduced, diagnosed and fixed on a laptop CPU with the open-source pinn-failure-lab, plus a two-line tool to diagnose your own PINN." />
+  <link rel="icon" href="../images/myfavicon.png" type="image/x-icon" />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Tailwind -->
+  <link rel="stylesheet" href="/assets/css/site.min.css">
+
+
+  <!-- Page styles -->
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.12), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.08), transparent);
+    }
+    .dark body, .dark {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.10), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.06), transparent);
+    }
+    .content p { margin-top: .9rem; margin-bottom: .9rem; }
+    .content h1, .content h2, .content h3 { scroll-margin-top: 90px; }
+    .content h1 { font-size: 1.6rem; font-weight: 800; margin-top: 2.2rem; margin-bottom: 1rem; }
+    .content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.6rem; margin-bottom: .6rem; }
+    .content h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.1rem; margin-bottom: .4rem; }
+    .content ol { list-style: decimal; padding-left: 1.25rem; margin: .75rem 0; }
+    .content ul { list-style: disc; padding-left: 1.25rem; margin: .5rem 0; }
+    .content table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    .content table th, .content table td { border: 1px solid rgb(226 232 240); padding: .6rem .75rem; }
+    .dark .content table th, .dark .content table td { border-color: rgb(51 65 85); }
+    .content table thead th { background: rgb(248 250 252); font-weight: 700; }
+    .dark .content table thead th { background: rgb(30 41 59); }
+    .content img { border-radius: .75rem; border: 1px solid rgba(2,6,23,.06); }
+    .dark .content img { border-color: rgba(255,255,255,.12); }
+    pre { border-radius: .75rem; overflow: auto; }
+    .math-display { margin: 1.25rem 0; overflow-x: auto; text-align: center; }
+    .content figure img { width: 100%; height: auto; background: #fff; }
+    .content .table-wrap { overflow-x: auto; }
+    .content table td { vertical-align: top; }
+    .note-box { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: .75rem;
+                border: 1px solid rgba(41,165,135,.35); background: rgba(41,165,135,.06); font-size: .95rem; }
+    .note-box p { margin: .35rem 0; }
+    .note-box ul { margin: .35rem 0; }
+    .note-title { font-weight: 700; color: #1f8a72; margin-bottom: .25rem; }
+    @media (max-width: 640px) { #toTopBtn { right: 1rem; bottom: 1rem; } }
+
+    .toc {
+      margin: 0 0 1.5rem; padding: 1rem 1.25rem;
+      border: 1px solid rgba(41,165,135,.35); background: rgba(41,165,135,.06);
+      border-radius: .75rem;
+    }
+    .toc-title {
+      margin: 0 0 .4rem !important; font-weight: 700; color: #1f8a72;
+      font-size: .85rem; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .content .toc ol { columns: 2; column-gap: 2rem; margin: 0; font-size: .92rem; }
+    .content .toc li { break-inside: avoid; margin: .15rem 0; }
+    .content .toc a { text-decoration: none; }
+    .content .toc a:hover { text-decoration: underline; }
+    @media (max-width: 640px) { .content .toc ol { columns: 1; } }
+
+    /* title and article share the same left edge */
+    body > section, body > main { max-width: 48rem !important; }
+
+    /* large screens: contents list on the left, always visible */
+    @media (min-width: 1200px) {
+      body > section, body > main { max-width: 70rem !important; }
+      body > main > .content { padding-left: 19rem !important; }
+      .content .toc {
+        float: left; position: sticky; top: 90px;
+        width: 15rem; margin: 0 2rem 0 -17rem; padding: .9rem 1rem;
+        max-height: calc(100vh - 120px); overflow-y: auto;
+      }
+      .content .toc ol { columns: 1; font-size: .85rem; line-height: 1.4; }
+      .content .toc li { margin: .4rem 0; }
+    }
+  </style>
+
+  <script>
+    window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <!-- Prism (code highlighting) - dark theme looks great in both modes -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+</head>
+<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
+
+  <!-- Header / Nav -->
+  <header id="site-header" data-active="blog"></header>
+  <script src="../scripts/header.js"></script>
+
+  <!-- Hero -->
+  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-4">
+    <nav class="text-xs text-slate-500">
+      <a class="hover:text-brand-600" href="../blogs/blogs.html">← Back to Blog</a>
+    </nav>
+    <h1 class="mt-3 text-3xl sm:text-4xl font-black">Your PINN’s Loss Went Down. The Answer Is Still Wrong.</h1>
+    <p class="mt-2 text-lg text-slate-600">Three ways physics-informed neural networks fail, reproduced, diagnosed and fixed on a laptop CPU</p>
+    <p class="mt-3 text-sm text-slate-600">By <strong>Janmajay Kumar</strong> · December 2026 · Machine Learning / Scientific Computing · 11 min read</p>
+  </section>
+
+  <!-- Content -->
+  <main class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-16">
+    <article class="content rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-soft leading-relaxed text-slate-800">
+      <nav class="toc" aria-label="Contents">
+        <p class="toc-title">Contents</p>
+        <ol>
+          <li><a href="#what-is-a-pinn">What a PINN is, and why its loss can lie</a></li>
+          <li><a href="#lab1">Lab 1: a stiff ODE</a></li>
+          <li><a href="#lab2">Lab 2: convection</a></li>
+          <li><a href="#lab3">Lab 3: Poisson's equation</a></li>
+          <li><a href="#tool">Diagnosing your own PINN</a></li>
+          <li><a href="#lessons">What the labs teach</a></li>
+          <li><a href="#code">The code</a></li>
+          <li><a href="#references">References</a></li>
+        </ol>
+      </nav>
+      <p>Here is a neural network that has solved a partial differential equation. Its training loss, the quantity it was asked to minimise, has fallen to 3 × 10<sup>−4</sup>. By every number on the training dashboard it has converged. Its answer is 62% wrong.</p>
+      <figure class="my-6">
+        <a href="../images/pinn-lab2-convection.webp" target="_blank" rel="noopener" title="Open full size"><img src="../images/pinn-lab2-convection.webp" alt="Four panels. The exact solution of the convection equation is a pattern of diagonal red and blue stripes. The plain PINN reproduces the stripes near t = 0 but fades to a uniform pale field by t = 1, with 62% error and residual loss 3e-4. The curriculum-trained PINN matches the exact stripes, with 2.5% error. The last panel shows the L2 norm of the solution over time: constant for the exact and curriculum solutions, falling to almost zero for the plain PINN." loading="lazy" /></a>
+        <figcaption class="mt-2 text-sm text-slate-500">A wave travelling at speed β = 40. Second panel: the plain network fits the initial condition and lets the wave fade away, with a very small residual loss. Right: a quantity that the true solution conserves exposes the failure immediately. (Click any figure to enlarge.)</figcaption>
+      </figure>
+      <p>The network is a physics-informed neural network, or PINN, and the failure in the picture is not a bug in my code. It is one of a small number of ways in which PINNs reliably go wrong, and they all share the same symptom: the loss goes down and the answer does not get right. I built a small open-source lab, <a href="https://github.com/QED137/pinn-failure-lab">pinn-failure-lab</a>, that reproduces three of these failures on a laptop CPU, shows the diagnostic that exposes each one, and applies a fix. This post walks through them, and through the two-line tool that came out of it for diagnosing your own PINN.</p>
+
+      <h1 id="what-is-a-pinn">What a PINN is, and why its loss can lie</h1>
+      <p>The idea, introduced by Raissi, Perdikaris and Karniadakis in 2019, is appealingly simple. To solve a differential equation for a field <em>u</em>(<em>x</em>, <em>t</em>), represent <em>u</em> by a neural network \(u_\theta\) with parameters θ. Because the network is a differentiable function, automatic differentiation gives its derivatives exactly, so the equation itself can be evaluated at any point. Training minimises how badly the network violates the equation at a set of collocation points, together with how badly it misses the boundary and initial conditions:</p>
+      <div class="math-display">\[ \begin{aligned} L(\theta) = {}&\underbrace{\frac{1}{N_r}\sum_{i} \big|\mathcal N[u_\theta](x_i)\big|^2}_{\text{residual}} \\ &+ \underbrace{\frac{1}{N_b}\sum_{j} \big|u_\theta(x_j) - g(x_j)\big|^2}_{\text{boundary / initial}} . \end{aligned} \]</div>
+      <p>No mesh, no discretisation of the equation, and measured data can be added as just another term. This made PINNs one of the most popular ideas in scientific machine learning.</p>
+      <p>A physicist looking at that loss sees a problem straight away. It is a sum of terms with different physical meanings, different units and very different natural sizes. A residual that involves a second derivative of a rapidly varying field can be ten thousand times larger than a boundary mismatch, and nothing in the sum says which term matters. The optimiser does not look at the terms either. It follows the gradient of the total loss, and if one term's gradient is a thousand times larger than another's, the smaller term is effectively ignored.</p>
+      <p>A second problem is subtler. A small residual means the network nearly satisfies the equation, but many fields nearly satisfy an equation, including some that are nothing like the solution you want. The boundary and initial conditions are what single out the right one, and they are exactly the terms most likely to be drowned out.</p>
+      <p>So the first diagnostic of the lab is to look, separately for each loss term, at how hard it pulls on the network:</p>
+      <div class="math-display">\[ \begin{aligned} g_k &= \big\lVert \nabla_\theta L_k \big\rVert, \\ \text{imbalance} &= \frac{\max_k g_k}{\min_k g_k} . \end{aligned} \]</div>
+      <p>The total loss hides this information completely; the per-term gradient norms show it in the first hundred steps.</p>
+
+      <h1 id="lab1">Lab 1: a stiff ODE, and a network that starts in the wrong place</h1>
+      <p>The first problem is an ordinary differential equation with a fast and a slow time scale:</p>
+      <div class="math-display">\[ \begin{aligned} u'(t) &= -\lambda\,\big(u - \cos t\big) - \sin t, \\ u(0) &= 3, \quad \lambda = 200 , \end{aligned} \]</div>
+      <p>whose exact solution is \(u(t) = \cos t + 2\,e^{-\lambda t}\). The solution drops from 3 to about 1 in a boundary layer of width 1/λ = 0.005, then follows the slow curve cos <em>t</em>. Physicists will recognise the structure from relaxation problems everywhere: a fast transient decaying onto a slow manifold.</p>
+      <p>A plain PINN (a small tanh network, equal weights, Adam for 3,000 steps) learns cos <em>t</em> beautifully and ignores the initial condition. It starts at <em>u</em>(0) = 1.01 instead of 3, with an overall error of 11.9%. Two numbers predict this before training starts. The residual contains λ = 200, so it is O(λ) while the initial-condition term is O(1), and at step 0 the residual's gradient is 5,735 times larger than the initial condition's. And the boundary layer, 0.005 wide, is narrower than the spacing of the 256 uniform collocation points (about 0.008), so the residual barely sees it. The network finds a function that satisfies the equation almost everywhere and starts in the wrong place.</p>
+      <figure class="my-6">
+        <a href="../images/pinn-lab1-stiff-ode.webp" target="_blank" rel="noopener" title="Open full size"><img src="../images/pinn-lab1-stiff-ode.webp" alt="Three panels. Left: near t = 0 the exact solution falls steeply from 3 to 1; the plain PINN is flat at 1, the re-weighted PINN follows the drop with 2% error and the decomposed PINN with 0.4% error. Middle: per-term gradient norms of the plain PINN, residual about 10 to the 5 at the start against about 15 for the initial condition. Right: relative error against training step, flat at 12% for the plain PINN, falling slowly to 2% for the re-weighted one and quickly to 0.4% for the decomposed one." loading="lazy" /></a>
+        <figcaption class="mt-2 text-sm text-slate-500">Left, zoomed on the boundary layer: the plain PINN never leaves the slow manifold. Middle: the residual pulls 5,735 times harder at the start. Right: error during training for the three approaches.</figcaption>
+      </figure>
+      <p><strong>The generic fix</strong> is to re-weight the terms so that their gradients are comparable. It works: the error falls to 1.9%. But the right-hand panel shows it grinding down slowly for thousands of steps, because the network still has to build a 0.005-wide layer out of smooth tanh units on a grid that barely resolves it.</p>
+      <p><strong>The structural fix</strong> uses what we know about the equation. The fast mode is \(e^{-\lambda t}\), so we can carry it analytically and let the network learn only the slow part <em>N</em>(<em>t</em>):</p>
+      <div class="math-display">\[ u(t) = \big(u_0 - N(0)\big)\,e^{-\lambda t} + N(t) . \]</div>
+      <p>The initial condition now holds exactly by construction, the exponential terms cancel in the residual, and what remains is a smooth problem for <em>N</em>. The error drops to 0.38% within a few hundred steps. This is the same move as a boundary-layer expansion in fluid mechanics: when you know the structure of the stiffness, build it into the solution instead of asking an optimiser to discover it.</p>
+
+      <h1 id="lab2">Lab 2: convection, where a low loss means nothing</h1>
+      <p>The second lab is the one in the opening figure: a wave travelling at speed β,</p>
+      <div class="math-display">\[ \begin{aligned} &u_t + \beta\,u_x = 0, \\ &u(x, 0) = \sin x, \quad \text{periodic in } x , \end{aligned} \]</div>
+      <p>with exact solution \(\sin(x - \beta t)\). Krishnapriyan and co-authors showed in 2021 that plain PINNs fail on this problem when β is large (around 30 and above in their experiments), and the lab reproduces their result at laptop scale. With β = 40 and the standard recipe, Adam followed by the quasi-Newton optimiser L-BFGS, the network ends with a residual loss of 3 × 10<sup>−4</sup> and a 62% error.</p>
+      <p>Why is the residual small? Look at the equation: any constant field satisfies \(u_t + \beta u_x = 0\) exactly. The network fits the initial condition near <em>t</em> = 0 and then lets the wave fade into a nearly flat field, which costs almost nothing in the residual. The trivial solution is a deep, wide minimum of the loss, and the true travelling wave, which oscillates 40 times faster in time than in space, is a narrow one that the optimiser does not find from a random start.</p>
+      <p><strong>The diagnostic</strong> here is not in the gradients but in the physics. Pure advection conserves the L2 norm of the solution, \(\lVert u(\cdot, t)\rVert\): a wave that moves without changing shape keeps its size. The plain PINN's norm falls to 6% of its initial value by <em>t</em> = 1. Any physicist would reject that answer in a second, and the check costs one line of code. When an exact solution is not available, conservation laws, symmetries and limiting cases are what you validate against.</p>
+      <p><strong>The fix</strong>, from the same paper, is a curriculum. Train first at β = 1, where the problem is easy; then increase β step by step (10, 15, 20, … 40), starting each stage from the previous solution. Each stage begins close to a good answer, so the optimiser never has to find the travelling wave from scratch. With the same total budget, the error falls to 2.5% and the residual to 8 × 10<sup>−6</sup>. Physicists will know the idea as continuation, or adiabatic following: change the parameter slowly and the system stays on the branch you are tracking.</p>
+
+      <h1 id="lab3">Lab 3: Poisson's equation, right shape, wrong offset</h1>
+      <p>The third failure is the most common and the easiest to miss. Solve</p>
+      <div class="math-display">\[ \begin{aligned} &u''(x) = f(x), \quad u(0) = 1,\; u(1) = -2, \\ &u(x) = \sin(4\pi x) + 1 - 3x . \end{aligned} \]</div>
+      <p>The forcing is of size (4π)² ≈ 158, so the residual loss starts around 10<sup>4</sup> while the boundary loss is of order 1. And the second derivative is completely blind to the linear part 1 − 3<em>x</em>: only the two boundary values pin it down. With equal weights, the network learns the oscillation and gets the straight-line offset wrong. After Adam the error is 25%; a final polish with L-BFGS brings it to 2.2%, still visibly off at the boundaries.</p>
+      <figure class="my-6">
+        <a href="../images/pinn-lab3-poisson.webp" target="_blank" rel="noopener" title="Open full size"><img src="../images/pinn-lab3-poisson.webp" alt="Three panels. Left: the exact solution, a sine wave on a falling line; the equal-weights PINN has the right oscillation but is shifted, ending near minus 2.6 instead of minus 2; the balanced PINN lies on the exact curve. Middle: with equal weights the residual's gradient norm spikes repeatedly to 10 to 100 times the boundary term's. Right: with balancing, both gradient norms track each other." loading="lazy" /></a>
+        <figcaption class="mt-2 text-sm text-slate-500">Left: equal weights get the shape and miss the boundary values. Middle: the residual's gradient keeps spiking 10–100 times above the boundary's. Right: after balancing, both terms pull equally.</figcaption>
+      </figure>
+      <p><strong>The diagnostic</strong> is the per-term gradient norm. At step 0 the residual already pulls 11 times harder than the boundary term. During training it keeps spiking to 10–100 times, and every spike moves the network while the boundary term watches.</p>
+      <p><strong>The fix</strong> is to balance the gradient norms, as recommended in the guide to training PINNs by Wang and co-authors (2023). Every 100 steps each term gets a weight that makes all terms pull equally hard,</p>
+      <div class="math-display">\[ w_k = \frac{\sum_j g_j}{g_k} , \]</div>
+      <p>smoothed over time with a moving average. The boundary term ends with a weight of about 89, which is the factor the optimiser needed to hear it. With the same optimiser and the same number of steps, the error after Adam falls from 25% to 5.5%, and after L-BFGS from 2.2% to 0.009%, a factor of 250.</p>
+
+      <h1 id="tool">Diagnosing your own PINN</h1>
+      <p>Labs are useful for learning; a tool is useful on Monday morning. The repository's small package, <code>pinnlab</code>, works with any PyTorch PINN without rewriting it. You pass your loss terms as a dictionary:</p>
+<pre><code class="language-python">from pinnlab import diagnose
+
+diagnose(model, {"residual": loss_pde, "boundary": loss_bc})</code></pre>
+      <p>At initialisation, on a plain PyTorch version of the Poisson problem, it prints:</p>
+<pre><code>term            loss      |grad|
+residual   1.242e+04   3.765e+01
+boundary   2.792e+00   4.297e+00
+gradient imbalance (max/min): 8.8x
+WARNING: 'residual' pulls 9x harder than 'boundary'. ...</code></pre>
+      <p>The warning goes on to suggest what to try, in order: non-dimensionalise the equation, balance the weights, or build known structure into the ansatz. To watch training rather than a single snapshot, a monitor logs the same quantities inside your own loop, and one optional line applies the fix:</p>
+<pre><code class="language-python">from pinnlab import GradMonitor, balance_weights
+
+mon, w = GradMonitor(model), None
+for step in range(n_steps):
+    L = {"residual": loss_pde, "boundary": loss_bc}
+    mon.log(step, L, every=100, error=val_err)  # log first
+    # w = balance_weights(model, L, w)          # the fix
+    loss = sum((w[n] if w else 1) * L[n] for n in L)
+    opt.zero_grad(); loss.backward(); opt.step()
+
+mon.report()</code></pre>
+      <p>On the example in the repository, the report flags an imbalance that peaks at 115× and adds a second warning: the total loss fell by a factor of 7,768 while the validation error fell by only 2.3. That gap between loss and error is the most common sign of a PINN converging to the wrong answer, and it is what Lab 2 is about. Plain training ends with a 46% error. Uncommenting the single <code>balance_weights</code> line, with everything else unchanged, brings it to a few hundredths of a percent (0.01–0.05% in my runs, depending on PyTorch version and hardware).</p>
+      <figure class="my-6" style="max-width: 32rem; margin-left: auto; margin-right: auto;">
+        <img src="../images/pinn-diagnose-fix.webp" alt="The exact solution of the Poisson problem, the plain PINN shifted away from it with 46% error, and the balanced PINN lying exactly on it." loading="lazy" />
+        <figcaption class="mt-2 text-sm text-slate-500">Same network, same number of steps. The only difference is one line that balances the loss terms.</figcaption>
+      </figure>
+
+      <h1 id="lessons">What the labs teach</h1>
+      <ol>
+        <li><strong>The loss is not the error.</strong> Lab 2's failed network has a residual loss of 3 × 10<sup>−4</sup>. Validate against something independent of the training objective: an exact solution, a conserved quantity, a reference solver, a measured value.</li>
+        <li><strong>Look at the gradients of each loss term before tuning anything.</strong> Both Lab 1's and Lab 3's failures are visible at step 0, long before any learning-rate search would reveal them.</li>
+        <li><strong>Re-weighting fixes imbalance; it does not add resolution.</strong> In Lab 1 balancing reached 1.9% slowly; putting the known fast mode into the ansatz reached 0.38% quickly. Physics you already know should go into the model, not into the optimiser's to-do list.</li>
+        <li><strong>Make hard problems easy first.</strong> Lab 2's curriculum is continuation: start where the solution is easy to find and follow it as the problem gets harder.</li>
+      </ol>
+      <p>None of these failure modes is new, and the repository says so. They are described in the papers listed below. What I found missing was a small place where you can watch them happen, change one thing, and see the effect within a minute on an ordinary laptop. Each lab is a single script that also opens as a notebook, runs in 20 seconds to 2 minutes on a CPU, and records per-term losses, gradient norms and errors so that the diagnosis is visible rather than asserted.</p>
+
+      <h1 id="code">The code</h1>
+      <p>Everything is at <a href="https://github.com/QED137/pinn-failure-lab">github.com/QED137/pinn-failure-lab</a>, under the MIT licence:</p>
+<pre><code class="language-bash">git clone https://github.com/QED137/pinn-failure-lab
+cd pinn-failure-lab
+pip install -r requirements.txt
+python labs/lab1_stiff_ode.py           # ~20 s
+python labs/lab3_poisson.py             # ~30 s
+python labs/lab2_convection.py          # ~2 min
+python examples/diagnose_your_pinn.py   # ~20 s</code></pre>
+      <p>Adding a problem means writing one class with three methods: the loss terms, the error against a reference, and the network. New labs are welcome if they reproduce a failure people actually hit, run on a CPU in a few minutes, and come with the diagnostic, not just the fix.</p>
+
+      <h1 id="references">References</h1>
+      <ul>
+        <li>M. Raissi, P. Perdikaris and G. E. Karniadakis, "Physics-informed neural networks: a deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations", <em>Journal of Computational Physics</em> 378 (2019) 686.</li>
+        <li>A. S. Krishnapriyan, A. Gholami, S. Zhe, R. M. Kirby and M. W. Mahoney, "Characterizing possible failure modes in physics-informed neural networks", NeurIPS 2021, <a href="https://arxiv.org/abs/2109.01050">arXiv:2109.01050</a>. The convection failure and the curriculum fix (Lab 2).</li>
+        <li>S. Wang, Y. Teng and P. Perdikaris, "Understanding and mitigating gradient flow pathologies in physics-informed neural networks", <em>SIAM Journal on Scientific Computing</em> 43 (2021), <a href="https://arxiv.org/abs/2001.04536">arXiv:2001.04536</a>. Loss-term imbalance (Lab 3).</li>
+        <li>S. Wang, S. Sankaran, H. Wang and P. Perdikaris, "An expert's guide to training physics-informed neural networks" (2023), <a href="https://arxiv.org/abs/2308.08468">arXiv:2308.08468</a>. The gradient-norm weighting used here.</li>
+      </ul>
+
+      <hr class="my-8" />
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <a href="../blogs/blogs.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline"><i class="fa-solid fa-arrow-left"></i> Back to all posts</a>
+        <a href="https://github.com/QED137/pinn-failure-lab" class="inline-flex items-center gap-2 text-brand-600 hover:underline">Code on GitHub <i class="fa-brands fa-github"></i></a>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-100 bg-white/70">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600">
+      <p>© <span id="year"></span> QED137 Blog | Designed by Janmajay</p>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/QED137" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/in/jkiit/" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back-to-top button -->
+  <button id="toTopBtn"
+    class="fixed right-6 bottom-6 z-[9999] grid h-12 w-12 place-items-center rounded-full bg-brand-600 text-white shadow-[0_10px_24px_rgba(0,0,0,.18)]
+           transition duration-200 ease-out opacity-0 translate-y-2 pointer-events-none
+           hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-white/80"
+    aria-label="Back to top" title="Back to top">
+    <i class="fa-solid fa-arrow-up text-base"></i>
+  </button>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cmake.min.js"></script>
+  <script>
+    // mobile menu
+    const btn = document.getElementById('menuBtn');
+    const mm = document.getElementById('mobileMenu');
+    btn && btn.addEventListener('click', () => mm.classList.toggle('hidden'));
+
+    // year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // theme toggle (persisted)
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme-toggle');
+
+      if (localStorage.theme === 'dark' ||
+          (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+
+      toggle?.addEventListener('click', () => {
+        root.classList.toggle('dark');
+        localStorage.theme = root.classList.contains('dark') ? 'dark' : 'light';
+      });
+    })();
+
+    // Back-to-top button
+    (function () {
+      const btn = document.getElementById('toTopBtn');
+      if (!btn) return;
+
+      const SHOW_AT = 300;
+      const toggle = () => {
+        if (window.scrollY > SHOW_AT) {
+          btn.classList.remove('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.add('opacity-100','translate-y-0','pointer-events-auto');
+        } else {
+          btn.classList.add('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.remove('opacity-100','translate-y-0','pointer-events-auto');
+        }
+      };
+      const toTop = () => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      window.addEventListener('scroll', toggle, { passive: true });
+      btn.addEventListener('click', toTop);
+      toggle();
+    })();
+  </script>
+</body>
+</html>
