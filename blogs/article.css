@@ -75,46 +75,9 @@ body.blog-post > main {
   }
 }
 
-@media (min-width: 1200px) {
-  body.blog-post.has-toc > section,
-  body.blog-post.has-toc > main {
-    max-width: 70rem !important;
-  }
-
-  .blog-post.has-toc .content {
-    padding-left: 19rem !important;
-  }
-
-  .blog-post.has-toc .content > .toc {
-    float: left;
-    position: sticky;
-    top: 90px;
-    width: 15rem;
-    margin: 0 2rem 0 -17rem;
-    padding: .9rem 1rem;
-    max-height: calc(100vh - 120px);
-    overflow-y: auto;
-  }
-
-  .blog-post.has-toc .content > .toc ol {
-    columns: 1;
-    font-size: .85rem;
-    line-height: 1.4;
-  }
-
-  .blog-post.has-toc .content > .toc li {
-    margin: .4rem 0;
-  }
-}
-
 @media (min-width: 1600px) {
-  body.blog-post:not(.has-toc) > section,
-  body.blog-post:not(.has-toc) > main {
-    max-width: 60rem !important;
-  }
-
-  body.blog-post.has-toc > section,
-  body.blog-post.has-toc > main {
+  body.blog-post > section,
+  body.blog-post > main {
     max-width: 88rem !important;
   }
 
@@ -142,40 +105,134 @@ body.blog-post > main {
     font-size: 1rem !important;
   }
 
-  .blog-post.has-toc .content {
-    padding-left: 24rem !important;
-    padding-right: 3rem !important;
-  }
-
-  .blog-post.has-toc .content > .toc {
-    width: 19rem;
-    margin-left: -21.5rem;
-  }
-
   .blog-post.has-toc .content > .toc ol {
     font-size: 1rem;
   }
 }
 
-/* Basic text styles for posts that don't have their own. */
+/* Consistent article spacing, matching the PINN post. */
 :where(.content, .prose) p {
   margin: .9rem 0;
 }
 
 :where(.content, .prose) h2 {
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  margin: 2rem 0 .6rem;
+  margin: 1.6rem 0 .6rem;
+}
+
+:where(.content, .prose) h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 1.1rem 0 .4rem;
 }
 
 :where(.content, .prose) ul {
   list-style: disc;
   padding-left: 1.25rem;
-  margin: .75rem 0;
+  margin: .5rem 0;
 }
 
 :where(.content, .prose) ol {
   list-style: decimal;
   padding-left: 1.25rem;
   margin: .75rem 0;
+}
+
+.blog-post .content li,
+.blog-post .prose li {
+  margin: .3rem 0;
+}
+
+body.blog-post > main,
+body.blog-post > section,
+.article-body {
+  box-sizing: border-box;
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+
+@media (min-width: 1200px) {
+  body.blog-post > main,
+  body.blog-post > section,
+  .article-body {
+    max-width: 70rem !important;
+  }
+}
+
+.article-body {
+  width: 100%;
+  max-width: 48rem;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+@media (min-width: 640px) {
+  body.blog-post > main,
+  body.blog-post > section,
+  .article-body {
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  body.blog-post > main,
+  body.blog-post > section,
+  .article-body {
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+  }
+}
+
+@media (min-width: 1600px) {
+  body.blog-post > main,
+  body.blog-post > section,
+  .article-body {
+    max-width: 88rem !important;
+  }
+}
+
+.article-body > p,
+.article-body .inequality p,
+.article-body .card p {
+  margin: .9rem 0;
+}
+
+.article-body > h2,
+.article-body .inequality h2,
+.article-body .card h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 1.6rem 0 .6rem;
+}
+
+.article-body > h3,
+.article-body .card h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 1.1rem 0 .4rem;
+}
+
+.article-body > ul,
+.article-body .inequality ul,
+.article-body .card ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin: .5rem 0;
+}
+
+.article-body > ol,
+.article-body .inequality ol,
+.article-body .card ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+  margin: .75rem 0;
+}
+
+.article-body > ul li,
+.article-body > ol li,
+.article-body .inequality li,
+.article-body .card li {
+  margin: .3rem 0;
 }
