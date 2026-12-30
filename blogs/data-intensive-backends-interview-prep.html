@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Backend Interview Prep: Data-Intensive Systems — Janmajay Kumar</title>
+  <meta name="description" content="Interview preparation for data-intensive backend roles: how to structure an answer, twelve questions with model answers, three full system designs and a practice plan." />
+  <link rel="icon" href="../images/myfavicon.png" type="image/x-icon" />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Tailwind -->
+  <link rel="stylesheet" href="/assets/css/site.min.css">
+
+
+  <!-- Page styles -->
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.12), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.08), transparent);
+    }
+    .dark body, .dark {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.10), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.06), transparent);
+    }
+    .content p { margin-top: .9rem; margin-bottom: .9rem; }
+    .content h1, .content h2, .content h3 { scroll-margin-top: 90px; }
+    .content h1 { font-size: 1.6rem; font-weight: 800; margin-top: 2.2rem; margin-bottom: 1rem; }
+    .content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.6rem; margin-bottom: .6rem; }
+    .content h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.1rem; margin-bottom: .4rem; }
+    .content ol { list-style: decimal; padding-left: 1.25rem; margin: .75rem 0; }
+    .content ul { list-style: disc; padding-left: 1.25rem; margin: .5rem 0; }
+    .content table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    .content table th, .content table td { border: 1px solid rgb(226 232 240); padding: .6rem .75rem; }
+    .dark .content table th, .dark .content table td { border-color: rgb(51 65 85); }
+    .content table thead th { background: rgb(248 250 252); font-weight: 700; }
+    .dark .content table thead th { background: rgb(30 41 59); color: #f8fafc; }
+    .content img { border-radius: .75rem; border: 1px solid rgba(2,6,23,.06); }
+    .dark .content img { border-color: rgba(255,255,255,.12); }
+    pre { border-radius: .75rem; overflow: auto; }
+    .math-display { margin: 1.25rem 0; overflow-x: auto; text-align: center; }
+    .content figure img { width: 100%; height: auto; background: #fff; }
+    .content .table-wrap { overflow-x: auto; }
+    .content table td { vertical-align: top; }
+    .note-box { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: .75rem;
+                border: 1px solid rgba(41,165,135,.35); background: rgba(41,165,135,.06); font-size: .95rem; }
+    .note-box p { margin: .35rem 0; }
+    .note-box ul { margin: .35rem 0; }
+    .note-title { font-weight: 700; color: #1f8a72; margin-bottom: .25rem; }
+    @media (max-width: 640px) { #toTopBtn { right: 1rem; bottom: 1rem; } }
+
+    /* ---- this post: code, figures, labs ---- */
+    .content{--bg:#fff;--ink:#1d2430;--soft:#5b6575;--line:#d9dee6;--panel:#f4f6f9;--link:#0b5cad;--key:#1f8a72;--bad:#c0322b}
+    .content h2{font-size:1.35rem;margin-top:2.6rem}
+    .content a{color:#1f8a72;text-underline-offset:3px}
+    .content .ch,.content .go{color:var(--soft);font-size:.9rem;margin-top:-.2rem}
+    .content .ch em{font-style:normal}
+    .content .scroll{overflow-x:auto;margin:1.1rem 0}
+    .content .scroll table{margin:0}
+    .content :not(pre)>code{font-size:.85em;background:var(--panel);padding:2px 5px;border-radius:4px}
+    .content code,.content pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .content .codehilite{position:relative;background:var(--panel);border-radius:.6rem;margin:1.1rem 0;border:1px solid var(--line)}
+    .content .codehilite pre{margin:0;padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.55;background:transparent;color:#1d2430}
+    .content .codehilite button{position:absolute;top:8px;right:8px;opacity:0;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:5px;padding:3px 9px;transition:opacity .15s}
+    .content .codehilite:hover button,.content .codehilite button:focus{opacity:1}
+    @media(hover:none){.content .codehilite button{opacity:1}.content .codehilite pre{padding-top:42px}}
+    .content figure{margin:1.6rem 0}
+    .content figcaption{font-size:.85rem;color:var(--soft);margin-top:.4rem}
+    .content figure svg{display:block;width:100%;min-width:620px;height:auto;font-size:12px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    .content figure svg text{fill:var(--ink)} .content figure svg .q{fill:var(--soft)}
+    .content figure svg .t{font-size:15px;font-weight:600} .content figure svg .n,.content figure svg .s{font-size:13px;font-weight:600}
+    .content figure svg .m{text-anchor:middle;font-size:13px}
+    .content .b{fill:var(--bg);stroke:var(--soft)} .content .z{fill:var(--panel);stroke:var(--line)}
+    .content .b.k{stroke:var(--key);stroke-width:2} .content .b.bad{stroke:var(--bad);stroke-width:2}
+    .content .l{fill:none;stroke:var(--soft);stroke-width:1.25} .content .h{fill:var(--soft)}
+    .content details{border-bottom:1px solid var(--line)}
+    .content summary{cursor:pointer;padding:.8rem 0;font-weight:600;line-height:1.4}
+    .content summary span{color:var(--soft);font-weight:400;font-size:.85rem;margin-left:.6rem}
+    .content .in{padding:0 0 1rem}
+    .toc{margin:0 0 1.5rem;padding:1rem 1.25rem;border:1px solid rgba(41,165,135,.35);background:rgba(41,165,135,.06);border-radius:.75rem}
+    .toc-title{margin:0 0 .4rem!important;font-weight:700;color:#1f8a72;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+    .content .toc ol{columns:2;column-gap:2rem;margin:0;font-size:.92rem}
+    .content .toc li{break-inside:avoid;margin:.15rem 0}
+    .content .toc a{text-decoration:none} .content .toc a:hover{text-decoration:underline}
+    @media(max-width:640px){.content .toc ol{columns:1}}
+    /* code colours (Pygments) */
+
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #ffffff; }
+.codehilite .c { color: #177500 } /* Comment */
+.codehilite .err { color: #000 } /* Error */
+.codehilite .k { color: #A90D91 } /* Keyword */
+.codehilite .l { color: #1C01CE } /* Literal */
+.codehilite .n { color: #000 } /* Name */
+.codehilite .o { color: #000 } /* Operator */
+.codehilite .ch { color: #177500 } /* Comment.Hashbang */
+.codehilite .cm { color: #177500 } /* Comment.Multiline */
+.codehilite .cp { color: #633820 } /* Comment.Preproc */
+.codehilite .cpf { color: #177500 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #177500 } /* Comment.Single */
+.codehilite .cs { color: #177500 } /* Comment.Special */
+.codehilite .kc { color: #A90D91 } /* Keyword.Constant */
+.codehilite .kd { color: #A90D91 } /* Keyword.Declaration */
+.codehilite .kn { color: #A90D91 } /* Keyword.Namespace */
+.codehilite .kp { color: #A90D91 } /* Keyword.Pseudo */
+.codehilite .kr { color: #A90D91 } /* Keyword.Reserved */
+.codehilite .kt { color: #A90D91 } /* Keyword.Type */
+.codehilite .ld { color: #1C01CE } /* Literal.Date */
+.codehilite .m { color: #1C01CE } /* Literal.Number */
+.codehilite .s { color: #C41A16 } /* Literal.String */
+.codehilite .na { color: #836C28 } /* Name.Attribute */
+.codehilite .nb { color: #A90D91 } /* Name.Builtin */
+.codehilite .nc { color: #3F6E75 } /* Name.Class */
+.codehilite .no { color: #000 } /* Name.Constant */
+.codehilite .nd { color: #000 } /* Name.Decorator */
+.codehilite .ni { color: #000 } /* Name.Entity */
+.codehilite .ne { color: #000 } /* Name.Exception */
+.codehilite .nf { color: #000 } /* Name.Function */
+.codehilite .nl { color: #000 } /* Name.Label */
+.codehilite .nn { color: #000 } /* Name.Namespace */
+.codehilite .nx { color: #000 } /* Name.Other */
+.codehilite .py { color: #000 } /* Name.Property */
+.codehilite .nt { color: #000 } /* Name.Tag */
+.codehilite .nv { color: #000 } /* Name.Variable */
+.codehilite .ow { color: #000 } /* Operator.Word */
+.codehilite .mb { color: #1C01CE } /* Literal.Number.Bin */
+.codehilite .mf { color: #1C01CE } /* Literal.Number.Float */
+.codehilite .mh { color: #1C01CE } /* Literal.Number.Hex */
+.codehilite .mi { color: #1C01CE } /* Literal.Number.Integer */
+.codehilite .mo { color: #1C01CE } /* Literal.Number.Oct */
+.codehilite .sa { color: #C41A16 } /* Literal.String.Affix */
+.codehilite .sb { color: #C41A16 } /* Literal.String.Backtick */
+.codehilite .sc { color: #2300CE } /* Literal.String.Char */
+.codehilite .dl { color: #C41A16 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #C41A16 } /* Literal.String.Doc */
+.codehilite .s2 { color: #C41A16 } /* Literal.String.Double */
+.codehilite .se { color: #C41A16 } /* Literal.String.Escape */
+.codehilite .sh { color: #C41A16 } /* Literal.String.Heredoc */
+.codehilite .si { color: #C41A16 } /* Literal.String.Interpol */
+.codehilite .sx { color: #C41A16 } /* Literal.String.Other */
+.codehilite .sr { color: #C41A16 } /* Literal.String.Regex */
+.codehilite .s1 { color: #C41A16 } /* Literal.String.Single */
+.codehilite .ss { color: #C41A16 } /* Literal.String.Symbol */
+.codehilite .bp { color: #5B269A } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #000 } /* Name.Function.Magic */
+.codehilite .vc { color: #000 } /* Name.Variable.Class */
+.codehilite .vg { color: #000 } /* Name.Variable.Global */
+.codehilite .vi { color: #000 } /* Name.Variable.Instance */
+.codehilite .vm { color: #000 } /* Name.Variable.Magic */
+.codehilite .il { color: #1C01CE } /* Literal.Number.Integer.Long */
+
+  </style>
+</head>
+<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
+
+  <!-- Header / Nav -->
+  <header id="site-header" data-active="blog"></header>
+  <script src="../scripts/header.js"></script>
+
+  <!-- Hero -->
+  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-4">
+    <nav class="text-xs text-slate-500">
+      <a class="hover:text-brand-600" href="../blogs/blogs.html">← Back to Blog</a>
+    </nav>
+    <h1 class="mt-3 text-3xl sm:text-4xl font-black">Backend Interview Prep: Data-Intensive Systems</h1>
+    <p class="mt-2 text-lg text-slate-600">Model answers, three full system designs and a ten-session practice plan</p>
+    <p class="mt-3 text-sm text-slate-600">By <strong>Janmajay Kumar</strong> · December 2026 · Backend / Interviews · 13 min read</p>
+  </section>
+
+  <!-- Content -->
+  <main class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-16">
+    <article class="content rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-soft leading-relaxed text-slate-800">
+<nav class="toc" aria-label="Contents"><p class="toc-title">Contents</p><ol><li><a href="#i-answer-in-four-parts">Answer in four parts</a></li><li><a href="#i-topics-behind-the-follow-up-questions">Topics behind the follow-up questions</a></li><li><a href="#i-questions-with-model-answers">Questions with model answers</a></li><li><a href="#i-three-full-designs">Three full designs</a></li><li><a href="#i-practice-plan">Practice plan</a></li></ol></nav>
+      <p>This companion assumes you have read <a href="data-intensive-backends.html">Data-Intensive Backends: Theory and Practice</a>; the labs and sections it refers to are there.</p>
+<p>A strong answer explains a trade-off, not just a tool. It is aimed at mid-level backend interviews. Items marked <strong>Senior</strong> go deeper.</p>
+<h2 id="i-answer-in-four-parts">Answer in four parts</h2>
+<ol>
+<li><strong>Problem:</strong> what goes wrong without this?</li>
+<li><strong>Choice:</strong> what would you do?</li>
+<li><strong>Cost:</strong> what do you give up?</li>
+<li><strong>Failure:</strong> what happens when part of it breaks?</li>
+</ol>
+<p>For example, on read replicas: “Reads overload the database, so I’d add a replica. The cost is lag, so users may miss their own edit; I’d send those reads to the leader. If the leader dies with asynchronous replication, the newest writes can be lost.”</p>
+<p>If you don’t know something, say so, then reason from what you do know. A calm “I haven’t used that, but I’d expect...” beats a confident guess.</p>
+<h2 id="i-topics-behind-the-follow-up-questions">Topics behind the follow-up questions</h2>
+<h3 id="i-storage-how-an-lsm-tree-works-ch-4">Storage: how an LSM-tree works (Ch. 4)</h3>
+<ol>
+<li>A write goes to a log on disk, for safety, and to a sorted table in memory.</li>
+<li>When the table is full, it is written to disk as a sorted file that never changes.</li>
+<li>A read checks memory first, then the files from newest to oldest.</li>
+<li><strong>Compaction</strong> merges files in the background and drops old values.</li>
+</ol>
+<p>A <strong>Bloom filter</strong> makes step 3 cheaper. It can say “this key is definitely not in this file”, so the file is skipped. It is sometimes wrong when it says “maybe”, but never when it says “no”.</p>
+<p><strong>Cost:</strong> compaction uses disk and CPU, and can slow requests if it falls behind.</p>
+<h3 id="i-transactions-how-isolation-is-built-ch-8">Transactions: how isolation is built (Ch. 8)</h3>
+<ul>
+<li><strong>MVCC</strong> keeps several versions of a row. Each transaction reads the versions that match its snapshot, so readers don’t block writers. Old versions must be cleaned up, which PostgreSQL calls vacuuming.</li>
+<li><strong>A phantom</strong> is a row that appears because another transaction inserted it after you searched. You can’t lock a row that doesn’t exist yet, which is why double bookings happen. Use a constraint or serializable isolation.</li>
+<li><strong>Two-phase locking</strong> makes readers and writers block each other until commit. It is correct, but slow under contention and open to deadlocks.</li>
+<li><strong>Serializable snapshot isolation</strong> lets transactions run, then aborts one if the result could be wrong. It is fast when conflicts are rare and causes many retries when they aren’t.</li>
+<li><strong>Two-phase commit</strong> makes several databases commit together. A coordinator asks everyone to prepare, then tells them to commit. If it dies in between, prepared databases hold their locks and wait.</li>
+</ul>
+<p>Don’t mix up the last one with two-phase locking. The names are similar, but they solve different problems.</p>
+<h3 id="i-replication-failover-and-conflicts-ch-6">Replication: failover and conflicts (Ch. 6)</h3>
+<p><strong>Failover</strong> means promoting a follower when the leader dies. Three things can go wrong:</p>
+<ul>
+<li>The new leader lacks the newest writes, so they are lost.</li>
+<li>The timeout is too short, so a slow leader is replaced for no reason.</li>
+<li>The old leader comes back and both accept writes. This is <strong>split brain</strong>; prevent it with majority votes and by fencing off the old leader.</li>
+</ul>
+<p>When two nodes accept writes to the same record, you must resolve the conflict:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Last write wins</td>
+<td>Keep the highest timestamp</td>
+<td>Silently drops a write</td>
+</tr>
+<tr>
+<td>Version vectors</td>
+<td>Detect that two writes were concurrent, keep both</td>
+<td>Your application must merge them</td>
+</tr>
+<tr>
+<td>CRDTs</td>
+<td>Data types that merge automatically, such as counters and sets</td>
+<td>Not every business rule fits</td>
+</tr>
+<tr>
+<td>Avoid conflicts</td>
+<td>Send each record’s writes to one home leader</td>
+<td>Harder when that region fails</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="i-ordering-logical-clocks-ch-10">Ordering: logical clocks (Ch. 10)</h3>
+<p>A <strong>Lamport clock</strong> is a counter sent with every message. Each node keeps the highest number it has seen and adds one. If A caused B, A’s number is lower.</p>
+<p>The reverse isn’t true: a lower number doesn’t prove that A caused B. <strong>Version vectors</strong> can tell “happened before” from “at the same time”, but they take more space.</p>
+<h3 id="i-data-processing-shuffles-joins-and-windows-ch-11-and-12">Data processing: shuffles, joins and windows (Ch. 11 and 12)</h3>
+<ul>
+<li><strong>Shuffle:</strong> moves rows with the same key to the same machine so they can be joined or grouped. It is often the slowest part of a batch job. One very common key can overload one machine.</li>
+<li><strong>Broadcast join:</strong> if one table is small, copy it to every machine and avoid the shuffle.</li>
+<li><strong>Stream-table join:</strong> add details to each event, such as customer data to an order. Keep a local copy of the table, updated by change data capture.</li>
+<li><strong>Stream-stream join:</strong> match two event streams, such as a search and a click. You need a time limit for how long to wait.</li>
+<li><strong>Windows:</strong> <strong>tumbling</strong> windows don’t overlap, <strong>hopping</strong> windows do, and <strong>session</strong> windows end after a period of silence.</li>
+<li><strong>Watermark:</strong> an estimate that says “we have probably seen everything up to this time”. Later events are dropped or used to correct the result.</li>
+</ul>
+<h2 id="i-questions-with-model-answers">Questions with model answers</h2>
+<p>Cover the answer, speak for up to two minutes, then compare. Matching the reasoning matters more than matching the words.</p>
+<details id="i-1-a-customer-was-charged-twice-what-happened-and-how-do-you-prevent-it"><summary>1. A customer was charged twice. What happened, and how do you prevent it?<span>Answer</span></summary><div class="in">
+<p>The first request probably succeeded but its reply was lost, so the client retried. I’d have the client send one idempotency key per payment. The server saves it under a unique constraint in the same transaction as the payment record, and a repeat returns the first result. I’d pass a key to the payment provider too.</p>
+<p><strong>Senior:</strong> What if you crash after the provider charges but before you save the result? Record the payment as “pending” before the call, then have a background job ask the provider about old pending payments.</p>
+</div></details><details id="i-2-how-do-you-choose-an-isolation-level"><summary>2. How do you choose an isolation level?<span>Answer</span></summary><div class="in">
+<p>I start from the bugs I can’t accept. Read committed is fine for simple work, with atomic updates or row locks where needed. For a rule across several rows, I’d first try a constraint, then serializable with retries.</p>
+<p><strong>Senior:</strong> Why not always use serializable? Under heavy contention, aborted transactions reduce throughput, and every caller needs retry logic.</p>
+</div></details><details id="i-3-a-query-is-slow-what-do-you-do"><summary>3. A query is slow. What do you do?<span>Answer</span></summary><div class="in">
+<p>I look at the plan with <code>EXPLAIN ANALYZE</code> before changing anything. I check for full scans, bad row estimates and sorts, then add an index that matches the filter and sort order. I measure again and check the effect on writes.</p>
+<p><strong>Senior:</strong> Why might the database ignore your index? The query may match a large share of the rows, statistics may be old, or a function on the column may prevent its use.</p>
+</div></details><details id="i-4-when-would-you-shard"><summary>4. When would you shard?<span>Answer</span></summary><div class="in">
+<p>When writes or data no longer fit on one machine, after trying indexes, caching, replicas and a bigger machine. I’d choose the key from the most common request, often customer ID, so most requests stay on one shard.</p>
+<p><strong>Senior:</strong> One customer is 100 times bigger than the rest. What now? Give that customer its own shard, or split its data by a second key and accept queries that touch several shards.</p>
+</div></details><details id="i-5-a-user-updates-their-profile-and-sees-the-old-one-why"><summary>5. A user updates their profile and sees the old one. Why?<span>Answer</span></summary><div class="in">
+<p>The read probably came from a follower that hasn’t caught up, or from an old cache entry. I’d read a user’s own data from the leader for a short time after a write, and update or delete the cache entry on write.</p>
+<p><strong>Senior:</strong> How would you avoid sending those reads to the leader? Remember the log position of the user’s last write, and use any follower that has reached it.</p>
+</div></details><details id="i-6-how-do-you-keep-a-search-index-in-sync-with-the-database"><summary>6. How do you keep a search index in sync with the database?<span>Answer</span></summary><div class="in">
+<p>I’d write only to the database, then feed the index from an outbox or change data capture. Writing to both from my code can leave them different after a crash. The cost is a short delay.</p>
+<p><strong>Senior:</strong> How do you rebuild the index with no downtime? Build a second index from a snapshot plus newer changes, compare the two, then switch reads over.</p>
+</div></details><details id="i-7-kafka-or-rabbitmq"><summary>7. Kafka or RabbitMQ?<span>Answer</span></summary><div class="in">
+<p>RabbitMQ for handing out tasks, where each message is done once and forgotten. Kafka when several systems need the same events, when I need replay, or when order per key matters. Both can deliver duplicates, so consumers must be idempotent.</p>
+<p><strong>Senior:</strong> One bad message blocks a Kafka partition. What do you do? Retry a few times, then move it to a separate “dead letter” topic and raise an alert. Say clearly that this breaks order for that key.</p>
+</div></details><details id="i-8-explain-the-cap-theorem"><summary>8. Explain the CAP theorem.<span>Answer</span></summary><div class="in">
+<p>When the network splits, a system must either refuse some requests to stay correct, or answer and risk being out of date. It isn’t “pick two of three”, because you can’t choose to have no network failures.</p>
+<p><strong>Senior:</strong> What does CAP leave out? Normal operation. Even with a healthy network, stronger consistency costs response time.</p>
+</div></details><details id="i-9-is-a-redis-lock-enough-to-protect-a-file-or-a-payment"><summary>9. Is a Redis lock enough to protect a file or a payment?<span>Answer</span></summary><div class="in">
+<p>Not by itself. The holder can pause until the lock expires, then continue while someone else holds it. I’d use a fencing token that the storage checks. If the lock only avoids doing the same work twice, a simple lock is fine.</p>
+</div></details><details id="i-10-can-you-guarantee-exactly-once-processing"><summary>10. Can you guarantee exactly-once processing?<span>Answer</span></summary><div class="in">
+<p>Not exactly-once delivery across a network in general. I can make the effect happen once: accept repeated delivery, and save each event ID in the same transaction as the result.</p>
+<p><strong>Senior:</strong> What if the effect is sending an email? It can’t join my transaction, so choose between a possible duplicate and a possible miss. Use a provider that accepts idempotency keys if you can.</p>
+</div></details><details id="i-11-how-do-you-change-a-schema-with-no-downtime"><summary>11. How do you change a schema with no downtime?<span>Answer</span></summary><div class="in">
+<p>Expand and contract: add the new column, write both, copy old data in small batches, switch reads, stop the old writes, then drop the old column. Old and new code must both work at each step.</p>
+</div></details><details id="i-12-sql-or-nosql"><summary>12. SQL or NoSQL?<span>Answer</span></summary><div class="in">
+<p>I’d ask about the data and queries first. Relational is my default because of joins, constraints and transactions. I’d choose a document or wide-column store when records are read whole or writes exceed one machine, and queries are known in advance.</p>
+</div></details><h2 id="i-three-full-designs">Three full designs</h2>
+<p>The numbers below are assumptions made for practice. In an interview, say yours aloud and ask whether they fit.</p>
+<p>Use the same order every time: <strong>requirements, estimate, data model, main flow, failures, growth.</strong> Ask questions first; starting to draw at once is a common mistake.</p>
+<h3 id="i-design-1-a-concert-ticket-sale">Design 1: a concert ticket sale</h3>
+<p><strong>Requirements:</strong> never sell a seat twice, give buyers five minutes to pay, and survive a rush when sales open.</p>
+<p><strong>Estimate:</strong> 100,000 buyers in a minute is about 1,700 requests per second. With 5,000 tickets, about 95% of those buyers must get a fast, polite “no”.</p>
+<figure><div class="scroll"><svg viewBox="0 0 760 232" role="img" aria-label="The database alone decides who gets a ticket"><defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="h" d="M0 0L10 5L0 10z"/></marker></defs><text class="t" x="24" y="28">The database alone decides who gets a ticket</text><path class="l" d="M184 80H208" marker-end="url(#a4)"/><path class="l" d="M368 80H392" marker-end="url(#a4)"/><path class="l" d="M552 80H576" marker-end="url(#a4)"/><path class="l" d="M472 108V152" marker-end="url(#a4)"/><path class="l" d="M656 108V152" marker-end="url(#a4)"/><rect class="b " x="24" y="52" width="160" height="56" rx="6"/><text class="n" x="36" y="76">Buyers</text><text x="36" y="94">100,000 in a minute</text><rect class="b " x="208" y="52" width="160" height="56" rx="6"/><text class="n" x="220" y="76">Waiting room</text><text x="220" y="94">Lets in a steady rate</text><rect class="b " x="392" y="52" width="160" height="56" rx="6"/><text class="n" x="404" y="76">Order service</text><text x="404" y="94">Holds, then charges</text><rect class="b k" x="576" y="52" width="160" height="56" rx="6"/><text class="n" x="588" y="76">Ticket database</text><text x="588" y="94">One row per ticket</text><rect class="b " x="392" y="152" width="160" height="56" rx="6"/><text class="n" x="404" y="176">Payment provider</text><text x="404" y="194">Uses idempotency key</text><rect class="b " x="576" y="152" width="160" height="56" rx="6"/><text class="n" x="588" y="176">Outbox and relay</text><text x="588" y="194">Emails and reports</text></svg></div><figcaption>Ticket sale: main request path and what follows it</figcaption></figure>
+
+<p><strong>Main flow:</strong></p>
+<ol>
+<li>The waiting room lets buyers in at a rate the database can handle.</li>
+<li>The order service holds one ticket for five minutes.</li>
+<li>It charges the buyer outside the database transaction, using an idempotency key.</li>
+<li>It marks the ticket as sold only if this buyer still holds it.</li>
+</ol>
+<p>A single <code>stock</code> counter would make every buyer wait for the same row. One row per ticket avoids that:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">UPDATE</span><span class="w"> </span><span class="n">tickets</span>
+<span class="k">SET</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'held'</span><span class="p">,</span><span class="w"> </span><span class="n">held_by</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">$</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">held_until</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="nb">interval</span><span class="w"> </span><span class="s1">'5 minutes'</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">tickets</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w"> </span><span class="n">event_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">$</span><span class="mi">2</span>
+<span class="w">      </span><span class="k">AND</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'free'</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'held'</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">held_until</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">now</span><span class="p">()))</span>
+<span class="w">    </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">    </span><span class="k">FOR</span><span class="w"> </span><span class="k">UPDATE</span><span class="w"> </span><span class="n">SKIP</span><span class="w"> </span><span class="n">LOCKED</span><span class="p">)</span>
+<span class="n">RETURNING</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
+</code></pre></div>
+
+<p><code>SKIP LOCKED</code> lets each buyer take a different ticket instead of queueing for the same one. Expired holds become available again with no cleanup job.</p>
+<p><strong>Failures to mention:</strong></p>
+<ul>
+<li><strong>Payment succeeds after the hold expired:</strong> try to hold another ticket, otherwise refund.</li>
+<li><strong>The service dies after charging:</strong> a background job checks pending payments with the provider.</li>
+<li><strong>The ticket count on the page is old:</strong> acceptable, because the database makes the final decision.</li>
+</ul>
+<p><strong>Follow-up:</strong> What if buyers choose exact seats? Update that seat’s row only if it is free, and tell the loser at once.</p>
+<h3 id="i-design-2-a-social-home-timeline">Design 2: a social home timeline</h3>
+<p><strong>Requirements:</strong> users see recent posts from people they follow, quickly. A delay of a few seconds is fine.</p>
+<p><strong>Estimate:</strong> 10 million daily users opening it 10 times a day is about 1,200 reads per second on average. With 5 million posts a day and 200 followers each, copying posts to followers means about 11,600 timeline writes per second.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Read</th>
+<th>Write</th>
+<th>Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Build on read</td>
+<td>Slow: merge posts from everyone followed</td>
+<td>Cheap</td>
+<td>Repeats the same work on every visit</td>
+</tr>
+<tr>
+<td>Copy on write</td>
+<td>Fast: read one ready list</td>
+<td>Expensive</td>
+<td>One celebrity post means millions of writes</td>
+</tr>
+<tr>
+<td>Mix</td>
+<td>Fast</td>
+<td>Moderate</td>
+<td>More code to maintain</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Choice:</strong> the mix. Copy ordinary posts into each follower’s cached timeline. Fetch posts from very popular accounts at read time and merge them in.</p>
+<p><strong>Data:</strong> posts and follows are the system of record. Timelines are derived, so they can be rebuilt. Shard them by the user who reads them.</p>
+<p><strong>Failures to mention:</strong></p>
+<ul>
+<li><strong>A copy worker runs twice:</strong> store post IDs in a set, so duplicates have no effect.</li>
+<li><strong>Workers fall behind:</strong> timelines are late but not wrong. Alert on the delay.</li>
+<li><strong>A post is deleted:</strong> store only IDs in timelines, and check the post when showing it.</li>
+</ul>
+<p><strong>Follow-up:</strong> Should you keep timelines for users who left a year ago? No. Build theirs when they return.</p>
+<h3 id="i-design-3-a-live-dashboard-for-device-readings">Design 3: a live dashboard for device readings</h3>
+<p><strong>Requirements:</strong> show charts per device within a minute, and keep raw data for later analysis.</p>
+<p><strong>Estimate:</strong> 50,000 devices sending every 10 seconds is 5,000 events per second. At 100 bytes each, that is about 43 GB a day before compression.</p>
+<p><strong>Main flow:</strong></p>
+<ol>
+<li>An API checks each reading and adds it to a log, sharded by device ID.</li>
+<li>One consumer writes raw readings to cheap object storage.</li>
+<li>Another groups them into one-minute windows by event time and saves the totals.</li>
+<li>The dashboard reads only the totals.</li>
+</ol>
+<p><strong>Failures to mention:</strong></p>
+<ul>
+<li><strong>A device was offline for an hour:</strong> its readings arrive late, so update the old windows.</li>
+<li><strong>A reading arrives twice:</strong> each carries an ID or sequence number, so skip repeats.</li>
+<li><strong>The calculation had a bug:</strong> fix it and replay the raw data. This is the main reason to keep it.</li>
+</ul>
+<p><strong>Follow-up:</strong> Why not store readings straight in PostgreSQL? At this rate it may work, especially with tables split by date. Say so, then name what would make you change: storage cost, slow charts or several consumers.</p>
+<h2 id="i-practice-plan">Practice plan</h2>
+<p>Ten sessions of about an hour. Speak every answer aloud, because knowing it and explaining it are different skills.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Session</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Labs 1 and 2, then questions 2 and 3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Lab 3 and the transactions follow-up topics</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Labs 4 and 5, then questions 1 and 9</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Lab 6 and the replication topics, then question 5</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Lab 7, then questions 4 and 12</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Lab 8, then questions 6, 7 and 10</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Design 1 on paper, 45 minutes, then compare</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Design 2 the same way</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Design 3 the same way</td>
+</tr>
+<tr>
+<td>10</td>
+<td>A mock interview with another person</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="i-score-yourself">Score yourself</h3>
+<p>Give one point for each “yes”:</p>
+<ol>
+<li>Did I ask about requirements before answering?</li>
+<li>Did I name the problem before the tool?</li>
+<li>Did I state at least one cost?</li>
+<li>Did I say what happens on failure or retry?</li>
+<li>Did I use a number, even a rough one?</li>
+</ol>
+<p>Three or fewer means you should repeat the question a few days later.</p>
+<h3 id="i-prepare-one-story-of-your-own">Prepare one story of your own</h3>
+<p>Interviewers often ask about a bug you solved. Your lab work can serve, as long as you present it as a learning project:</p>
+<ul>
+<li><strong>Situation:</strong> what were you building?</li>
+<li><strong>Problem:</strong> what broke, and how did you measure it?</li>
+<li><strong>Fix:</strong> what did you try, and why did you choose this one?</li>
+<li><strong>Cost:</strong> what did the fix make worse?</li>
+</ul>
+<h3 id="i-what-this-page-doesn-t-cover">What this page doesn’t cover</h3>
+<p>Algorithm rounds, language questions and company-specific topics need separate practice.</p>
+
+      <hr class="my-8" />
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <a href="../blogs/blogs.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline"><i class="fa-solid fa-arrow-left"></i> Back to all posts</a>
+        <a href="data-intensive-backends.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline">Main guide: theory and labs <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-100 bg-white/70">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600">
+      <p>© <span id="year"></span> QED137 Blog | Designed by Janmajay</p>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/QED137" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/in/jkiit/" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Scripts -->
+  <script>
+    // mobile menu
+    const btn = document.getElementById('menuBtn');
+    const mm = document.getElementById('mobileMenu');
+    btn && btn.addEventListener('click', () => mm.classList.toggle('hidden'));
+
+    // year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // theme toggle (persisted)
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme-toggle');
+
+      if (localStorage.theme === 'dark' ||
+          (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+
+      toggle?.addEventListener('click', () => {
+        root.classList.toggle('dark');
+        localStorage.theme = root.classList.contains('dark') ? 'dark' : 'light';
+      });
+    })();
+
+    // Back-to-top button
+    (function () {
+      const btn = document.getElementById('toTopBtn');
+      if (!btn) return;
+
+      const SHOW_AT = 300;
+      const toggle = () => {
+        if (window.scrollY > SHOW_AT) {
+          btn.classList.remove('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.add('opacity-100','translate-y-0','pointer-events-auto');
+        } else {
+          btn.classList.add('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.remove('opacity-100','translate-y-0','pointer-events-auto');
+        }
+      };
+      const toTop = () => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      window.addEventListener('scroll', toggle, { passive: true });
+      btn.addEventListener('click', toTop);
+      toggle();
+    })();
+  </script>
+
+  <script>
+    // copy buttons on code blocks
+    document.querySelectorAll('.codehilite').forEach(function (c) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy';
+      b.onclick = function () {
+        var ok = function () { b.textContent = 'Copied'; }, no = function () { b.textContent = 'Select and copy'; };
+        try { navigator.clipboard.writeText(c.querySelector('pre').textContent).then(ok, no); } catch (e) { no(); }
+        setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+      };
+      c.appendChild(b);
+    });
+    // "Check the solution" links open the matching answer
+    function openHash() {
+      var e = location.hash && document.getElementById(location.hash.slice(1));
+      if (e && e.tagName === 'DETAILS') { e.open = true; e.scrollIntoView(); }
+    }
+    addEventListener('hashchange', openHash); openHash();
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) openHash();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Data-Intensive Backends: Theory and Practice — Janmajay Kumar</title>
+  <meta name="description" content="A practical study guide to transactions, replication, sharding and streams, with eight runnable labs in PostgreSQL and Python that break on purpose, and their fixes." />
+  <link rel="icon" href="../images/myfavicon.png" type="image/x-icon" />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Tailwind -->
+  <link rel="stylesheet" href="/assets/css/site.min.css">
+
+
+  <!-- Page styles -->
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.12), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.08), transparent);
+    }
+    .dark body, .dark {
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.10), transparent),
+        radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.06), transparent);
+    }
+    .content p { margin-top: .9rem; margin-bottom: .9rem; }
+    .content h1, .content h2, .content h3 { scroll-margin-top: 90px; }
+    .content h1 { font-size: 1.6rem; font-weight: 800; margin-top: 2.2rem; margin-bottom: 1rem; }
+    .content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.6rem; margin-bottom: .6rem; }
+    .content h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.1rem; margin-bottom: .4rem; }
+    .content ol { list-style: decimal; padding-left: 1.25rem; margin: .75rem 0; }
+    .content ul { list-style: disc; padding-left: 1.25rem; margin: .5rem 0; }
+    .content table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    .content table th, .content table td { border: 1px solid rgb(226 232 240); padding: .6rem .75rem; }
+    .dark .content table th, .dark .content table td { border-color: rgb(51 65 85); }
+    .content table thead th { background: rgb(248 250 252); font-weight: 700; }
+    .dark .content table thead th { background: rgb(30 41 59); color: #f8fafc; }
+    .content img { border-radius: .75rem; border: 1px solid rgba(2,6,23,.06); }
+    .dark .content img { border-color: rgba(255,255,255,.12); }
+    pre { border-radius: .75rem; overflow: auto; }
+    .math-display { margin: 1.25rem 0; overflow-x: auto; text-align: center; }
+    .content figure img { width: 100%; height: auto; background: #fff; }
+    .content .table-wrap { overflow-x: auto; }
+    .content table td { vertical-align: top; }
+    .note-box { margin: 1.5rem 0; padding: 1rem 1.25rem; border-radius: .75rem;
+                border: 1px solid rgba(41,165,135,.35); background: rgba(41,165,135,.06); font-size: .95rem; }
+    .note-box p { margin: .35rem 0; }
+    .note-box ul { margin: .35rem 0; }
+    .note-title { font-weight: 700; color: #1f8a72; margin-bottom: .25rem; }
+    @media (max-width: 640px) { #toTopBtn { right: 1rem; bottom: 1rem; } }
+
+    /* ---- this post: code, figures, labs ---- */
+    .content{--bg:#fff;--ink:#1d2430;--soft:#5b6575;--line:#d9dee6;--panel:#f4f6f9;--link:#0b5cad;--key:#1f8a72;--bad:#c0322b}
+    .content h2{font-size:1.35rem;margin-top:2.6rem}
+    .content a{color:#1f8a72;text-underline-offset:3px}
+    .content .ch,.content .go{color:var(--soft);font-size:.9rem;margin-top:-.2rem}
+    .content .ch em{font-style:normal}
+    .content .scroll{overflow-x:auto;margin:1.1rem 0}
+    .content .scroll table{margin:0}
+    .content :not(pre)>code{font-size:.85em;background:var(--panel);padding:2px 5px;border-radius:4px}
+    .content code,.content pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .content .codehilite{position:relative;background:var(--panel);border-radius:.6rem;margin:1.1rem 0;border:1px solid var(--line)}
+    .content .codehilite pre{margin:0;padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.55;background:transparent;color:#1d2430}
+    .content .codehilite button{position:absolute;top:8px;right:8px;opacity:0;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:5px;padding:3px 9px;transition:opacity .15s}
+    .content .codehilite:hover button,.content .codehilite button:focus{opacity:1}
+    @media(hover:none){.content .codehilite button{opacity:1}.content .codehilite pre{padding-top:42px}}
+    .content figure{margin:1.6rem 0}
+    .content figcaption{font-size:.85rem;color:var(--soft);margin-top:.4rem}
+    .content figure svg{display:block;width:100%;min-width:620px;height:auto;font-size:12px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    .content figure svg text{fill:var(--ink)} .content figure svg .q{fill:var(--soft)}
+    .content figure svg .t{font-size:15px;font-weight:600} .content figure svg .n,.content figure svg .s{font-size:13px;font-weight:600}
+    .content figure svg .m{text-anchor:middle;font-size:13px}
+    .content .b{fill:var(--bg);stroke:var(--soft)} .content .z{fill:var(--panel);stroke:var(--line)}
+    .content .b.k{stroke:var(--key);stroke-width:2} .content .b.bad{stroke:var(--bad);stroke-width:2}
+    .content .l{fill:none;stroke:var(--soft);stroke-width:1.25} .content .h{fill:var(--soft)}
+    .content details{border-bottom:1px solid var(--line)}
+    .content summary{cursor:pointer;padding:.8rem 0;font-weight:600;line-height:1.4}
+    .content summary span{color:var(--soft);font-weight:400;font-size:.85rem;margin-left:.6rem}
+    .content .in{padding:0 0 1rem}
+    .toc{margin:0 0 1.5rem;padding:1rem 1.25rem;border:1px solid rgba(41,165,135,.35);background:rgba(41,165,135,.06);border-radius:.75rem}
+    .toc-title{margin:0 0 .4rem!important;font-weight:700;color:#1f8a72;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+    .content .toc ol{columns:2;column-gap:2rem;margin:0;font-size:.92rem}
+    .content .toc li{break-inside:avoid;margin:.15rem 0}
+    .content .toc a{text-decoration:none} .content .toc a:hover{text-decoration:underline}
+    @media(max-width:640px){.content .toc ol{columns:1}}
+    /* code colours (Pygments) */
+
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.codehilite .hll { background-color: #ffffcc }
+.codehilite { background: #ffffff; }
+.codehilite .c { color: #177500 } /* Comment */
+.codehilite .err { color: #000 } /* Error */
+.codehilite .k { color: #A90D91 } /* Keyword */
+.codehilite .l { color: #1C01CE } /* Literal */
+.codehilite .n { color: #000 } /* Name */
+.codehilite .o { color: #000 } /* Operator */
+.codehilite .ch { color: #177500 } /* Comment.Hashbang */
+.codehilite .cm { color: #177500 } /* Comment.Multiline */
+.codehilite .cp { color: #633820 } /* Comment.Preproc */
+.codehilite .cpf { color: #177500 } /* Comment.PreprocFile */
+.codehilite .c1 { color: #177500 } /* Comment.Single */
+.codehilite .cs { color: #177500 } /* Comment.Special */
+.codehilite .kc { color: #A90D91 } /* Keyword.Constant */
+.codehilite .kd { color: #A90D91 } /* Keyword.Declaration */
+.codehilite .kn { color: #A90D91 } /* Keyword.Namespace */
+.codehilite .kp { color: #A90D91 } /* Keyword.Pseudo */
+.codehilite .kr { color: #A90D91 } /* Keyword.Reserved */
+.codehilite .kt { color: #A90D91 } /* Keyword.Type */
+.codehilite .ld { color: #1C01CE } /* Literal.Date */
+.codehilite .m { color: #1C01CE } /* Literal.Number */
+.codehilite .s { color: #C41A16 } /* Literal.String */
+.codehilite .na { color: #836C28 } /* Name.Attribute */
+.codehilite .nb { color: #A90D91 } /* Name.Builtin */
+.codehilite .nc { color: #3F6E75 } /* Name.Class */
+.codehilite .no { color: #000 } /* Name.Constant */
+.codehilite .nd { color: #000 } /* Name.Decorator */
+.codehilite .ni { color: #000 } /* Name.Entity */
+.codehilite .ne { color: #000 } /* Name.Exception */
+.codehilite .nf { color: #000 } /* Name.Function */
+.codehilite .nl { color: #000 } /* Name.Label */
+.codehilite .nn { color: #000 } /* Name.Namespace */
+.codehilite .nx { color: #000 } /* Name.Other */
+.codehilite .py { color: #000 } /* Name.Property */
+.codehilite .nt { color: #000 } /* Name.Tag */
+.codehilite .nv { color: #000 } /* Name.Variable */
+.codehilite .ow { color: #000 } /* Operator.Word */
+.codehilite .mb { color: #1C01CE } /* Literal.Number.Bin */
+.codehilite .mf { color: #1C01CE } /* Literal.Number.Float */
+.codehilite .mh { color: #1C01CE } /* Literal.Number.Hex */
+.codehilite .mi { color: #1C01CE } /* Literal.Number.Integer */
+.codehilite .mo { color: #1C01CE } /* Literal.Number.Oct */
+.codehilite .sa { color: #C41A16 } /* Literal.String.Affix */
+.codehilite .sb { color: #C41A16 } /* Literal.String.Backtick */
+.codehilite .sc { color: #2300CE } /* Literal.String.Char */
+.codehilite .dl { color: #C41A16 } /* Literal.String.Delimiter */
+.codehilite .sd { color: #C41A16 } /* Literal.String.Doc */
+.codehilite .s2 { color: #C41A16 } /* Literal.String.Double */
+.codehilite .se { color: #C41A16 } /* Literal.String.Escape */
+.codehilite .sh { color: #C41A16 } /* Literal.String.Heredoc */
+.codehilite .si { color: #C41A16 } /* Literal.String.Interpol */
+.codehilite .sx { color: #C41A16 } /* Literal.String.Other */
+.codehilite .sr { color: #C41A16 } /* Literal.String.Regex */
+.codehilite .s1 { color: #C41A16 } /* Literal.String.Single */
+.codehilite .ss { color: #C41A16 } /* Literal.String.Symbol */
+.codehilite .bp { color: #5B269A } /* Name.Builtin.Pseudo */
+.codehilite .fm { color: #000 } /* Name.Function.Magic */
+.codehilite .vc { color: #000 } /* Name.Variable.Class */
+.codehilite .vg { color: #000 } /* Name.Variable.Global */
+.codehilite .vi { color: #000 } /* Name.Variable.Instance */
+.codehilite .vm { color: #000 } /* Name.Variable.Magic */
+.codehilite .il { color: #1C01CE } /* Literal.Number.Integer.Long */
+
+  </style>
+</head>
+<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
+
+  <!-- Header / Nav -->
+  <header id="site-header" data-active="blog"></header>
+  <script src="../scripts/header.js"></script>
+
+  <!-- Hero -->
+  <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-4">
+    <nav class="text-xs text-slate-500">
+      <a class="hover:text-brand-600" href="../blogs/blogs.html">← Back to Blog</a>
+    </nav>
+    <h1 class="mt-3 text-3xl sm:text-4xl font-black">Data-Intensive Backends: Theory and Practice</h1>
+    <p class="mt-2 text-lg text-slate-600">Transactions, replication, sharding and streams, with eight labs that break on purpose</p>
+    <p class="mt-3 text-sm text-slate-600">By <strong>Janmajay Kumar</strong> · December 2026 · Backend / Distributed Systems · 17 min read</p>
+  </section>
+
+  <!-- Content -->
+  <main class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-16">
+    <article class="content rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-soft leading-relaxed text-slate-800">
+<nav class="toc" aria-label="Contents"><p class="toc-title">Contents</p><ol><li><a href="#b-the-one-idea-behind-all-of-it">The one idea behind all of it</a></li><li><a href="#b-one-machine-make-it-fast-before-you-make-it-big">One machine: make it fast before you make it big</a></li><li><a href="#b-many-users-at-once-transactions-and-races">Many users at once: transactions and races</a></li><li><a href="#b-things-fail-halfway-timeouts-retries-clocks-and-locks">Things fail halfway: timeouts, retries, clocks and locks</a></li><li><a href="#b-code-changes-while-data-stays">Code changes while data stays</a></li><li><a href="#b-more-copies-replication">More copies: replication</a></li><li><a href="#b-more-machines-sharding">More machines: sharding</a></li><li><a href="#b-getting-machines-to-agree">Getting machines to agree</a></li><li><a href="#b-keeping-systems-in-sync-batch-and-streams">Keeping systems in sync: batch and streams</a></li><li><a href="#b-should-you-store-it-at-all">Should you store it at all?</a></li><li><a href="#b-design-checklist">Design checklist</a></li><li><a href="#b-revision-questions">Revision questions</a></li><li><a href="#b-lab-solutions">Lab solutions</a></li><li><a href="#b-sources-and-further-reading">Sources and further reading</a></li></ol></nav>
+<p>Most backend bugs that matter come from three situations: two things happen at once, something fails halfway, or two copies of the data disagree. This page explains each one, then gives you code that breaks so you can fix it.</p>
+<p>It is a study companion to <em>Designing Data-Intensive Applications</em>, 2nd edition, by Martin Kleppmann and Chris Riccomini. It follows the problems a backend developer meets, not the order of the book. Chapter numbers show where to read more.</p>
+<p>Preparing for backend interviews? The <a href="data-intensive-backends-interview-prep.html">interview-prep companion</a> to this page has model answers, three full system designs and a practice plan.</p>
+<h2 id="b-the-one-idea-behind-all-of-it">The one idea behind all of it</h2>
+<p><strong>Every data system copies, splits or reorders data to gain something, and each move costs you some certainty.</strong></p>
+<p>A cache copies data to answer faster, so it can be out of date. Sharding splits data to hold more, so a query may need many machines. A queue moves work to later, so “done” no longer means done now.</p>
+<p>For any tool, ask three questions:</p>
+<ol>
+<li>What problem does it solve?</li>
+<li>What does it cost?</li>
+<li>What happens if it fails halfway?</li>
+</ol>
+<figure><div class="scroll"><svg viewBox="0 0 760 420" role="img" aria-label="One source of truth feeds every other copy"><defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="h" d="M0 0L10 5L0 10z"/></marker></defs><text class="t" x="24" y="28">One source of truth feeds every other copy</text><rect class="z" x="256" y="48" width="488" height="124" rx="6"/><text class="q" x="272" y="70">One shard. Add more when it outgrows a machine (Ch. 7)</text><path class="l" d="M240 120H272" marker-end="url(#a1)"/><path class="l" d="M488 120H512" marker-end="url(#a1)"/><path class="l" d="M380 156V212" marker-end="url(#a1)"/><path class="l" d="M380 284V324" marker-end="url(#a1)"/><path class="l" d="M380 304H132V324" marker-end="url(#a1)"/><path class="l" d="M380 304H628V324" marker-end="url(#a1)"/><rect class="b " x="24" y="84" width="216" height="72" rx="6"/><text class="n" x="36" y="108">Your service</text><text x="36" y="126">APIs, schemas, retries</text><text class="q" x="36" y="144">Ch. 5, 9</text><rect class="b k" x="272" y="84" width="216" height="72" rx="6"/><text class="n" x="284" y="108">Leader database</text><text x="284" y="126">Source of truth, transactions</text><text class="q" x="284" y="144">Ch. 3, 4, 8</text><rect class="b " x="512" y="84" width="216" height="72" rx="6"/><text class="n" x="524" y="108">Followers</text><text x="524" y="126">Read copies and failover</text><text class="q" x="524" y="144">Ch. 6, 10</text><rect class="b " x="272" y="212" width="216" height="72" rx="6"/><text class="n" x="284" y="236">Change log</text><text x="284" y="254">Every change, in order</text><text class="q" x="284" y="272">Ch. 12, 13</text><rect class="b " x="24" y="324" width="216" height="72" rx="6"/><text class="n" x="36" y="348">Search index</text><text x="36" y="366">Derived: can be rebuilt</text><text class="q" x="36" y="384">Ch. 4, 13</text><rect class="b " x="272" y="324" width="216" height="72" rx="6"/><text class="n" x="284" y="348">Cache or read view</text><text x="284" y="366">Derived: fast, may be stale</text><text class="q" x="284" y="384">Ch. 2, 13</text><rect class="b " x="520" y="324" width="216" height="72" rx="6"/><text class="n" x="532" y="348">Data warehouse</text><text x="532" y="366">Derived: big analytic scans</text><text class="q" x="532" y="384">Ch. 1, 4, 11</text></svg></div><figcaption>A typical backend, with the book chapters that cover each part</figcaption></figure>
+
+<p>The leader database is the <strong>system of record</strong>: if copies disagree, it wins. Everything below the change log is <strong>derived data</strong>, which you can delete and rebuild.</p>
+<h3 id="b-how-to-use-this-page">How to use this page</h3>
+<ul>
+<li><strong>First visit:</strong> read a section, do its lab, and only then check the solution near the end.</li>
+<li><strong>Coming back:</strong> go to the revision questions and reread only what you can’t answer.</li>
+</ul>
+<h3 id="b-set-up-the-labs">Set up the labs</h3>
+<p>You need Python 3.10+ and Docker. The SQL labs use PostgreSQL:</p>
+<div class="codehilite"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--name<span class="w"> </span>ddia<span class="w"> </span>-e<span class="w"> </span><span class="nv">POSTGRES_PASSWORD</span><span class="o">=</span>lab<span class="w"> </span>-p<span class="w"> </span><span class="m">5440</span>:5432<span class="w"> </span>-d<span class="w"> </span>postgres:17
+pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"psycopg[binary]"</span>
+docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>ddia<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>postgres<span class="w">   </span><span class="c1"># opens a SQL prompt</span>
+</code></pre></div>
+
+<p>The complete FastAPI code and tests for Lab 2 are in the <a href="https://github.com/QED137/data-intensive-backend">data-intensive-backend GitHub repository</a>; its README has setup instructions. The other lab examples and solutions are included on this page.</p>
+<h2 id="b-one-machine-make-it-fast-before-you-make-it-big">One machine: make it fast before you make it big</h2>
+<p class="ch"><em>Chapters 2, 3 and 4</em></p>
+<p>One well-indexed database handles more than most teams expect. Learn its limits before adding machines.</p>
+<h3 id="b-measure-with-percentiles">Measure with percentiles</h3>
+<p>An average hides the slow requests. If p99 is 800 ms, one request in 100 takes longer than that.</p>
+<p>Slow requests also add up. If a page makes 100 backend calls and each has a 1% chance of being slow, about 63% of page loads hit at least one slow call (1 − 0.99¹⁰⁰).</p>
+<h3 id="b-choose-a-data-model-by-its-relationships">Choose a data model by its relationships</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Your data looks like</th>
+<th>Model</th>
+<th>Watch out for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Many things linked to many things</td>
+<td>Relational</td>
+<td>Joins need good indexes</td>
+</tr>
+<tr>
+<td>One tree you load whole, such as a CV</td>
+<td>Document</td>
+<td>Repeated data drifts apart</td>
+</tr>
+<tr>
+<td>Connections are the question, such as friends of friends</td>
+<td>Graph</td>
+<td>Fewer people know the tools</td>
+</tr>
+<tr>
+<td>Every change matters, such as payments</td>
+<td>Event log plus read views</td>
+<td>More parts to build and rebuild</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Normalise</strong> to store each fact once, so updates are easy. <strong>Denormalise</strong> to store it where it is read, so reads are fast. The second choice makes keeping copies in sync your job.</p>
+<h3 id="b-know-what-an-index-does">Know what an index does</h3>
+<p>An index is an extra sorted structure that lets the database jump to rows instead of reading them all. Every index makes some reads faster and every write a little slower.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Storage type</th>
+<th>How it writes</th>
+<th>Good at</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-tree</td>
+<td>Updates fixed-size pages in place</td>
+<td>General use, predictable reads</td>
+<td>PostgreSQL</td>
+</tr>
+<tr>
+<td>LSM-tree</td>
+<td>Appends to files, merges them later</td>
+<td>Heavy writes</td>
+<td>Cassandra, RocksDB</td>
+</tr>
+<tr>
+<td>Column store</td>
+<td>Keeps each column together</td>
+<td>Scanning a few columns of many rows</td>
+<td>Data warehouses</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="b-lab-1-make-a-slow-query-fast">Lab 1: make a slow query fast</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">events</span><span class="w"> </span><span class="k">AS</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">id</span><span class="p">,</span>
+<span class="w">       </span><span class="p">(</span><span class="n">random</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">50000</span><span class="p">)::</span><span class="nb">int</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">customer_id</span><span class="p">,</span>
+<span class="w">       </span><span class="n">now</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="nb">interval</span><span class="w"> </span><span class="s1">'1 minute'</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">created_at</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">generate_series</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1000000</span><span class="p">)</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="k">ANALYZE</span><span class="w"> </span><span class="n">events</span><span class="p">;</span>
+
+<span class="k">EXPLAIN</span><span class="w"> </span><span class="k">ANALYZE</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">events</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">customer_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">42</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">created_at</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</code></pre></div>
+
+<p>The plan says <code>Seq Scan</code>: the database read a million rows to return 10. <strong>Add one index that serves both the filter and the sort.</strong> Then run the query again and compare the times.</p>
+<p class="go"><a href="#b-lab-1-slow-query">Check the solution to lab 1</a></p><h2 id="b-many-users-at-once-transactions-and-races">Many users at once: transactions and races</h2>
+<p class="ch"><em>Chapter 8</em></p>
+<p>Code that is correct for one user can be wrong for two. These bugs rarely appear on a laptop, because you test alone.</p>
+<h3 id="b-what-a-transaction-promises">What a transaction promises</h3>
+<ul>
+<li><strong>Atomicity:</strong> all of its writes happen, or none do.</li>
+<li><strong>Isolation:</strong> other transactions disturb it only in ways the isolation level allows.</li>
+<li><strong>Durability:</strong> once committed, the data survives a crash.</li>
+</ul>
+<p>The C in ACID, consistency, is mostly your job. The database enforces only the rules you declare, such as unique and foreign keys.</p>
+<h3 id="b-the-lost-update">The lost update</h3>
+<p>The most common race is: read a value, decide in code, write a new value.</p>
+<figure><div class="scroll"><svg viewBox="0 0 760 324" role="img" aria-label="Both requests read 1, so the last item sells twice"><defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="h" d="M0 0L10 5L0 10z"/></marker></defs><text class="t" x="24" y="28">Both requests read 1, so the last item sells twice</text><text class="m s" x="134" y="64">Request A</text><text class="m s" x="380" y="64">Stock in the database</text><text class="m s" x="626" y="64">Request B</text><path class="l" d="M320 96H244" marker-end="url(#a2)"/><path class="l" d="M440 152H516" marker-end="url(#a2)"/><path class="l" d="M244 208H320" marker-end="url(#a2)"/><path class="l" d="M516 264H440" marker-end="url(#a2)"/><rect class="b " x="24" y="76" width="220" height="40" rx="6"/><text class="m" x="134.0" y="101">1. Reads 1, so it can sell</text><rect class="b " x="320" y="76" width="120" height="40" rx="6"/><text class="m" x="380.0" y="101">1</text><rect class="b " x="320" y="132" width="120" height="40" rx="6"/><text class="m" x="380.0" y="157">1</text><rect class="b " x="516" y="132" width="220" height="40" rx="6"/><text class="m" x="626.0" y="157">2. Also reads 1</text><rect class="b " x="24" y="188" width="220" height="40" rx="6"/><text class="m" x="134.0" y="213">3. Writes 0 and sells</text><rect class="b " x="320" y="188" width="120" height="40" rx="6"/><text class="m" x="380.0" y="213">0</text><rect class="b " x="320" y="244" width="120" height="40" rx="6"/><text class="m" x="380.0" y="269">0</text><rect class="b bad" x="516" y="244" width="220" height="40" rx="6"/><text class="m" x="626.0" y="269">4. Writes 0 and sells again</text><text class="q" x="24" y="308">Time runs from top to bottom</text></svg></div><figcaption>A lost update: two overlapping requests, one item</figcaption></figure>
+
+<p>Being inside a transaction does <strong>not</strong> prevent this at PostgreSQL’s default level, read committed. There are four usual fixes:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Fix</th>
+<th>How it works</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Atomic update</td>
+<td><code>SET stock = stock - 1 WHERE stock &gt; 0</code></td>
+<td>The change fits in one statement</td>
+</tr>
+<tr>
+<td>Row lock</td>
+<td><code>SELECT ... FOR UPDATE</code> makes others wait</td>
+<td>You must run logic between read and write</td>
+</tr>
+<tr>
+<td>Version column</td>
+<td>Write only if the version is unchanged, else retry</td>
+<td>Conflicts are rare, or a user edits a form</td>
+</tr>
+<tr>
+<td>Stricter isolation</td>
+<td>The database aborts one side</td>
+<td>The rule spans several rows</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="b-isolation-levels-compared">Isolation levels compared</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Bug</th>
+<th>Read committed</th>
+<th>Snapshot isolation</th>
+<th>Serializable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dirty read: you see uncommitted data</td>
+<td>Prevented</td>
+<td>Prevented</td>
+<td>Prevented</td>
+</tr>
+<tr>
+<td>Read skew: half old, half new data</td>
+<td>Possible</td>
+<td>Prevented</td>
+<td>Prevented</td>
+</tr>
+<tr>
+<td>Lost update</td>
+<td>Possible</td>
+<td>Depends on the database</td>
+<td>Prevented</td>
+</tr>
+<tr>
+<td>Write skew: each write is fine alone, together they break a rule</td>
+<td>Possible</td>
+<td>Possible</td>
+<td>Prevented</td>
+</tr>
+</tbody>
+</table></div>
+<p>Names vary between databases. In PostgreSQL, snapshot isolation is called <a href="https://www.postgresql.org/docs/current/transaction-iso.html">repeatable read</a>. At the serializable level your code must be ready to retry, because the database may abort a transaction to stay correct.</p>
+<h3 id="b-lab-2-stop-overselling">Lab 2: stop overselling</h3>
+<p>Save as <code>race.py</code> and run it. With 10 items in stock, a test run sold 50.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">psycopg</span>
+
+<span class="n">DSN</span> <span class="o">=</span> <span class="s2">"postgresql://postgres:lab@localhost:5440/postgres"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">buy</span><span class="p">(</span><span class="n">_</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DSN</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>   <span class="c1"># one transaction</span>
+        <span class="n">stock</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT stock FROM products WHERE id = 1"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">stock</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"UPDATE products SET stock = </span><span class="si">%s</span><span class="s2"> WHERE id = 1"</span><span class="p">,</span> <span class="p">(</span><span class="n">stock</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,))</span>
+        <span class="k">return</span> <span class="kc">True</span>
+
+<span class="k">with</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DSN</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE TABLE IF NOT EXISTS products (id int PRIMARY KEY, stock int)"</span><span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"INSERT INTO products VALUES (1, 10) "</span>
+                 <span class="s2">"ON CONFLICT (id) DO UPDATE SET stock = 10"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span> <span class="k">as</span> <span class="n">threads</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"in stock: 10, sold:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">threads</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">buy</span><span class="p">,</span> <span class="nb">range</span><span class="p">(</span><span class="mi">50</span><span class="p">))))</span>
+</code></pre></div>
+
+<p><strong>Change <code>buy()</code> so it always sells exactly 10.</strong> Then do it a second way.</p>
+<p><strong>Want to see it in a real API?</strong> The <a href="https://github.com/QED137/data-intensive-backend">data-intensive-backend repository</a> has the same bug in a FastAPI service. The <code>main</code> branch shows it before the fix, with 2 failing tests. The <code>solution</code> branch shows it after, with all 4 passing.</p>
+<p class="go"><a href="#b-lab-2-overselling">Check the solution to lab 2</a></p><h3 id="b-lab-3-break-a-rule-without-touching-the-same-row">Lab 3: break a rule without touching the same row</h3>
+<p>The rule is that at least one doctor stays on call.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">doctors</span><span class="w"> </span><span class="p">(</span><span class="n">name</span><span class="w"> </span><span class="nb">text</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span><span class="w"> </span><span class="n">on_call</span><span class="w"> </span><span class="nb">boolean</span><span class="p">);</span>
+<span class="k">INSERT</span><span class="w"> </span><span class="k">INTO</span><span class="w"> </span><span class="n">doctors</span><span class="w"> </span><span class="k">VALUES</span><span class="w"> </span><span class="p">(</span><span class="s1">'Ana'</span><span class="p">,</span><span class="w"> </span><span class="k">true</span><span class="p">),</span><span class="w"> </span><span class="p">(</span><span class="s1">'Ben'</span><span class="p">,</span><span class="w"> </span><span class="k">true</span><span class="p">);</span>
+</code></pre></div>
+
+<p>Open two SQL prompts. Run steps 1 and 2 in both prompts before running step 3 in either:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">-- Step 1</span>
+<span class="k">BEGIN</span><span class="w"> </span><span class="k">ISOLATION</span><span class="w"> </span><span class="k">LEVEL</span><span class="w"> </span><span class="k">REPEATABLE</span><span class="w"> </span><span class="k">READ</span><span class="p">;</span>
+<span class="c1">-- Step 2: both see 2, so each doctor thinks it is safe to leave</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">doctors</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">on_call</span><span class="p">;</span>
+<span class="c1">-- Step 3: use 'Ana' in the first prompt and 'Ben' in the second</span>
+<span class="k">UPDATE</span><span class="w"> </span><span class="n">doctors</span><span class="w"> </span><span class="k">SET</span><span class="w"> </span><span class="n">on_call</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">false</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'Ana'</span><span class="p">;</span>
+<span class="k">COMMIT</span><span class="p">;</span>
+</code></pre></div>
+
+<p>Nobody is on call now, and no error appeared. Set both back to <code>true</code>. <strong>Which isolation level prevents this, and what does your code have to do then?</strong></p>
+<p class="go"><a href="#b-lab-3-doctors-on-call">Check the solution to lab 3</a></p><h2 id="b-things-fail-halfway-timeouts-retries-clocks-and-locks">Things fail halfway: timeouts, retries, clocks and locks</h2>
+<p class="ch"><em>Chapters 8 and 9</em></p>
+<p>On one machine, a call usually works or fails. Across a network there is a third result: you don’t know.</p>
+<h3 id="b-a-timeout-is-not-a-failure">A timeout is not a failure</h3>
+<p>When a request times out, one of these happened:</p>
+<ul>
+<li>The request never arrived.</li>
+<li>It is still running.</li>
+<li>It worked, and only the reply was lost.</li>
+</ul>
+<p>You can’t tell which. Not retrying may lose the order; retrying may create it twice. The way out is to make the operation <strong>idempotent</strong>, so that running it twice has the same effect as running it once.</p>
+<p>The client creates a unique key per intended action and sends the same key on every retry. The server stores the key <strong>in the same transaction</strong> as the work.</p>
+<p>Retry with growing, slightly random waits and a limit. Otherwise your retries can keep a struggling service down.</p>
+<h3 id="b-clocks-lie">Clocks lie</h3>
+<p>Two servers’ clocks can differ, and a clock can jump backwards when it is corrected.</p>
+<ul>
+<li>To measure a duration, use a monotonic clock (<code>time.monotonic()</code> in Python).</li>
+<li>To decide which write came last, use a version number or log position, not a timestamp.</li>
+</ul>
+<h3 id="b-holding-a-lock-doesn-t-mean-you-still-hold-it">Holding a lock doesn’t mean you still hold it</h3>
+<p>Locks between services usually expire, so that a crashed holder doesn’t block everyone. But a process can freeze, wake up after the expiry and carry on as if nothing happened.</p>
+<p>The fix is a <strong>fencing token</strong>: a number that goes up each time the lock is granted. Storage rejects any write with an older number. Martin Kleppmann explains this in <a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">How to do distributed locking</a>.</p>
+<h3 id="b-lab-4-make-a-retry-safe">Lab 4: make a retry safe</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">psycopg</span>
+
+<span class="n">DSN</span> <span class="o">=</span> <span class="s2">"postgresql://postgres:lab@localhost:5440/postgres"</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_order</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">product_id</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DSN</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"INSERT INTO shop_orders (product_id) VALUES (</span><span class="si">%s</span><span class="s2">) RETURNING id"</span><span class="p">,</span>
+                            <span class="p">(</span><span class="n">product_id</span><span class="p">,))</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="k">with</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DSN</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"DROP TABLE IF EXISTS shop_orders"</span><span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE TABLE shop_orders (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, "</span>
+                 <span class="s2">"product_id int NOT NULL)"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"first try:"</span><span class="p">,</span> <span class="n">create_order</span><span class="p">(</span><span class="s2">"key-123"</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"retry:    "</span><span class="p">,</span> <span class="n">create_order</span><span class="p">(</span><span class="s2">"key-123"</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>   <span class="c1"># should be the same order</span>
+</code></pre></div>
+
+<p><strong>Make both calls return the same order ID.</strong> It must also hold when 20 retries arrive at the same moment, so “check first, then insert” is not enough.</p>
+<p class="go"><a href="#b-lab-4-safe-retry">Check the solution to lab 4</a></p><h3 id="b-lab-5-reject-a-worker-that-woke-up-late">Lab 5: reject a worker that woke up late</h3>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Storage</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">token</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span>          <span class="c1"># ignores the token</span>
+        <span class="k">return</span> <span class="kc">True</span>
+
+<span class="n">storage</span> <span class="o">=</span> <span class="n">Storage</span><span class="p">()</span>
+<span class="c1"># Worker A gets the lock with token 33, then freezes. Its lease expires.</span>
+<span class="c1"># Worker B gets the lock with token 34 and writes.</span>
+<span class="n">storage</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"B's result"</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="mi">34</span><span class="p">)</span>
+<span class="c1"># A wakes up, still believing it holds the lock.</span>
+<span class="n">storage</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"A's stale result"</span><span class="p">,</span> <span class="n">token</span><span class="o">=</span><span class="mi">33</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">storage</span><span class="o">.</span><span class="n">value</span><span class="p">)</span>                <span class="c1"># A has overwritten B</span>
+</code></pre></div>
+
+<p><strong>Change <code>Storage</code> so the last line prints B’s result.</strong></p>
+<p class="go"><a href="#b-lab-5-fencing-token">Check the solution to lab 5</a></p><h2 id="b-code-changes-while-data-stays">Code changes while data stays</h2>
+<p class="ch"><em>Chapter 5</em></p>
+<p>You replace code in minutes, but rows and messages written years ago are still there. During a rolling deploy, old and new code also run side by side.</p>
+<ul>
+<li><strong>Backward compatible:</strong> new code can read old data.</li>
+<li><strong>Forward compatible:</strong> old code can read new data, usually by ignoring fields it doesn’t know.</li>
+</ul>
+<p>Rules that keep both true:</p>
+<ul>
+<li>Add new fields as optional, or with a default.</li>
+<li>Never reuse an old field name or number for a new meaning.</li>
+<li>When old code updates a record, keep the fields it doesn’t recognise.</li>
+</ul>
+<p>JSON is easy to read but leaves the schema to you. Protocol Buffers and Avro use a schema, so messages are smaller and tools can check compatibility.</p>
+<h3 id="b-practice-rename-a-column-with-no-downtime">Practice: rename a column with no downtime</h3>
+<p>A direct rename breaks the old code that is still running. Split it into separate deploys instead:</p>
+<ol>
+<li>Add the new column, allowing empty values.</li>
+<li>Deploy code that writes both columns and still reads the old one.</li>
+<li>Copy old values across in small batches.</li>
+<li>Deploy code that reads the new column.</li>
+<li>Deploy code that no longer writes the old column.</li>
+<li>Drop the old column.</li>
+</ol>
+<p>This pattern is called <strong>expand and contract</strong>. Until the final drop, you can go back one deploy without losing data.</p>
+<h2 id="b-more-copies-replication">More copies: replication</h2>
+<p class="ch"><em>Chapter 6</em></p>
+<p>Keeping the same data on several machines lets you survive a failure and serve more reads. The hard part is that the copies change at different times.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Design</th>
+<th>Who accepts writes</th>
+<th>Good for</th>
+<th>Main cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single leader</td>
+<td>One node</td>
+<td>Most applications</td>
+<td>A failover when the leader dies</td>
+</tr>
+<tr>
+<td>Multi-leader</td>
+<td>Several nodes</td>
+<td>Several regions, offline apps</td>
+<td>You must resolve conflicting writes</td>
+</tr>
+<tr>
+<td>Leaderless</td>
+<td>Any replica</td>
+<td>Staying available when nodes fail</td>
+<td>Weaker guarantees, harder to reason about</td>
+</tr>
+</tbody>
+</table></div>
+<p>With <strong>synchronous</strong> replication, a write waits until a follower has it. With <strong>asynchronous</strong> replication it doesn’t, so it is faster, but the newest writes can vanish if the leader dies.</p>
+<p>In leaderless systems with n copies, you write to w and read from r. If w + r &gt; n, the two groups overlap, so a read should meet the newest write. Edge cases remain, so don’t treat this as a strict guarantee.</p>
+<h3 id="b-what-users-notice-when-a-follower-lags">What users notice when a follower lags</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Complaint</th>
+<th>Guarantee you need</th>
+<th>Common fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“My edit disappeared”</td>
+<td>Read your own writes</td>
+<td>Read from the leader, or from a follower that has caught up</td>
+</tr>
+<tr>
+<td>“The comment was there, then gone”</td>
+<td>Monotonic reads</td>
+<td>Send each user to the same replica</td>
+</tr>
+<tr>
+<td>“I see the answer before the question”</td>
+<td>Consistent prefix reads</td>
+<td>Keep related writes in the same shard</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="b-lab-6-let-users-see-their-own-edit">Lab 6: let users see their own edit</h3>
+<p>This small model needs only Python. A real database exposes the same idea as a log position.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Leader</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">log</span><span class="p">)</span>        <span class="c1"># position of this write in the log</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Follower</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">leader</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">leader</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">position</span> <span class="o">=</span> <span class="n">leader</span><span class="p">,</span> <span class="p">{},</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">catch_up</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">leader</span><span class="o">.</span><span class="n">log</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">position</span><span class="p">:]:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">position</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">leader</span><span class="o">.</span><span class="n">log</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">leader</span><span class="p">,</span> <span class="n">follower</span><span class="p">,</span> <span class="n">my_last_write</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">follower</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>   <span class="c1"># ignores my_last_write</span>
+
+<span class="n">leader</span> <span class="o">=</span> <span class="n">Leader</span><span class="p">()</span>
+<span class="n">follower</span> <span class="o">=</span> <span class="n">Follower</span><span class="p">(</span><span class="n">leader</span><span class="p">)</span>
+<span class="n">position</span> <span class="o">=</span> <span class="n">leader</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"bio"</span><span class="p">,</span> <span class="s2">"old bio"</span><span class="p">)</span>
+<span class="n">follower</span><span class="o">.</span><span class="n">catch_up</span><span class="p">()</span>
+<span class="n">position</span> <span class="o">=</span> <span class="n">leader</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"bio"</span><span class="p">,</span> <span class="s2">"new bio"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">read</span><span class="p">(</span><span class="s2">"bio"</span><span class="p">,</span> <span class="n">leader</span><span class="p">,</span> <span class="n">follower</span><span class="p">,</span> <span class="n">position</span><span class="p">))</span>   <span class="c1"># the user sees "old bio"</span>
+</code></pre></div>
+
+<p><strong>Change <code>read()</code> so users always see their own edit,</strong> while still using the follower whenever it is safe.</p>
+<p class="go"><a href="#b-lab-6-read-your-own-writes">Check the solution to lab 6</a></p><h2 id="b-more-machines-sharding">More machines: sharding</h2>
+<p class="ch"><em>Chapter 7</em></p>
+<p>Replication copies the same data; sharding splits different data across machines. Use it when writes or data size outgrow one machine, and not before, because it makes joins and transactions harder.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Split by</th>
+<th>Good at</th>
+<th>Weak at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key range</td>
+<td>Reading a range, such as one week</td>
+<td>Hot spots: today’s date gets every write</td>
+</tr>
+<tr>
+<td>Hash of key</td>
+<td>Spreading load evenly</td>
+<td>Range queries must ask every shard</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Choose the key from your most common request.</strong> If almost every query is for one customer, shard by customer ID and most requests touch one shard.</p>
+<p>Hashing doesn’t fix one very popular key, because the same key always lands on the same shard. Cache it, or split it into several keys and combine them when reading.</p>
+<p>Searching by another field, such as email, needs a secondary index:</p>
+<ul>
+<li><strong>Local index:</strong> each shard indexes its own rows. Writes are cheap, but a search asks every shard.</li>
+<li><strong>Global index:</strong> the index is sharded by the search field. Searches are cheap, but one write may touch several shards.</li>
+</ul>
+<h3 id="b-lab-7-add-a-machine-without-moving-everything">Lab 7: add a machine without moving everything</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">h</span><span class="p">(</span><span class="n">key</span><span class="p">):</span>
+    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">sha256</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">(),</span> <span class="mi">16</span><span class="p">)</span>
+
+<span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"user-</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100_000</span><span class="p">)]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">by_node_count</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">nodes</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">h</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="o">%</span> <span class="n">nodes</span>
+
+<span class="n">moved</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">by_node_count</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="o">!=</span> <span class="n">by_node_count</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"hash % nodes: </span><span class="si">{</span><span class="n">moved</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> of keys move"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Going from 4 to 5 machines moves 80% of the keys. The fifth machine needs only 20%. <strong>Design an assignment that moves about 20%.</strong> Hint: what if the number of shards never changed?</p>
+<p class="go"><a href="#b-lab-7-moving-fewer-keys">Check the solution to lab 7</a></p><h2 id="b-getting-machines-to-agree">Getting machines to agree</h2>
+<p class="ch"><em>Chapter 10</em></p>
+<p>Some decisions allow only one answer: who is the leader, who owns this username, who holds the lock. Every copy must agree on them, even while machines fail.</p>
+<p><strong>Linearizable</strong> means the system behaves as if there were one copy of the data. Once anyone has seen a new value, nobody sees the old one again.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Stale data acceptable?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Likes, view counts, feeds</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Search results</td>
+<td>Usually, for seconds</td>
+</tr>
+<tr>
+<td>Claiming a username</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Taking a lock or electing a leader</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>Strong agreement costs time, because nodes must talk before answering. If the network splits, the cut-off side must refuse some requests or risk being wrong. That choice is the useful core of the CAP theorem.</p>
+<h3 id="b-two-words-that-sound-the-same">Two words that sound the same</h3>
+<ul>
+<li><strong>Serializable</strong> is about transactions: the result matches running them one at a time.</li>
+<li><strong>Linearizable</strong> is about freshness: a read sees the latest completed write.</li>
+</ul>
+<p>A database can offer one without the other.</p>
+<h3 id="b-consensus">Consensus</h3>
+<p><strong>Consensus</strong> algorithms such as Raft let machines agree while a majority is running. Three nodes survive one failure and five survive two. An even number adds cost without surviving more failures.</p>
+<p>Don’t write your own. Use a database that includes it, or a coordination service such as etcd or ZooKeeper.</p>
+<h3 id="b-practice-decide-then-justify">Practice: decide, then justify</h3>
+<p>For an app you know, list five reads. Next to each, write how old the answer may be and who would be hurt if it were older. Most reads turn out not to need the strongest guarantee.</p>
+<h2 id="b-keeping-systems-in-sync-batch-and-streams">Keeping systems in sync: batch and streams</h2>
+<p class="ch"><em>Chapters 11, 12 and 13</em></p>
+<p>Sooner or later the same data lives in a database, a search index, a cache and a warehouse. The question is how changes travel between them.</p>
+<h3 id="b-don-t-write-to-two-systems-from-your-code">Don’t write to two systems from your code</h3>
+<p>Saving to the database and then publishing an event looks harmless. If the process dies between the two, they disagree for good, and nothing reports an error. Instead, write once and let everything else follow that write.</p>
+<figure><div class="scroll"><svg viewBox="0 0 760 352" role="img" aria-label="The order and its event are saved together, then sent"><defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="h" d="M0 0L10 5L0 10z"/></marker></defs><text class="t" x="24" y="28">The order and its event are saved together, then sent</text><rect class="z" x="24" y="48" width="232" height="192" rx="6"/><text class="q" x="40" y="72">One database transaction</text><path class="l" d="M240 196H288" marker-end="url(#a3)"/><path class="l" d="M488 196H536" marker-end="url(#a3)"/><path class="l" d="M636 224V272" marker-end="url(#a3)"/><rect class="b " x="40" y="88" width="200" height="56" rx="6"/><text class="n" x="52" y="112">Orders table</text><text x="52" y="130">The order itself</text><rect class="b k" x="40" y="168" width="200" height="56" rx="6"/><text class="n" x="52" y="192">Outbox table</text><text x="52" y="210">An event waiting to be sent</text><rect class="b " x="288" y="168" width="200" height="56" rx="6"/><text class="n" x="300" y="192">Relay worker</text><text x="300" y="210">Sends, then marks as sent</text><rect class="b " x="536" y="168" width="200" height="56" rx="6"/><text class="n" x="548" y="192">Message broker</text><text x="548" y="210">May deliver more than once</text><rect class="b " x="536" y="272" width="200" height="56" rx="6"/><text class="n" x="548" y="296">Idempotent consumer</text><text x="548" y="314">Skips event IDs it has seen</text></svg></div><figcaption>The outbox pattern</figcaption></figure>
+
+<p><strong>Change data capture</strong> gets a similar result by reading the database’s own change log, so you need no outbox table.</p>
+<h3 id="b-batch-and-stream">Batch and stream</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Batch</th>
+<th>Stream</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td>Fixed, such as yesterday’s orders</td>
+<td>Never ends</td>
+</tr>
+<tr>
+<td>Result ready after</td>
+<td>Minutes to hours</td>
+<td>Usually seconds or less</td>
+</tr>
+<tr>
+<td>After a bug</td>
+<td>Fix the code and run it again</td>
+<td>Replay the log from an earlier point</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>Nightly report</td>
+<td>Fraud alerts</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="b-queue-or-log">Queue or log</h3>
+<ul>
+<li><strong>Queue (RabbitMQ):</strong> a message goes away once a worker confirms it. Good for spreading tasks such as sending emails.</li>
+<li><strong>Log (Kafka):</strong> messages are kept for a set time and each reader tracks its own position. Good when several systems need the same events, or you want to replay them.</li>
+</ul>
+<p>Kafka keeps order only within one partition. Give related events the same key, such as the order ID, so they stay in order.</p>
+<h3 id="b-exactly-once-is-something-you-build">“Exactly once” is something you build</h3>
+<p>If a worker finishes its job but dies before confirming, the message comes again. Expect duplicates, record each event ID in the same transaction as its effect, and skip IDs you have seen.</p>
+<h3 id="b-event-time-and-processing-time">Event time and processing time</h3>
+<p>A phone that was offline may send Monday’s events on Tuesday. Counting by arrival puts them on the wrong day. Use the time the event happened, and decide how long you wait for late ones.</p>
+<h3 id="b-lab-8-survive-a-crash-between-save-and-send">Lab 8: survive a crash between save and send</h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">psycopg</span>
+
+<span class="n">DSN</span> <span class="o">=</span> <span class="s2">"postgresql://postgres:lab@localhost:5440/postgres"</span>
+<span class="n">broker</span> <span class="o">=</span> <span class="p">[]</span>                          <span class="c1"># stands in for Kafka or RabbitMQ</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">place_order</span><span class="p">(</span><span class="n">crash</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DSN</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+        <span class="n">order_id</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+            <span class="s2">"INSERT INTO ob_orders DEFAULT VALUES RETURNING id"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">crash</span><span class="p">:</span>
+        <span class="k">return</span>                       <span class="c1"># the process dies here</span>
+    <span class="n">broker</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">order_id</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DSN</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"DROP TABLE IF EXISTS ob_orders, outbox"</span><span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE TABLE ob_orders (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY)"</span><span class="p">)</span>
+    <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"CREATE TABLE outbox (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, "</span>
+                 <span class="s2">"order_id bigint NOT NULL, sent boolean NOT NULL DEFAULT false)"</span><span class="p">)</span>
+
+<span class="n">place_order</span><span class="p">()</span>
+<span class="n">place_order</span><span class="p">(</span><span class="n">crash</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">with</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DSN</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+    <span class="n">orders</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT count(*) FROM ob_orders"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"orders:"</span><span class="p">,</span> <span class="n">orders</span><span class="p">,</span> <span class="s2">"events:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">broker</span><span class="p">))</span>   <span class="c1"># 2 orders, 1 event</span>
+</code></pre></div>
+
+<p><strong>Use the <code>outbox</code> table so every saved order eventually produces an event.</strong> Then ask yourself when your version could send the same event twice.</p>
+<p class="go"><a href="#b-lab-8-outbox">Check the solution to lab 8</a></p><h2 id="b-should-you-store-it-at-all">Should you store it at all?</h2>
+<p class="ch"><em>Chapter 14</em></p>
+<p>The data you never collect can’t leak, and nobody has to delete it. Ask what each personal field is for and when it can go.</p>
+<p>Deletion is an engineering problem, because every copy counts: replicas, caches, search indexes, event logs and backups. Append-only logs are the hardest case. One approach is to encrypt each person’s data with its own key and destroy that key when they ask to be deleted.</p>
+<p>Take care with automated decisions too. A model trained on biased history repeats it, and the person affected often can’t see why.</p>
+<h3 id="b-practice-trace-one-email-address">Practice: trace one email address</h3>
+<p>Pick an app you know and list every place a user’s email ends up, including logs and backups. That list is what a real deletion request has to cover.</p>
+<h2 id="b-design-checklist">Design checklist</h2>
+<p>Answer these before you build a feature:</p>
+<ol>
+<li><strong>Load:</strong> how many reads and writes per second, and how much data in a year?</li>
+<li><strong>Truth:</strong> which store is the system of record?</li>
+<li><strong>Access:</strong> what are the top three queries, and which index serves each?</li>
+<li><strong>Staleness:</strong> how old may each read be?</li>
+<li><strong>Concurrency:</strong> what if two requests do this at the same moment?</li>
+<li><strong>Retries:</strong> what if this runs twice?</li>
+<li><strong>Partial failure:</strong> what if it dies between two steps?</li>
+<li><strong>Change:</strong> can old and new code run side by side?</li>
+<li><strong>Recovery:</strong> how would you notice wrong data and rebuild it?</li>
+<li><strong>People:</strong> can you delete one person’s data everywhere?</li>
+</ol>
+<h2 id="b-revision-questions">Revision questions</h2>
+<p>Answer out loud before looking. Try them a day after reading, then after a week and after a month.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Check in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Why can a transaction still lose an update?</td>
+<td>Many users at once</td>
+</tr>
+<tr>
+<td>When is an atomic update not enough?</td>
+<td>Many users at once</td>
+</tr>
+<tr>
+<td>How does write skew differ from a lost update?</td>
+<td>Many users at once</td>
+</tr>
+<tr>
+<td>What do you know after a timeout?</td>
+<td>Things fail halfway</td>
+</tr>
+<tr>
+<td>Why must the idempotency key be saved in the same transaction?</td>
+<td>Things fail halfway</td>
+</tr>
+<tr>
+<td>Why can’t a lock with an expiry protect data by itself?</td>
+<td>Things fail halfway</td>
+</tr>
+<tr>
+<td>Why does an index slow writes down?</td>
+<td>One machine</td>
+</tr>
+<tr>
+<td>Which deploy order keeps a column rename safe?</td>
+<td>Code changes while data stays</td>
+</tr>
+<tr>
+<td>Why might a user not see their own edit?</td>
+<td>More copies</td>
+</tr>
+<tr>
+<td>Why is <code>hash % nodes</code> a poor way to place data?</td>
+<td>More machines</td>
+</tr>
+<tr>
+<td>What is the difference between serializable and linearizable?</td>
+<td>Getting machines to agree</td>
+</tr>
+<tr>
+<td>Why does a five-node cluster survive two failures?</td>
+<td>Getting machines to agree</td>
+</tr>
+<tr>
+<td>What goes wrong when you write to a database and then a queue?</td>
+<td>Keeping systems in sync</td>
+</tr>
+<tr>
+<td>When can an outbox send an event twice?</td>
+<td>Keeping systems in sync</td>
+</tr>
+</tbody>
+</table></div>
+<p>Once the answers come easily, redo a lab from an empty file. Writing the fix without help is the real test.</p>
+<h2 id="b-lab-solutions">Lab solutions</h2>
+<p>Try each lab first. All of these were run on PostgreSQL 16 or plain Python.</p>
+<details id="b-lab-1-slow-query"><summary>Lab 1: slow query<span>Solution</span></summary><div class="in">
+<div class="codehilite"><pre><span></span><code><span class="k">CREATE</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="n">events_customer_time</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">events</span><span class="w"> </span><span class="p">(</span><span class="n">customer_id</span><span class="p">,</span><span class="w"> </span><span class="n">created_at</span><span class="w"> </span><span class="k">DESC</span><span class="p">);</span>
+</code></pre></div>
+
+<p>In a test run, the time fell from 38.9 ms to 0.16 ms. The filter column comes first, so matching rows sit together, already in date order. The database reads 10 entries and stops.</p>
+</div></details><details id="b-lab-2-overselling"><summary>Lab 2: overselling<span>Solution</span></summary><div class="in">
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">buy</span><span class="p">(</span><span class="n">_</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DSN</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+        <span class="n">cur</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+            <span class="s2">"UPDATE products SET stock = stock - 1 WHERE id = 1 AND stock &gt; 0"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">cur</span><span class="o">.</span><span class="n">rowcount</span> <span class="o">==</span> <span class="mi">1</span>
+</code></pre></div>
+
+<p>The check and the write are now one step. The second way is to add <code>FOR UPDATE</code> to the original <code>SELECT</code>. It is also correct, but buyers of the same product wait for each other for longer.</p>
+</div></details><details id="b-lab-3-doctors-on-call"><summary>Lab 3: doctors on call<span>Solution</span></summary><div class="in">
+<p>Use <code>BEGIN ISOLATION LEVEL SERIALIZABLE</code>. One doctor’s transaction fails with “could not serialize access”, and one doctor stays on call. Your code must catch that error and run the <strong>whole</strong> transaction again, including the count.</p>
+</div></details><details id="b-lab-4-safe-retry"><summary>Lab 4: safe retry<span>Solution</span></summary><div class="in">
+<p>Add <code>idempotency_key text UNIQUE NOT NULL</code> to the table, then:</p>
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">create_order</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">product_id</span><span class="p">):</span>
+    <span class="k">with</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DSN</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+            <span class="s2">"INSERT INTO shop_orders (idempotency_key, product_id) VALUES (</span><span class="si">%s</span><span class="s2">, </span><span class="si">%s</span><span class="s2">) "</span>
+            <span class="s2">"ON CONFLICT (idempotency_key) DO NOTHING RETURNING id"</span><span class="p">,</span>
+            <span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">product_id</span><span class="p">))</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>   <span class="c1"># an earlier attempt already created it</span>
+            <span class="n">row</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"SELECT id FROM shop_orders WHERE idempotency_key = </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
+                               <span class="p">(</span><span class="n">key</span><span class="p">,))</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</code></pre></div>
+
+<p>The unique constraint decides the winner, so simultaneous retries are safe too. In production, also reject a key that is reused with different order details.</p>
+</div></details><details id="b-lab-5-fencing-token"><summary>Lab 5: fencing token<span>Solution</span></summary><div class="in">
+<div class="codehilite"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Storage</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">highest_token</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">token</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">token</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">highest_token</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>            <span class="c1"># an older lock holder: reject</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">highest_token</span> <span class="o">=</span> <span class="n">token</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">value</span> <span class="o">=</span> <span class="n">value</span>
+        <span class="k">return</span> <span class="kc">True</span>
+</code></pre></div>
+
+<p>The storage does the check. The sleeping worker can’t, because it doesn’t know that it slept.</p>
+</div></details><details id="b-lab-6-read-your-own-writes"><summary>Lab 6: read your own writes<span>Solution</span></summary><div class="in">
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">leader</span><span class="p">,</span> <span class="n">follower</span><span class="p">,</span> <span class="n">my_last_write</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">follower</span><span class="o">.</span><span class="n">position</span> <span class="o">&gt;=</span> <span class="n">my_last_write</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">follower</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>   <span class="c1"># this copy already has my write</span>
+    <span class="k">return</span> <span class="n">leader</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+</code></pre></div>
+
+<p>The client remembers the position of its last write, for example in its session.</p>
+</div></details><details id="b-lab-7-moving-fewer-keys"><summary>Lab 7: moving fewer keys<span>Solution</span></summary><div class="in">
+<div class="codehilite"><pre><span></span><code><span class="n">SHARDS</span> <span class="o">=</span> <span class="mi">1000</span>                                  <span class="c1"># fixed, far more than nodes</span>
+<span class="n">before</span> <span class="o">=</span> <span class="p">{</span><span class="n">s</span><span class="p">:</span> <span class="n">s</span> <span class="o">%</span> <span class="mi">4</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">SHARDS</span><span class="p">)}</span>     <span class="c1"># shard -&gt; node, 4 nodes</span>
+<span class="n">after</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">before</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>                          <span class="c1"># node 4 joins: each node gives it 50</span>
+    <span class="n">mine</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">SHARDS</span><span class="p">)</span> <span class="k">if</span> <span class="n">before</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">==</span> <span class="n">node</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">mine</span><span class="p">[:</span><span class="mi">50</span><span class="p">]:</span>
+        <span class="n">after</span><span class="p">[</span><span class="n">s</span><span class="p">]</span> <span class="o">=</span> <span class="mi">4</span>
+
+<span class="n">moved</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">before</span><span class="p">[</span><span class="n">h</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">%</span> <span class="n">SHARDS</span><span class="p">]</span> <span class="o">!=</span> <span class="n">after</span><span class="p">[</span><span class="n">h</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="o">%</span> <span class="n">SHARDS</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"fixed shards: </span><span class="si">{</span><span class="n">moved</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> of keys move"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>This moves 20%. A key never changes shard; only whole shards change machine. The cost is a table saying which machine holds which shard, and every request needs it.</p>
+</div></details><details id="b-lab-8-outbox"><summary>Lab 8: outbox<span>Solution</span></summary><div class="in">
+<div class="codehilite"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">place_order</span><span class="p">():</span>
+    <span class="k">with</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DSN</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>   <span class="c1"># both rows commit, or neither does</span>
+        <span class="n">order_id</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+            <span class="s2">"INSERT INTO ob_orders DEFAULT VALUES RETURNING id"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchone</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"INSERT INTO outbox (order_id) VALUES (</span><span class="si">%s</span><span class="s2">)"</span><span class="p">,</span> <span class="p">(</span><span class="n">order_id</span><span class="p">,))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">relay</span><span class="p">():</span>                             <span class="c1"># run this in a loop in its own process</span>
+    <span class="k">with</span> <span class="n">psycopg</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">DSN</span><span class="p">)</span> <span class="k">as</span> <span class="n">conn</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span>
+            <span class="s2">"SELECT id, order_id FROM outbox WHERE NOT sent "</span>
+            <span class="s2">"ORDER BY id LIMIT 100 FOR UPDATE SKIP LOCKED"</span><span class="p">)</span><span class="o">.</span><span class="n">fetchall</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">row_id</span><span class="p">,</span> <span class="n">order_id</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+            <span class="n">broker</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">order_id</span><span class="p">)</span>      <span class="c1"># may repeat after a crash</span>
+            <span class="n">conn</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="s2">"UPDATE outbox SET sent = true WHERE id = </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="p">(</span><span class="n">row_id</span><span class="p">,))</span>
+</code></pre></div>
+
+<p>Replace the two <code>place_order</code> calls with <code>place_order()</code> twice, then <code>relay()</code>. You get 2 orders and 2 events.</p>
+<p>If the relay dies after sending but before its commit, it sends the event again. That is why the consumer must be idempotent.</p>
+</div></details><h2 id="b-sources-and-further-reading">Sources and further reading</h2>
+<ul>
+<li><a href="https://www.oreilly.com/library/view/-/9781098119058">Designing Data-Intensive Applications, 2nd edition</a>, Martin Kleppmann and Chris Riccomini, O’Reilly, 2026. Chapter numbers follow its contents page.</li>
+<li><a href="https://www.postgresql.org/docs/current/transaction-iso.html">PostgreSQL documentation: Transaction Isolation</a></li>
+<li><a href="https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html">How to do distributed locking</a>, Martin Kleppmann, 2016</li>
+</ul>
+<p>This is an independent study guide, not affiliated with the authors or O’Reilly. The explanations and labs are not text from the book.</p>
+
+      <hr class="my-8" />
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <a href="../blogs/blogs.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline"><i class="fa-solid fa-arrow-left"></i> Back to all posts</a>
+        <a href="data-intensive-backends-interview-prep.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline">Interview-prep companion <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </article>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-100 bg-white/70">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-600">
+      <p>© <span id="year"></span> QED137 Blog | Designed by Janmajay</p>
+      <div class="flex items-center gap-4">
+        <a href="https://github.com/QED137" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-github"></i></a>
+        <a href="https://www.linkedin.com/in/jkiit/" target="_blank" class="hover:text-brand-600"><i class="fa-brands fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+
+  <!-- Scripts -->
+  <script>
+    // mobile menu
+    const btn = document.getElementById('menuBtn');
+    const mm = document.getElementById('mobileMenu');
+    btn && btn.addEventListener('click', () => mm.classList.toggle('hidden'));
+
+    // year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // theme toggle (persisted)
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme-toggle');
+
+      if (localStorage.theme === 'dark' ||
+          (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+
+      toggle?.addEventListener('click', () => {
+        root.classList.toggle('dark');
+        localStorage.theme = root.classList.contains('dark') ? 'dark' : 'light';
+      });
+    })();
+
+    // Back-to-top button
+    (function () {
+      const btn = document.getElementById('toTopBtn');
+      if (!btn) return;
+
+      const SHOW_AT = 300;
+      const toggle = () => {
+        if (window.scrollY > SHOW_AT) {
+          btn.classList.remove('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.add('opacity-100','translate-y-0','pointer-events-auto');
+        } else {
+          btn.classList.add('opacity-0','translate-y-2','pointer-events-none');
+          btn.classList.remove('opacity-100','translate-y-0','pointer-events-auto');
+        }
+      };
+      const toTop = () => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      window.addEventListener('scroll', toggle, { passive: true });
+      btn.addEventListener('click', toTop);
+      toggle();
+    })();
+  </script>
+
+  <script>
+    // copy buttons on code blocks
+    document.querySelectorAll('.codehilite').forEach(function (c) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy';
+      b.onclick = function () {
+        var ok = function () { b.textContent = 'Copied'; }, no = function () { b.textContent = 'Select and copy'; };
+        try { navigator.clipboard.writeText(c.querySelector('pre').textContent).then(ok, no); } catch (e) { no(); }
+        setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+      };
+      c.appendChild(b);
+    });
+    // "Check the solution" links open the matching answer
+    function openHash() {
+      var e = location.hash && document.getElementById(location.hash.slice(1));
+      if (e && e.tagName === 'DETAILS') { e.open = true; e.scrollIntoView(); }
+    }
+    addEventListener('hashchange', openHash); openHash();
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) openHash();
+    });
+  </script>
+</body>
+</html>
