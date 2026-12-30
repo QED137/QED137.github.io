@@ -1,0 +1,158 @@
+/* Shared layout for individual posts using the site's article template. */
+body.blog-post > section,
+body.blog-post > main {
+  max-width: 48rem !important;
+}
+
+.blog-post .content h1,
+.blog-post .content h2,
+.blog-post .content h3,
+.blog-post .content details,
+.blog-post .prose h1,
+.blog-post .prose h2,
+.blog-post .prose h3 {
+  scroll-margin-top: 90px;
+}
+
+.blog-post .content table th,
+.blog-post .prose table th {
+  text-align: left;
+}
+
+.dark .blog-post .content table thead th {
+  color: #f8fafc;
+}
+
+.blog-post .content p a,
+.blog-post .content li a,
+.blog-post .prose p a,
+.blog-post .prose li a {
+  color: #1f8a72;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-post.has-toc .content > .toc {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid rgba(41, 165, 135, .35);
+  background: rgba(41, 165, 135, .06);
+  border-radius: .75rem;
+}
+
+.blog-post.has-toc .content > .toc .toc-title {
+  margin: 0 0 .4rem !important;
+  color: #1f8a72;
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.blog-post.has-toc .content > .toc ol {
+  columns: 2;
+  column-gap: 2rem;
+  margin: 0;
+  font-size: .92rem;
+}
+
+.blog-post.has-toc .content > .toc li {
+  break-inside: avoid;
+  margin: .15rem 0;
+}
+
+.blog-post.has-toc .content > .toc a {
+  text-decoration: none;
+}
+
+.blog-post.has-toc .content > .toc a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .blog-post.has-toc .content > .toc ol {
+    columns: 1;
+  }
+}
+
+@media (min-width: 1200px) {
+  body.blog-post.has-toc > section,
+  body.blog-post.has-toc > main {
+    max-width: 70rem !important;
+  }
+
+  .blog-post.has-toc .content {
+    padding-left: 19rem !important;
+  }
+
+  .blog-post.has-toc .content > .toc {
+    float: left;
+    position: sticky;
+    top: 90px;
+    width: 15rem;
+    margin: 0 2rem 0 -17rem;
+    padding: .9rem 1rem;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+  }
+
+  .blog-post.has-toc .content > .toc ol {
+    columns: 1;
+    font-size: .85rem;
+    line-height: 1.4;
+  }
+
+  .blog-post.has-toc .content > .toc li {
+    margin: .4rem 0;
+  }
+}
+
+@media (min-width: 1600px) {
+  body.blog-post:not(.has-toc) > section,
+  body.blog-post:not(.has-toc) > main {
+    max-width: 60rem !important;
+  }
+
+  body.blog-post.has-toc > section,
+  body.blog-post.has-toc > main {
+    max-width: 88rem !important;
+  }
+
+  .blog-post .content,
+  .blog-post .prose {
+    font-size: 1.2rem;
+  }
+
+  .blog-post .content h1,
+  .blog-post .prose h1 {
+    font-size: 2rem;
+  }
+
+  .blog-post .content h2,
+  .blog-post .prose h2 {
+    font-size: 1.6rem;
+  }
+
+  .blog-post .content h3,
+  .blog-post .prose h3 {
+    font-size: 1.35rem;
+  }
+
+  .blog-post .content pre {
+    font-size: 1rem !important;
+  }
+
+  .blog-post.has-toc .content {
+    padding-left: 24rem !important;
+    padding-right: 3rem !important;
+  }
+
+  .blog-post.has-toc .content > .toc {
+    width: 19rem;
+    margin-left: -21.5rem;
+  }
+
+  .blog-post.has-toc .content > .toc ol {
+    font-size: 1rem;
+  }
+}

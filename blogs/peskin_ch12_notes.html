@@ -12,224 +12,78 @@ window.MathJax = {
 };
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link rel="stylesheet" href="/assets/css/site.min.css">
 <style>
-  :root {
-    --ink: #1d2733;
-    --paper: #fdfcf8;
-    --accent: #14532d;      /* deep green: the 'dof' color used in the figures */
-    --accent2: #7c2d12;     /* rust for warnings/corrections */
-    --rule: #d8d2c4;
-    --code-bg: #f1efe8;
-    --box-bg: #eef4ef;
-  }
   html { scroll-behavior: smooth; }
-  body {
-    font-family: Georgia, 'Times New Roman', serif;
-    color: var(--ink);
-    background: var(--paper);
-    margin: 0;
-    line-height: 1.62;
-    font-size: 17px;
+  body.blog-post {
+    background-image:
+      radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.12), transparent),
+      radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.08), transparent);
   }
-  main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.4rem 5rem; }
-  h1, h2, h3 {
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    line-height: 1.25;
-    color: #10213a;
+  .dark body.blog-post {
+    background-image:
+      radial-gradient(1200px 600px at 10% -10%, rgba(41,165,135,.10), transparent),
+      radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.06), transparent);
   }
-  h1 { font-size: 1.9rem; margin-top: 3.2rem; border-bottom: 3px solid var(--accent); padding-bottom: .35rem; }
-  h1:first-of-type { margin-top: .6rem; }
-  h2 { font-size: 1.35rem; margin-top: 2.4rem; color: var(--accent); }
-  h3 { font-size: 1.1rem; margin-top: 1.8rem; }
-  hr { border: none; border-top: 1px solid var(--rule); margin: 3rem 0; }
+  .content p { margin: .9rem 0; }
+  .content h1, .content h2, .content h3 { scroll-margin-top: 90px; line-height: 1.25; }
+  .content h1 { font-size: 1.6rem; font-weight: 800; margin: 2.2rem 0 1rem; }
+  .content h2 { font-size: 1.35rem; font-weight: 700; margin: 2.4rem 0 .6rem; }
+  .content h3 { font-size: 1.1rem; font-weight: 700; margin: 1.8rem 0 .4rem; }
+  .content hr { border: 0; border-top: 1px solid #e2e8f0; margin: 2rem 0; }
+  .dark .content hr { border-top-color: #334155; }
   blockquote {
-    margin: 1.4rem 0; padding: .9rem 1.2rem;
-    background: var(--box-bg);
-    border-left: 4px solid var(--accent);
+    margin: 1.4rem 0;
+    padding: .9rem 1.2rem;
+    background: rgba(41,165,135,.06);
+    border-left: 4px solid rgba(41,165,135,.6);
     font-size: 1.02em;
   }
   blockquote p { margin: .3rem 0; }
-  table { border-collapse: collapse; margin: 1.4rem auto; font-size: .93em; width: 100%; }
-  th, td { border: 1px solid var(--rule); padding: .5rem .7rem; text-align: left; vertical-align: top; }
-  th { background: #ece9df; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: .9em; }
-  tr:nth-child(even) td { background: #f7f5ee; }
-  img { display: block; max-width: 100%; height: auto; margin: 1.8rem auto .5rem; border: 1px solid var(--rule); border-radius: 4px; background: #fff; padding: 6px; }
+  .content table { border-collapse: collapse; margin: 1rem 0; font-size: .93em; width: 100%; }
+  .content th, .content td { border: 1px solid #e2e8f0; padding: .6rem .75rem; text-align: left; vertical-align: top; }
+  .dark .content th, .dark .content td { border-color: #334155; }
+  .content th { background: #f8fafc; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: .9em; }
+  .dark .content th { background: #1e293b; color: #f8fafc; }
+  .content img { display: block; max-width: 100%; height: auto; margin: 1.8rem auto .5rem; border: 1px solid rgba(2,6,23,.06); border-radius: .75rem; background: #fff; padding: 6px; }
+  .dark .content img { border-color: rgba(255,255,255,.12); }
   /* figure captions: the italic paragraph right after an image */
-  img + p { font-size: .88em; color: #4b5563; max-width: 92%; margin: .4rem auto 2rem; }
-  code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; font-size: .88em; }
+  .content img + p { font-size: .88em; color: #64748b; max-width: 92%; margin: .4rem auto 2rem; }
+  .dark .content img + p { color: #94a3b8; }
+  .content code { background: #f1f5f9; padding: .1em .35em; border-radius: .3rem; font-size: .88em; }
+  .dark .content code { background: #334155; color: #e2e8f0; }
+  /* Keep Tailwind's global SVG reset from breaking MathJax layout. */
+  mjx-container[jax="SVG"] > svg { display: inline-block; }
   mjx-container[jax="SVG"][display="true"], mjx-container[display="true"] { margin: 1.1rem 0 !important; overflow-x: auto; overflow-y: hidden; }
-  ul li, ol li { margin: .3rem 0; }
-  strong { color: #10213a; }
-  .toc {
-    background: #f4f2ea; border: 1px solid var(--rule); border-radius: 6px;
-    padding: 1rem 1.5rem; margin: 1.6rem 0; font-family: 'Helvetica Neue', Arial, sans-serif; font-size: .92em;
-  }
-  .toc a { color: var(--accent); text-decoration: none; }
-  .toc a:hover { text-decoration: underline; }
-  header.doc {
-    border-bottom: 3px double var(--rule); margin-bottom: 1rem; padding-bottom: 1rem;
-  }
-  header.doc .eyebrow {
-    font-family: 'Helvetica Neue', Arial, sans-serif; letter-spacing: .18em;
-    text-transform: uppercase; font-size: .72rem; color: var(--accent2); margin: 0 0 .4rem;
-  }
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    border-bottom: 1px solid rgba(216, 210, 196, .9);
-    backdrop-filter: blur(10px);
-    background: rgba(253, 252, 248, .92);
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-  }
-  .site-header .inner,
-  .site-header .mobile-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 1rem;
-  }
-  .site-header .inner {
-    height: 64px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  .site-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: .5rem;
-    padding: .35rem .5rem;
-    color: #10213a;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: .95rem;
-  }
-  .site-nav {
-    display: none;
-    align-items: center;
-    gap: 1.1rem;
-    font-size: .95rem;
-    font-weight: 600;
-  }
-  .site-nav a,
-  .mobile-inner a {
-    color: #4b5563;
-    text-decoration: none;
-  }
-  .site-nav a:hover,
-  .mobile-inner a:hover,
-  .site-nav a.active {
-    color: var(--accent);
-  }
-  .nav-actions {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-  }
-  .icon-btn {
-    width: 40px;
-    height: 40px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    border: 1px solid var(--rule);
-    background: rgba(255,255,255,.8);
-    color: #334155;
-    cursor: pointer;
-  }
-  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .menu-btn { border-radius: .5rem; }
-  .mobile-menu {
-    display: none;
-    border-top: 1px solid rgba(216, 210, 196, .9);
-    background: rgba(253, 252, 248, .96);
-  }
-  .mobile-inner {
-    padding-top: .75rem;
-    padding-bottom: .9rem;
-    display: flex;
-    flex-direction: column;
-    gap: .65rem;
-    font-size: .95rem;
-    font-weight: 600;
-  }
-  .mobile-inner a.active { color: var(--accent); }
-  .hidden { display: none !important; }
-  .dark .site-header,
-  .dark .mobile-menu {
-    background: rgba(15, 23, 42, .92);
-    border-color: rgba(51, 65, 85, .95);
-  }
-  .dark .site-brand,
-  .dark .site-nav a,
-  .dark .mobile-inner a,
-  .dark .icon-btn {
-    color: #e2e8f0;
-  }
-  .dark .icon-btn {
-    background: rgba(15, 23, 42, .7);
-    border-color: rgba(51, 65, 85, .95);
-  }
-  .dark .icon-btn:hover { color: #7dd3fc; border-color: #7dd3fc; }
-  @media (min-width: 768px) {
-    .site-nav { display: flex; }
-    .menu-btn { display: none; }
-  }
+  .content ul li, .content ol li { margin: .3rem 0; }
+  @media (max-width: 640px) { #toTopBtn { right: 1rem; bottom: 1rem; } }
 </style>
+<link rel="stylesheet" href="article.css" />
 </head>
-<body>
-<header class="site-header">
-  <div class="inner">
-    <a class="site-brand" href="/#top">
-      <span style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: var(--accent);">~/</span><span>janmajay</span>
-    </a>
-    <nav class="site-nav" aria-label="Primary navigation">
-      <a href="/">Home</a>
-      <a href="/#research">Research</a>
-      <a href="/#software">Software</a>
-      <a href="/projects/project.html">Projects</a>
-      <a href="/#skills">Skills</a>
-      <a href="/#about">About</a>
-      <a class="active" href="/blogs/blogs.html" aria-current="page">Blog</a>
-      <a href="/gallery.html">Gallery</a>
-      <a href="/#contact">Contact</a>
-    </nav>
-    <div class="nav-actions">
-      <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme">
-        <i class="fa-solid fa-moon" data-theme-icon="dark"></i>
-        <i class="fa-solid fa-sun hidden" data-theme-icon="light"></i>
-      </button>
-      <button id="menuBtn" class="icon-btn menu-btn" aria-controls="mobileMenu" aria-expanded="false" aria-label="Toggle navigation menu" title="Menu">
-        <i class="fa-solid fa-bars"></i>
-      </button>
-    </div>
+<body class="blog-post has-toc font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
+<header id="site-header" data-active="blog"></header>
+<script src="../scripts/header.js"></script>
+<!-- Hero -->
+<section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-4">
+  <nav class="text-xs text-slate-500 dark:text-slate-400">
+    <a class="hover:text-brand-600" href="../blogs/blogs.html">← Back to Blog</a>
+  </nav>
+  <div class="max-w-3xl">
+    <p class="mt-3 text-sm font-semibold uppercase tracking-wider text-brand-600">A Conceptual Companion</p>
+    <h1 class="mt-2 text-3xl sm:text-4xl font-black">How to Read Chapter 12 of Peskin &amp; Schroeder's <em>Quantum Field Theory</em></h1>
+    <p class="mt-3 text-lg text-slate-600 dark:text-slate-300"><em>An Introduction to Quantum Field Theory</em> by Peskin and Schroeder is one of the standard textbooks on the subject. As a theorist, I have read Chapter 12 many times. In my view, it is a conceptually dense and wonderfully written chapter on renormalization and effective field theory — arguably the most rewarding chapter in the book, and certainly the one that repays rereading the most.</p>
   </div>
-  <div id="mobileMenu" class="mobile-menu hidden" aria-label="Mobile navigation">
-    <div class="mobile-inner">
-      <a href="/">Home</a>
-      <a href="/#research">Research</a>
-      <a href="/#software">Software</a>
-      <a href="/projects/project.html">Projects</a>
-      <a href="/#skills">Skills</a>
-      <a href="/#about">About</a>
-      <a class="active" href="/blogs/blogs.html">Blog</a>
-      <a href="/gallery.html">Gallery</a>
-      <a href="/#contact">Contact</a>
-    </div>
-  </div>
-</header>
-<main>
-<header class="doc">
-  <p class="eyebrow">A Conceptual Companion</p>
-  <h1 style="border:none;margin-top:0;font-size:2.1rem;">How to Read Chapter 12 of Peskin &amp; Schroeder's <em>Quantum Field Theory</em></h1>
-   <p style="font-size:1.05em;color:#3b4756;"><em>An Introduction to Quantum Field Theory</em> by Peskin and Schroeder is one of the standard textbooks on the subject. As a theorist, I have read Chapter 12 many times. In my view, it is a conceptually dense and wonderfully written chapter on renormalization and effective field theory — arguably the most rewarding chapter in the book, and certainly the one that repays rereading the most.</p>
-  <p style="font-size:1.05em;color:#3b4756;">These are my personal study notes. By no means are they meant to replace standard textbook materials; rather, they represent my own attempts to unpack and understand the details of this chapter. In many places, the authors present the core of a concept in highly condensed sentences — a single paragraph carrying the entire modern understanding of what a quantum field theory <em>is</em>. I have tried to expand on these points, defining every concept the chapter silently assumes: degrees of freedom, quantum fluctuations, virtual particles, momentum shells, running couplings, fixed points, dimension counting — building each from the ground up so that the chapter can be read (and reread) with the vocabulary already in hand.</p>
-</header>
+</section>
 
-<nav class="toc"><strong>Contents</strong><ol>
+<main class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-16">
+<article class="content rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 sm:p-8 shadow-soft leading-relaxed text-slate-800 dark:text-slate-200">
+<p>These are my personal study notes. By no means are they meant to replace standard textbook materials; rather, they represent my own attempts to unpack and understand the details of this chapter. In many places, the authors present the core of a concept in highly condensed sentences — a single paragraph carrying the entire modern understanding of what a quantum field theory <em>is</em>. I have tried to expand on these points, defining every concept the chapter silently assumes: degrees of freedom, quantum fluctuations, virtual particles, momentum shells, running couplings, fixed points, dimension counting — building each from the ground up so that the chapter can be read (and reread) with the vocabulary already in hand.</p>
+
+<nav class="toc" aria-label="Contents"><p class="toc-title">Contents</p><ol>
   <li><a href="#decoding-the-opening-of-peskin-schroeder-chapter-12">Decoding the Opening of Peskin &amp; Schroeder, Chapter 12</a></li>
   <li><a href="#part-0-the-paragraph-itself-cleaned-up">Part 0 — The Paragraph Itself (cleaned up)</a></li>
   <li><a href="#part-0-5-prerequisite-concept-what-degree-of-freedom-means">Part 0.5 — Prerequisite Concept: What "Degree of Freedom" Means</a></li>
@@ -254,42 +108,6 @@ window.MathJax = {
 <h2>The Renormalization Group: Why Short-Distance Physics Is Innocuous</h2>
 <p><em>Study notes — built from the ground up, assuming graduate-level QFT (Chapters 6–10 of P&amp;S: loop diagrams, divergences, renormalized perturbation theory).</em></p>
 <hr />
-<script>
-  (function () {
-    const root = document.documentElement;
-    const toggle = document.getElementById('theme-toggle');
-    const menuBtn = document.getElementById('menuBtn');
-    const mobileMenu = document.getElementById('mobileMenu');
-    const darkIcon = document.querySelector('[data-theme-icon="dark"]');
-    const lightIcon = document.querySelector('[data-theme-icon="light"]');
-
-    if (localStorage.theme === 'dark' ||
-        (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-
-    const syncThemeIcons = () => {
-      const isDark = root.classList.contains('dark');
-      darkIcon?.classList.toggle('hidden', !isDark);
-      lightIcon?.classList.toggle('hidden', isDark);
-    };
-
-    syncThemeIcons();
-
-    toggle?.addEventListener('click', () => {
-      root.classList.toggle('dark');
-      localStorage.theme = root.classList.contains('dark') ? 'dark' : 'light';
-      syncThemeIcons();
-    });
-
-    menuBtn?.addEventListener('click', () => {
-      const isHidden = mobileMenu?.classList.toggle('hidden');
-      menuBtn.setAttribute('aria-expanded', String(!isHidden));
-    });
-  })();
-</script>
 <h1 id="part-0-the-paragraph-itself-cleaned-up">Part 0 — The Paragraph Itself (cleaned up)</h1>
 <blockquote>
 <p>"The cancellation of ultraviolet divergences is essential if a theory is to yield quantitative physical predictions. But, at a deep level, the fact that high-momentum virtual quanta can have so little effect on a theory is quite surprising. One of the essential features of quantum field theory is <strong>locality</strong>, that is, the fact that fields at different spacetime points are independent degrees of freedom with independent quantum fluctuations. The quantum fluctuations at arbitrarily short distances appear in Feynman diagram computations as virtual quanta with arbitrarily high momenta. In a renormalizable theory, the loop integrals over virtual-particle momenta are always dominated by values comparable to the finite external particle momenta. <strong>But why?</strong> It is not easy to understand how the quantum fluctuations associated with extremely short distances can be so innocuous as to affect a theory only through the values of a few of its parameters."</p>
@@ -1317,9 +1135,39 @@ window.MathJax = {
 </ul>
 
 <hr>
-<footer style="font-size:.9em;color:#6b7280;">
+<footer class="text-sm text-slate-500 dark:text-slate-400">
 <p>Reference: M. E. Peskin and D. V. Schroeder, <em>An Introduction to Quantum Field Theory</em>, Chapter 12. These notes are an independent study companion and are not affiliated with the authors or publisher.</p>
 </footer>
+</article>
 </main>
+<!-- Back-to-top button -->
+<button id="toTopBtn"
+  class="fixed right-6 bottom-6 z-[9999] grid h-12 w-12 place-items-center rounded-full bg-brand-600 text-white shadow-[0_10px_24px_rgba(0,0,0,.18)]
+         transition duration-200 ease-out opacity-0 translate-y-2 pointer-events-none
+         hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-white/80"
+  aria-label="Back to top" title="Back to top">
+  <i class="fa-solid fa-arrow-up text-base"></i>
+</button>
+<script>
+  (() => {
+    const btn = document.getElementById('toTopBtn');
+    const showAt = 300;
+    const updateVisibility = () => {
+      const visible = window.scrollY > showAt;
+      btn.classList.toggle('opacity-0', !visible);
+      btn.classList.toggle('translate-y-2', !visible);
+      btn.classList.toggle('pointer-events-none', !visible);
+      btn.classList.toggle('opacity-100', visible);
+      btn.classList.toggle('translate-y-0', visible);
+      btn.classList.toggle('pointer-events-auto', visible);
+    };
+    btn.addEventListener('click', () => {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    updateVisibility();
+  })();
+</script>
 </body>
 </html>

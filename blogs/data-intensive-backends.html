@@ -31,7 +31,6 @@
         radial-gradient(1200px 600px at 90% 10%, rgba(41,165,135,.06), transparent);
     }
     .content p { margin-top: .9rem; margin-bottom: .9rem; }
-    .content h1, .content h2, .content h3 { scroll-margin-top: 90px; }
     .content h1 { font-size: 1.6rem; font-weight: 800; margin-top: 2.2rem; margin-bottom: 1rem; }
     .content h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.6rem; margin-bottom: .6rem; }
     .content h3 { font-size: 1.1rem; font-weight: 700; margin-top: 1.1rem; margin-bottom: .4rem; }
@@ -41,7 +40,7 @@
     .content table th, .content table td { border: 1px solid rgb(226 232 240); padding: .6rem .75rem; }
     .dark .content table th, .dark .content table td { border-color: rgb(51 65 85); }
     .content table thead th { background: rgb(248 250 252); font-weight: 700; }
-    .dark .content table thead th { background: rgb(30 41 59); color: #f8fafc; }
+    .dark .content table thead th { background: rgb(30 41 59); }
     .content img { border-radius: .75rem; border: 1px solid rgba(2,6,23,.06); }
     .dark .content img { border-color: rgba(255,255,255,.12); }
     pre { border-radius: .75rem; overflow: auto; }
@@ -84,12 +83,6 @@
     .content summary{cursor:pointer;padding:.8rem 0;font-weight:600;line-height:1.4}
     .content summary span{color:var(--soft);font-weight:400;font-size:.85rem;margin-left:.6rem}
     .content .in{padding:0 0 1rem}
-    .toc{margin:0 0 1.5rem;padding:1rem 1.25rem;border:1px solid rgba(41,165,135,.35);background:rgba(41,165,135,.06);border-radius:.75rem}
-    .toc-title{margin:0 0 .4rem!important;font-weight:700;color:#1f8a72;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
-    .content .toc ol{columns:2;column-gap:2rem;margin:0;font-size:.92rem}
-    .content .toc li{break-inside:avoid;margin:.15rem 0}
-    .content .toc a{text-decoration:none} .content .toc a:hover{text-decoration:underline}
-    @media(max-width:640px){.content .toc ol{columns:1}}
     /* code colours (Pygments) */
 
 pre { line-height: 125%; }
@@ -161,39 +154,10 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .codehilite .vm { color: #000 } /* Name.Variable.Magic */
 .codehilite .il { color: #1C01CE } /* Literal.Number.Integer.Long */
 
-    .content details { scroll-margin-top: 90px; }
-    .content table th { text-align: left; }
-
-    /* title and article share the same left edge */
-    body > section, body > main { max-width: 48rem !important; }
-
-    /* large screens: contents list on the left, always visible */
-    @media (min-width: 1200px) {
-      body > section, body > main { max-width: 70rem !important; }
-      body > main > .content { padding-left: 19rem !important; }
-      .content .toc {
-        float: left; position: sticky; top: 90px;
-        width: 15rem; margin: 0 2rem 0 -17rem; padding: .9rem 1rem;
-        max-height: calc(100vh - 120px); overflow-y: auto;
-      }
-      .content .toc ol { columns: 1; font-size: .85rem; line-height: 1.4; }
-      .content .toc li { margin: .4rem 0; }
-    }
-
-    /* very large screens: wider page and larger text */
-    @media (min-width: 1600px) {
-      body > section, body > main { max-width: 88rem !important; }
-      body > main > .content { font-size: 1.2rem; padding-left: 24rem !important; padding-right: 3rem !important; }
-      .content .toc { width: 19rem; margin-left: -21.5rem; }
-      .content .toc ol { font-size: 1rem; }
-      .content h2 { font-size: 1.7rem; }
-      .content h3 { font-size: 1.35rem; }
-      .content .codehilite pre { font-size: 1rem; }
-    }
-
   </style>
+  <link rel="stylesheet" href="article.css" />
 </head>
-<body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
+<body class="blog-post has-toc font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
 
   <!-- Header / Nav -->
   <header id="site-header" data-active="blog"></header>
