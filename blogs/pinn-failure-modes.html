@@ -86,6 +86,22 @@
       .content .toc ol { columns: 1; font-size: .85rem; line-height: 1.4; }
       .content .toc li { margin: .4rem 0; }
     }
+
+    /* very large screens: wider page and larger text */
+    @media (min-width: 1600px) {
+      body > section, body > main { max-width: 88rem !important; }
+      body > main > .content { font-size: 1.2rem; padding-left: 24rem !important; padding-right: 3rem !important; }
+      .content .toc { width: 19rem; margin-left: -21.5rem; }
+      .content .toc ol { font-size: 1rem; }
+      .content h1 { font-size: 2rem; }
+      .content h2 { font-size: 1.6rem; }
+      .content h3 { font-size: 1.35rem; }
+      .content pre { font-size: 1rem !important; }
+    }
+
+    /* make links in the text visible */
+    .content p a, .content li a { color: #1f8a72; text-decoration: underline; text-underline-offset: 3px; }
+    .content .toc a { text-decoration: none; }
   </style>
 
   <script>

@@ -180,6 +180,17 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
       .content .toc li { margin: .4rem 0; }
     }
 
+    /* very large screens: wider page and larger text */
+    @media (min-width: 1600px) {
+      body > section, body > main { max-width: 88rem !important; }
+      body > main > .content { font-size: 1.2rem; padding-left: 24rem !important; padding-right: 3rem !important; }
+      .content .toc { width: 19rem; margin-left: -21.5rem; }
+      .content .toc ol { font-size: 1rem; }
+      .content h2 { font-size: 1.7rem; }
+      .content h3 { font-size: 1.35rem; }
+      .content .codehilite pre { font-size: 1rem; }
+    }
+
   </style>
 </head>
 <body class="font-sans antialiased text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 selection:bg-brand-500/10 selection:text-slate-900">
