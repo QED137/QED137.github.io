@@ -40,8 +40,6 @@
       background:
         radial-gradient(1100px 560px at 8% -12%, rgba(41,165,135,.13), transparent),
         radial-gradient(1000px 520px at 92% 6%, rgba(41,165,135,.08), transparent);
-      -webkit-transform: translateZ(0);
-      transform: translateZ(0);
     }
     .dark body, .dark {
       background:
@@ -103,6 +101,20 @@
       #about .space-y-4 > p {
         text-align: justify;
         hyphens: auto;
+      }
+    }
+
+    #toTopBtn {
+      position: fixed !important;
+      right: 1.5rem !important;
+      bottom: 1.5rem !important;
+      z-index: 9999 !important;
+    }
+
+    @media (max-width: 640px) {
+      #toTopBtn {
+        right: 1rem !important;
+        bottom: 1rem !important;
       }
     }
 
