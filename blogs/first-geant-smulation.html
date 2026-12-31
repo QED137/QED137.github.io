@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Geant4 Tutorial for Beginners: Install, Run B1, Plot in Python</title>
-  <meta name="description" content="From installation to a plotted energy spectrum: install Geant4 11, build and run example B1, change beam and geometry, write ROOT output and plot it in Python, and fix the errors everyone meets first." />
+  <meta name="description" content="Install Geant4 11.4, build and run example B1, change the beam and the geometry, and analyse the energy deposit spectrum of 6 MeV photons in Python." />
+  <link rel="canonical" href="https://janmajay.de/blogs/first-geant-smulation" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Geant4 Tutorial for Beginners: Install, Run B1, Plot in Python" />
+  <meta property="og:description" content="Install Geant4 11.4, build and run example B1, change the beam and the geometry, and analyse the energy deposit spectrum of 6 MeV photons in Python." />
+  <meta property="og:url" content="https://janmajay.de/blogs/first-geant-smulation" />
   <link rel="icon" href="../images/myfavicon.png" type="image/x-icon" />
 
   <!-- Fonts & Icons -->
@@ -72,34 +77,28 @@
     <nav class="text-xs text-slate-500">
       <a class="hover:text-brand-600" href="../blogs/blogs.html">← Back to Blog</a>
     </nav>
-    <h1 class="mt-3 text-3xl sm:text-4xl font-black">Your First Geant4 Simulation in an Afternoon</h1>
+    <h1 class="mt-3 text-3xl sm:text-4xl font-black">A First Geant4 Simulation: Installation, Example B1 and Data Analysis</h1>
     <p class="mt-3 text-sm text-slate-600">By <strong>Janmajay Kumar</strong> · December 2026 · Geant4 / Simulation · 12 min read</p>
   </section>
 
   <!-- Content -->
   <main class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 pb-16">
     <article class="content rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-soft leading-relaxed text-slate-800">
-      <p>Most people who give up on Geant4 do so before they have simulated a single particle. They lose an evening to an installation error, then another to a CMake message, and conclude the toolkit is not for them. The physics is not the hard part at the start; the setup is. This post takes you from nothing to a histogram of energy deposits that you produced and plotted yourself, in about an afternoon.</p>
-      <p>By the end you will have:</p>
-      <ol>
-        <li>a working Geant4 installation,</li>
-        <li>the official example <code>B1</code> built, running and drawing tracks,</li>
-        <li>changed the beam and the geometry and seen the result change,</li>
-        <li>written results to a file and plotted them in Python.</li>
-      </ol>
-      <p>The instructions are for Linux and macOS with Geant4 11.4. On Windows, the least painful route is WSL2 with Ubuntu, after which everything below applies unchanged.</p>
+      <p>Geant4 is a C++ toolkit for simulating the passage of particles through matter [1–3]. This tutorial covers its installation, the compilation of the basic example <code>B1</code>, two controlled changes to the beam and the geometry, and the analysis of the energy deposited per event in Python. All results quoted below were obtained with Geant4 11.4.3 and the physics list <code>QBBC</code>, which is the one used by <code>B1</code>.</p>
+      <p>The commands apply to Linux and macOS. On Windows they can be run in WSL2 with Ubuntu. Basic knowledge of C++ and of the command line is assumed.</p>
 
-      <h1 id="install">1. Install Geant4</h1>
-      <p>There are two reasonable routes. Choose the first if you want to start today, the second if you will use Geant4 for a long project.</p>
+      <h1 id="install">1. Installation</h1>
+      <p>Geant4 can be installed as a precompiled package or built from source. The package is sufficient for this tutorial. A source build gives control over the compile options and is preferable for long-term projects.</p>
 
-      <h2 id="install-conda">Quick: conda-forge</h2>
-<pre><code class="language-bash">conda create -n g4 -c conda-forge geant4 cmake cxx-compiler
+      <h2 id="install-conda">Precompiled package (conda-forge)</h2>
+<pre><code class="language-bash">conda create -n g4 -c conda-forge geant4=11.4 cmake cxx-compiler uproot matplotlib
 conda activate g4
-geant4-config --version        # should print 11.x</code></pre>
-      <p>The conda package sets the data-set paths when the environment is activated, which removes the most common first error. Its drawback is less control over build options.</p>
+geant4-config --version        # 11.4.x</code></pre>
+      <p>Activating the environment also sets the paths to the physics data sets. The package does not contain the examples, so these are obtained from the source repository:</p>
+<pre><code class="language-bash">git clone --depth 1 --branch v11.4.3 https://github.com/Geant4/geant4.git geant4-v11.4.3</code></pre>
 
-      <h2 id="install-source">Thorough: build from source</h2>
-      <p>Download the source archive from geant4.org, then configure, build and install it. The two options that matter most: <code>GEANT4_INSTALL_DATA</code> downloads the physics data sets (around 2 GB, needed for any real simulation), and <code>GEANT4_USE_QT</code> builds the graphical interface.</p>
+      <h2 id="install-source">Build from source</h2>
+      <p>The source archive is available at geant4.org. The option <code>GEANT4_INSTALL_DATA</code> downloads the physics data sets, which occupy about 2 GB, and <code>GEANT4_USE_QT</code> enables the graphical interface. Without Qt the second option is omitted; batch mode is unaffected.</p>
 <pre><code class="language-bash">tar xzf geant4-v11.4.3.tar.gz
 mkdir geant4-build &amp;&amp; cd geant4-build
 cmake ../geant4-v11.4.3 \
@@ -108,78 +107,107 @@ cmake ../geant4-v11.4.3 \
       -DGEANT4_USE_QT=ON \
       -DGEANT4_BUILD_MULTITHREADED=ON
 make -j$(nproc)
-make install</code></pre>
-      <p>Geant4 needs a few environment variables, above all the locations of the data sets. A script sets them; add it to your shell's start-up file so you never forget it:</p>
+make install
+cd ..</code></pre>
+      <p>The script <code>geant4.sh</code> sets the environment variables, including the locations of the data sets. It must be sourced in every new shell, or once from the start-up file:</p>
 <pre><code class="language-bash">echo 'source $HOME/geant4/11.4.3/bin/geant4.sh' &gt;&gt; ~/.bashrc
 source ~/.bashrc
 geant4-config --version</code></pre>
-      <p>If Qt is not available on your system, leave out <code>GEANT4_USE_QT</code>. Everything works in batch mode, only without the event display.</p>
 
-      <h1 id="b1">2. Build and run example B1</h1>
-      <p>Geant4 ships with graded examples. <code>B1</code> is the smallest complete application: a box of water containing two shapes made of tissue- and bone-like materials, a 6 MeV gamma beam, and a calculation of the dose in one of the shapes. Copy it out of the source tree (it is in <code>examples/basic/B1</code>) so you can edit it freely:</p>
-<pre><code class="language-bash">mkdir -p ~/g4work &amp;&amp; cp -r geant4-v11.4.3/examples/basic/B1 ~/g4work/
+      <h1 id="b1">2. Example B1</h1>
+      <p>Example <code>B1</code> consists of a water box of 20 × 20 × 30 cm³ that contains two volumes: a cone of tissue-equivalent plastic and a trapezoid of compact bone. The trapezoid is the scoring volume. Primary particles start at the front face of the box, uniformly distributed over 16 × 16 cm², and travel along the <em>z</em> axis. The default primary is a 6 MeV photon.</p>
+<pre><code class="language-bash">mkdir -p ~/g4work
+cp -r geant4-v11.4.3/examples/basic/B1 ~/g4work/
 cd ~/g4work/B1 &amp;&amp; mkdir build &amp;&amp; cd build
 cmake ..
 make -j4
 ./exampleB1</code></pre>
-      <p>With Qt, a window opens showing the geometry. Type <code>/run/beamOn 20</code> in its command field and the gamma tracks appear, with secondary electrons branching off. This is the moment to look around: rotate the view, click on volumes, and read the commands in <code>vis.mac</code> that set up the picture.</p>
-      <p>For real statistics you run without graphics. B1 includes a batch macro:</p>
+      <p>Started without arguments, the program opens the event display. The command <code>/run/beamOn 20</code> simulates 20 events and draws their tracks. The drawing options are defined in <code>vis.mac</code>.</p>
+      <p>Larger samples are simulated in batch mode, with a macro file as argument:</p>
 <pre><code class="language-bash">./exampleB1 exampleB1.in &gt; b1.log
-grep -i "dose" b1.log</code></pre>
-      <p>At the end of each run, B1 prints the dose accumulated in the scoring volume with its statistical uncertainty. That number is your first result.</p>
+grep "Absorbed dose" b1.log</code></pre>
+      <p>The macro <code>exampleB1.in</code> contains two runs of 10,000 events each. The absorbed dose in the scoring volume was 427 ± 12 pGy for 6 MeV photons and 50.1 ± 0.5 nGy for 210 MeV protons. The uncertainties are statistical. In multithreaded mode the output also lists the partial result of each thread; the total is printed under "End of Global Run".</p>
 
-      <h1 id="change">3. Change something and watch the result move</h1>
-      <p>A simulation you have not changed is one you do not yet understand. Make two changes, one without recompiling and one with.</p>
+      <h1 id="change">3. Changing the simulation</h1>
 
-      <h2 id="change-macro">The beam, from a macro</h2>
-      <p>B1 uses a particle gun, which is fully controllable by commands. Create <code>beam.mac</code>:</p>
+      <h2 id="change-macro">Beam energy</h2>
+      <p>The particle gun is controlled by macro commands, so the beam can be changed without recompiling. The following file, saved as <code>beam.mac</code> in the build directory, compares two proton energies:</p>
 <pre><code class="language-bash">/run/initialize
-/gun/particle e-
-/gun/energy 10 MeV
-/run/beamOn 2000
-
 /gun/particle proton
+
 /gun/energy 100 MeV
-/run/beamOn 2000</code></pre>
-      <p>Run it with <code>./exampleB1 beam.mac</code> and compare the doses. Electrons deposit energy over a short, scattered range; protons travel in a straight line and deposit most of it near the end of their range. Seeing that difference in your own output is worth more than reading about it.</p>
+/run/beamOn 10000
 
-      <h2 id="change-code">The geometry, in code</h2>
-      <p>Open <code>src/DetectorConstruction.cc</code> and find the line that sets the material of the second shape, the scoring volume. It looks like this:</p>
-<pre><code class="language-cpp">G4Material* shape2_mat = nist->FindOrBuildMaterial("G4_BONE_COMPACT_ICRU");</code></pre>
-      <p>Change it to <code>"G4_WATER"</code>, run <code>make</code> again, and repeat the batch run. The dose changes, because both the density and the composition of the volume changed. Materials with the <code>G4_</code> prefix come from Geant4's built-in NIST database; <code>/material/nist/listMaterials all</code> prints the complete list.</p>
+/gun/energy 210 MeV
+/run/beamOn 10000</code></pre>
+<pre><code class="language-bash">./exampleB1 beam.mac | grep "Absorbed dose"</code></pre>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Primary (10,000 events)</th><th>Approximate range in water [4]</th><th>Dose in the scoring volume</th></tr></thead>
+        <tbody>
+          <tr><td>Proton, 100 MeV</td><td>7.7 cm</td><td>9 ± 3 pGy</td></tr>
+          <tr><td>Proton, 210 MeV</td><td>28 cm</td><td>49.8 ± 0.5 nGy</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The doses differ by a factor of more than 5000. The front face of the scoring volume lies 19 cm behind the beam entrance. Protons of 100 MeV stop in the water before reaching it, and the small remaining dose is due to secondary particles. Protons of 210 MeV reach the volume and deposit energy in it directly. A comparison of particle range and geometry is therefore a useful first check of any simulated dose.</p>
 
-      <h1 id="output">4. Get the data out and plot it</h1>
-      <p>A dose printed at the end of a run is a single number. Physics needs distributions. <code>G4AnalysisManager</code> writes histograms and tables to ROOT, CSV or HDF5 files, and it handles the merging of worker threads for you. You do not need ROOT installed to write ROOT files; Geant4 contains its own writer.</p>
-      <p>Three small additions to B1 give you a histogram of the energy deposited in the scoring volume per event. In <code>src/RunAction.cc</code>:</p>
+      <h2 id="change-code">Material of the scoring volume</h2>
+      <p>The geometry is defined in <code>src/DetectorConstruction.cc</code>. The scoring volume is assigned its material in this line:</p>
+<pre><code class="language-cpp">G4Material* shape2_mat = nist-&gt;FindOrBuildMaterial("G4_BONE_COMPACT_ICRU");</code></pre>
+      <p>Names with the prefix <code>G4_</code> refer to the built-in NIST material database, which is listed by the command <code>/material/nist/listMaterials all</code>. To replace bone by water, change the name to <code>"G4_WATER"</code> and run <code>make</code> again. For 100,000 photons of 6 MeV the results are:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Material</th><th>Mass</th><th>Deposited energy</th><th>Dose</th></tr></thead>
+        <tbody>
+          <tr><td>Compact bone</td><td>1.732 kg</td><td>46.2 GeV</td><td>4.27 ± 0.04 nGy</td></tr>
+          <tr><td>Water</td><td>0.936 kg</td><td>26.1 GeV</td><td>4.47 ± 0.05 nGy</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>The deposited energy falls by 43 %, but the dose changes by only 5 %. Dose is energy per unit mass, and the mass of the volume decreases by almost the same factor as the deposited energy. The original material should be restored before continuing.</p>
+
+      <h1 id="output">4. Energy deposited per event</h1>
+      <p>The dose is a single number for the whole run. The distribution of the energy deposited per event contains more information about the underlying interactions. Histograms are managed by <code>G4AnalysisManager</code>, which merges the results of all threads and writes ROOT files without a ROOT installation.</p>
+      <p>In <code>src/RunAction.cc</code>, add the header and the marked lines to the existing functions:</p>
 <pre><code class="language-cpp">#include "G4AnalysisManager.hh"
 
 RunAction::RunAction()
 {
   // ... existing code ...
-  auto* am = G4AnalysisManager::Instance();
-  am->CreateH1("edep", "Energy deposit per event", 120, 0., 6.*MeV);
+  auto* am = G4AnalysisManager::Instance();  // new
+  am-&gt;CreateH1("edep", "Energy deposit per event", 130, 0., 6.5*MeV);  // new
 }
 
 void RunAction::BeginOfRunAction(const G4Run*)
 {
   // ... existing code ...
-  G4AnalysisManager::Instance()->OpenFile("b1.root");   // extension sets the format
+  G4AnalysisManager::Instance()-&gt;OpenFile("b1.root");  // new
 }
 
 void RunAction::EndOfRunAction(const G4Run* run)
 {
   // ... existing code ...
-  auto* am = G4AnalysisManager::Instance();
-  am->Write();
-  am->CloseFile();
+  auto* am = G4AnalysisManager::Instance();  // new
+  am-&gt;Write();  // new
+  am-&gt;CloseFile();  // new
 }</code></pre>
-      <p>And in <code>src/EventAction.cc</code>, where B1 already sums the deposit for each event:</p>
-<pre><code class="language-cpp">void EventAction::EndOfEventAction(const G4Event*)
+      <p>In <code>src/EventAction.cc</code>, the energy deposited in the event is already available as <code>fEdep</code>:</p>
+<pre><code class="language-cpp">#include "G4AnalysisManager.hh"
+
+void EventAction::EndOfEventAction(const G4Event*)
 {
-  fRunAction->AddEdep(fEdep);                        // existing line
-  if (fEdep > 0.) G4AnalysisManager::Instance()->FillH1(0, fEdep);
+  fRunAction-&gt;AddEdep(fEdep);  // existing
+  if (fEdep &gt; 0.) G4AnalysisManager::Instance()-&gt;FillH1(0, fEdep);  // new
 }</code></pre>
-      <p>Rebuild, run in batch mode, and read the file in Python with <code>uproot</code>, which needs no ROOT installation either:</p>
+      <p>The output file is opened at the start of every run, so a second run overwrites the first. The macro <code>exampleB1.in</code> would therefore leave only the proton histogram. A separate macro with a single run, <code>gamma.mac</code>, avoids this:</p>
+<pre><code class="language-bash">/run/initialize
+/gun/particle gamma
+/gun/energy 6 MeV
+/run/beamOn 100000</code></pre>
+<pre><code class="language-bash">make
+./exampleB1 gamma.mac &gt; gamma.log</code></pre>
+      <p>The file is read in Python with <code>uproot</code>. After a source build, <code>pip install uproot matplotlib</code> provides both packages.</p>
 <pre><code class="language-python">import uproot
 import matplotlib.pyplot as plt
 
@@ -187,36 +215,54 @@ counts, edges = uproot.open("b1.root")["edep"].to_numpy()
 
 plt.stairs(counts, edges)
 plt.xlabel("Energy deposit per event [MeV]")
-plt.ylabel("Events")
+plt.ylabel("Events / 50 keV")
 plt.yscale("log")
 plt.savefig("edep.png", dpi=150)</code></pre>
-      <p>The spectrum falls steeply from low energies. Most events that deposit anything do so through a single Compton scatter whose electron soon leaves the small scoring volume; absorbing the full 6 MeV in a volume this size is rare. Events in which the photon misses the volume or passes through it without interacting are not filled at all. Explaining the shape of that plot is a better test of whether you understand the simulation than any single number.</p>
+      <figure style="margin:1.5rem 0">
+        <img src="../images/geant4-b1-edep.png" width="960" height="720" loading="lazy" style="display:block;width:100%;height:auto;background:#fff" alt="Histogram of the energy deposited per event on a logarithmic scale. A maximum near zero is followed by a flat region up to 4.8 MeV, a narrow peak at 5 MeV, a maximum near 5.7 MeV and a sharp drop at 6 MeV." />
+        <figcaption style="margin-top:.6rem;font-size:.9rem">Energy deposited per event in the scoring volume for 100,000 photons of 6 MeV. The 82 % of events without energy deposit are not included.</figcaption>
+      </figure>
+      <p>Energy was deposited in 17,926 of the 100,000 events. The spectrum has four main features:</p>
+      <ul>
+        <li><strong>Low energies.</strong> The number of events is highest near zero. Here only a small part of the photon energy remains in the volume.</li>
+        <li><strong>Plateau up to about 4.8 MeV.</strong> This is the range of the Compton continuum. In a single Compton scatter the electron can receive any energy up to a maximum of <em>E</em> · 2α / (1 + 2α), with α = <em>E</em> / <em>m</em><sub>e</sub><em>c</em>².</li>
+        <li><strong>Peak at 5 MeV.</strong> In pair production, 1.022 MeV of the photon energy is converted into the masses of the electron and the positron. If both annihilation photons escape, 6 − 1.022 = 4.98 MeV remain. This is the double-escape peak.</li>
+        <li><strong>Maximum near 5.7 MeV.</strong> For <em>E</em> = 6 MeV the maximum electron energy in a single Compton scatter is 5.75 MeV, the Compton edge.</li>
+      </ul>
+      <p>No event exceeds 6 MeV, as required by energy conservation. The positions of the escape peak and of the Compton edge follow from kinematics alone and thus provide an independent check of the simulation.</p>
 
-      <h1 id="errors">5. The errors everyone meets first</h1>
+      <h1 id="errors">5. Common errors</h1>
       <div class="table-wrap">
       <table>
-        <thead><tr><th>What you see</th><th>Cause</th><th>Fix</th></tr></thead>
+        <thead><tr><th>Symptom</th><th>Cause</th><th>Solution</th></tr></thead>
         <tbody>
-          <tr><td><code>G4ENSDFSTATEDATA environment variable must be set</code> (exception <code>PART70000</code>)</td><td>Data-set paths are not set in this shell.</td><td><code>source …/bin/geant4.sh</code>, or install the data with <code>GEANT4_INSTALL_DATA=ON</code>.</td></tr>
-          <tr><td>CMake: <em>Could not find a package configuration file provided by "Geant4"</em></td><td>CMake does not know where Geant4 is installed.</td><td>Source <code>geant4.sh</code> first, or pass <code>-DGeant4_DIR=…/lib/cmake/Geant4</code>.</td></tr>
-          <tr><td>Black or empty visualisation window</td><td>Graphics driver or remote-desktop OpenGL limits.</td><td>Try another driver in <code>vis.mac</code>, or work in batch mode and plot the output.</td></tr>
-          <tr><td><em>Overlap is detected for volume …</em></td><td>Two placed volumes intersect.</td><td>Fix the geometry. Results from overlapping geometry are not trustworthy, even if the run completes.</td></tr>
-          <tr><td>Your user action never prints or fills anything</td><td>Its signature does not match the base class, so it is never called.</td><td>Mark it <code>override</code>; see the <a href="oop_cpp.html" class="text-brand-600 underline">C++ post</a>.</td></tr>
-          <tr><td>Material is <code>nullptr</code> and the program crashes</td><td>A misspelled NIST name.</td><td>Check the name against <code>/material/nist/listMaterials all</code>.</td></tr>
-          <tr><td>Neutron results look physically wrong at low energy</td><td>A physics list without high-precision neutron data.</td><td>For neutrons below 20 MeV, use a list ending in <code>_HP</code>, such as <code>QGSP_BIC_HP</code>.</td></tr>
+          <tr><td><code>G4ENSDFSTATEDATA environment variable must be set</code> (exception <code>PART70000</code>)</td><td>The data-set paths are not set in the current shell.</td><td>Source <code>geant4.sh</code> or activate the conda environment. If the data are missing, rebuild with <code>GEANT4_INSTALL_DATA=ON</code>.</td></tr>
+          <tr><td>CMake: <em>Could not find a package configuration file provided by "Geant4"</em></td><td>CMake cannot locate the installation.</td><td>Source <code>geant4.sh</code>, or pass <code>-DGeant4_DIR=…/lib/cmake/Geant4</code>.</td></tr>
+          <tr><td>Black or empty event display</td><td>Limitation of the graphics driver or of OpenGL over a remote connection.</td><td>Select another driver in <code>vis.mac</code>, or use batch mode.</td></tr>
+          <tr><td><em>Overlap is detected for volume …</em></td><td>Two placed volumes intersect.</td><td>Correct the geometry. Results obtained with overlapping volumes are unreliable, even if the run completes.</td></tr>
+          <tr><td>A user action is never executed</td><td>Its signature differs from that of the base-class function.</td><td>Declare the function with <code>override</code>, so that the compiler reports the mismatch. See the <a href="oop_cpp.html" class="text-brand-600 underline">article on C++ for Geant4</a>.</td></tr>
+          <tr><td><em>does not have a valid material pointer</em> (exception <code>GeomMgt0002</code>)</td><td>The material name does not exist in the database.</td><td>Compare the name with the output of <code>/material/nist/listMaterials all</code>.</td></tr>
+          <tr><td>The histogram contains the wrong particle</td><td>Several runs wrote to the same file.</td><td>Use one run per output file.</td></tr>
         </tbody>
       </table>
       </div>
 
-      <h1 id="next">Where to go next</h1>
-      <p>Work through <code>B2</code> to <code>B5</code> in order. Each adds one idea to <code>B1</code>: sensitive detectors and hits, scoring, a sampling calorimeter built from replicated volumes, and a two-arm spectrometer with a magnetic field. They are written by the Geant4 developers and are the closest thing to a style guide the toolkit has. The <em>Book For Application Developers</em> on geant4.org is the reference to keep open while you do, and the Geant4 user forum is active and helpful when you are stuck.</p>
-      <p>If terms such as event, step or production cut still feel slippery, read <a href="geant4-concepts.html" class="text-brand-600 underline">Geant4 concepts, explained</a> next: it defines each one and the mistake its misunderstanding causes.</p>
-      <p>Once you start writing your own classes rather than editing an example, the companion post on <a href="oop_cpp.html" class="text-brand-600 underline">the C++ you actually need for Geant4</a> explains the patterns those examples rely on, and the mistakes that are easy to make when you leave them.</p>
+      <h1 id="next">6. Further steps</h1>
+      <p>The examples <code>B2</code> to <code>B5</code> introduce sensitive detectors and hits, scoring, a sampling calorimeter, and a spectrometer with a magnetic field. The <em>Book For Application Developers</em> on geant4.org is the main reference for writing applications. The choice of physics list depends on the problem and should be justified in each study. For low-energy neutrons, for example, lists with the suffix <code>_HP</code> use evaluated data below 20 MeV.</p>
+      <p>The terms run, event, track, step and production cut are defined in <a href="geant4_concept.html" class="text-brand-600 underline">Geant4 Concepts Explained</a>. The C++ techniques used in the examples are described in <a href="oop_cpp.html" class="text-brand-600 underline">C++ for Geant4</a>.</p>
+
+      <h1 id="references">References</h1>
+      <ol>
+        <li>S. Agostinelli et al., "Geant4 – a simulation toolkit", <em>Nucl. Instrum. Methods A</em> 506, 250–303 (2003). <a href="https://doi.org/10.1016/S0168-9002(03)01368-8" class="text-brand-600 underline">doi:10.1016/S0168-9002(03)01368-8</a></li>
+        <li>J. Allison et al., "Geant4 developments and applications", <em>IEEE Trans. Nucl. Sci.</em> 53, 270–278 (2006).</li>
+        <li>J. Allison et al., "Recent developments in Geant4", <em>Nucl. Instrum. Methods A</em> 835, 186–225 (2016). <a href="https://doi.org/10.1016/j.nima.2016.06.125" class="text-brand-600 underline">doi:10.1016/j.nima.2016.06.125</a></li>
+        <li>M. J. Berger et al., <em>ESTAR, PSTAR, and ASTAR</em>, NIST Standard Reference Database 124.</li>
+      </ol>
 
       <hr class="my-8" />
       <div class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm">
         <a href="../blogs/blogs.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline"><i class="fa-solid fa-arrow-left"></i> Back to all posts</a>
-        <a href="geant4-concepts.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline">Next: Geant4 concepts, explained <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="geant4_concept.html" class="inline-flex items-center gap-2 text-brand-600 hover:underline">Next: Geant4 Concepts Explained <i class="fa-solid fa-arrow-right"></i></a>
       </div>
     </article>
   </main>
