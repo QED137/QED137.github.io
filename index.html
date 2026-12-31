@@ -485,6 +485,90 @@
     </div>
   </section>
 
+  <!-- Latest writing -->
+  <section id="writing" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow text-brand-600">From the blog</p>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight">Latest writing</h2>
+      </div>
+      <a href="/blogs/blogs.html" class="text-sm font-semibold text-brand-600 hover:underline">All posts →</a>
+    </div>
+
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+      <!-- PINN failure modes -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden">
+        <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
+          <img src="/images/pinn-diagnose-fix.webp" alt="" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold"><a href="/blogs/pinn-failure-modes.html" class="hover:text-brand-600">Your PINN’s Loss Went Down. The Answer Is Still Wrong.</a></h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Three ways physics-informed neural networks fail, reproduced, diagnosed and fixed on a laptop CPU, with an open-source tool for checking your own.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">PyTorch</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Scientific ML</span>
+          </div>
+          <div class="mt-4">
+            <a href="/blogs/pinn-failure-modes.html" aria-label="Read: Your PINN’s Loss Went Down. The Answer Is Still Wrong." class="text-sm font-semibold text-brand-600 hover:underline">Read · 11 min →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Monte Carlo -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden">
+        <div class="aspect-video overflow-hidden border-b border-slate-100 dark:border-slate-700">
+          <img src="/images/mc-pond.webp" alt="" class="h-full w-full object-cover" loading="lazy" decoding="async" />
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold"><a href="/blogs/monte-carlo-methods.html" class="hover:text-brand-600">Integration by Counting Stones</a></h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            The Monte Carlo method from first principles, from neutrons in a sphere to quantum fields and data. Part 1 of 3.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Python</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">Simulation</span>
+          </div>
+          <div class="mt-4">
+            <a href="/blogs/monte-carlo-methods.html" aria-label="Read: Integration by Counting Stones" class="text-sm font-semibold text-brand-600 hover:underline">Read · 38 min →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Data-intensive backends -->
+      <article class="card flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 shadow-soft overflow-hidden">
+        <div class="cover aspect-video">
+          <svg viewBox="0 0 400 175" preserveAspectRatio="none" aria-hidden="true">
+            <g stroke="rgba(52,199,159,.55)" stroke-width="1.4" fill="none">
+              <path d="M200 62 V88"/><path d="M200 88 H90 V112"/><path d="M200 88 V112"/><path d="M200 88 H310 V112"/>
+            </g>
+            <rect x="155" y="28" width="90" height="34" rx="6" fill="rgba(52,199,159,.22)" stroke="rgba(52,199,159,1)" stroke-width="1.6"/>
+            <g fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.3)" stroke-width="1">
+              <rect x="50" y="112" width="80" height="28" rx="6"/><rect x="160" y="112" width="80" height="28" rx="6"/><rect x="270" y="112" width="80" height="28" rx="6"/>
+            </g>
+          </svg>
+          <span class="tag">Data systems</span>
+        </div>
+        <div class="flex flex-1 flex-col p-5">
+          <h3 class="text-lg font-semibold"><a href="/blogs/data-intensive-backends.html" class="hover:text-brand-600">Data-Intensive Backends: Theory and Practice</a></h3>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Transactions, replication, sharding and streams, with eight labs that break on purpose and a FastAPI project that oversells its stock until you fix it.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">PostgreSQL</span>
+            <span class="rounded bg-slate-50 dark:bg-slate-700/60 border border-slate-200 dark:border-slate-700 px-2 py-0.5">FastAPI</span>
+          </div>
+          <div class="mt-4">
+            <a href="/blogs/data-intensive-backends.html" aria-label="Read: Data-Intensive Backends: Theory and Practice" class="text-sm font-semibold text-brand-600 hover:underline">Read · 17 min →</a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
   <!-- Skills -->
   <section id="skills" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
     <div class="grid gap-10 lg:grid-cols-3">

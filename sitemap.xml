@@ -1,129 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  
-  <!-- Main Pages -->
-  <url>
-    <loc>https://www.janmajay.de/</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  
-  <url>
-    <loc>https://www.janmajay.de/gallery.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <!-- About Section -->
-  <url>
-    <loc>https://www.janmajay.de/about/about.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  
-  <url>
-    <loc>https://www.janmajay.de/about/interest.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <!-- Projects -->
-  <url>
-    <loc>https://www.janmajay.de/projects/project.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  
-  <!-- Blog Index -->
-  <url>
-    <loc>https://www.janmajay.de/blogs/blogs.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  
-  <!-- Blog Articles - Technical Tutorials -->
-  <url>
-    <loc>https://www.janmajay.de/blogs/backend-new.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  
-  <url>
-    <loc>https://www.janmajay.de/blogs/machinelearning.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  
-  <url>
-    <loc>https://www.janmajay.de/blogs/mathematics.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  
-  <url>
-    <loc>https://www.janmajay.de/blogs/physics.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  
-  <url>
-    <loc>https://www.janmajay.de/blogs/statistics.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  
-  <url>
-    <loc>https://www.janmajay.de/blogs/oop_cpp.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  
-  <!-- Specialized Blog Articles -->
-  <url>
-    <loc>https://www.janmajay.de/blogs/machineLearningRoadmap.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  
-  <url>
-    <loc>https://www.janmajay.de/blogs/realtimepipe.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  
-  <url>
-    <loc>https://www.janmajay.de/blogs/statisticalinequality.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://www.janmajay.de/blogs/linuxfix.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://www.janmajay.de/blogs/workethics.html</loc>
-    <lastmod>2026-01-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
+  <url><loc>https://janmajay.de/</loc></url>
+  <url><loc>https://janmajay.de/projects/project</loc></url>
+  <url><loc>https://janmajay.de/blogs/blogs</loc></url>
+  <url><loc>https://janmajay.de/blogs/monte-carlo-methods</loc></url>
+  <url><loc>https://janmajay.de/blogs/monte-carlo-finance</loc></url>
+  <url><loc>https://janmajay.de/blogs/monte-carlo-xva</loc></url>
+  <url><loc>https://janmajay.de/blogs/geant4_concept</loc></url>
+  <url><loc>https://janmajay.de/blogs/first-geant-smulation</loc></url>
+  <url><loc>https://janmajay.de/blogs/peskin_ch12_notes</loc></url>
+  <url><loc>https://janmajay.de/blogs/data-intensive-backends</loc></url>
+  <url><loc>https://janmajay.de/blogs/data-intensive-backends-interview-prep</loc></url>
+  <url><loc>https://janmajay.de/blogs/backend-new</loc></url>
+  <url><loc>https://janmajay.de/blogs/realtimepipe</loc></url>
+  <url><loc>https://janmajay.de/blogs/oop_cpp</loc></url>
+  <url><loc>https://janmajay.de/blogs/pinn-failure-modes</loc></url>
+  <url><loc>https://janmajay.de/blogs/statistics</loc></url>
+  <url><loc>https://janmajay.de/blogs/machineLearningRoadmap</loc></url>
+  <url><loc>https://janmajay.de/blogs/is-nature-inherently-intelligent</loc></url>
+  <url><loc>https://janmajay.de/blogs/workethics</loc></url>
+  <url><loc>https://janmajay.de/gallery</loc></url>
+  <url><loc>https://janmajay.de/contact</loc></url>
 </urlset>
